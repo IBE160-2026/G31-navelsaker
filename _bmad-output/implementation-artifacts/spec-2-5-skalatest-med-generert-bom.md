@@ -2,7 +2,7 @@
 title: 'Story 2.5: Skalatest med generert BOM'
 type: 'feature'
 created: '2026-11-28'
-status: 'in-progress'
+status: 'done'
 baseline_commit: '88a787a7b1e43d0405addad63ec346f589b32613'
 route: 'dispatch'
 review_loop_iteration: 0
@@ -69,11 +69,11 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `backend/tests/mrp/scale_generator.py` -- generatoren med fast seed etter reglene over -- NFR-3, SM-C2
-- [ ] `backend/tests/mrp/checks.py` -- massebalanse og ingen tapte behov som funksjoner som gir avvik -- FR-11, FR-12
-- [ ] `backend/tests/mrp/test_properties.py` -- bruk `checks.py` -- FR-11, FR-12
-- [ ] `backend/tests/mrp/test_scale.py` -- de seks testene over -- NFR-3, FR-9–FR-14
-- [ ] Prøv vaktene: (1) korteste vei i `llc.py` (`codes[child]` settes bare første gang barnet nås, i stedet for `max`), (2) R11 fjernet i `plan.py` (forslag med frigivelse < 1 gir ikke barna behov), (3) planlegging sortert bare på id i `plan_items`, (4) en ny seed. (1) skal gi avvik i LLC-testen, (2) avvik i «ingen behov går tapt», (3) feil eller error (krasj), og (4) skal bestå. Tilbakestill og før tallene i Implementation Notes -- SM-C2
+- [x] `backend/tests/mrp/scale_generator.py` -- generatoren med fast seed etter reglene over -- NFR-3, SM-C2
+- [x] `backend/tests/mrp/checks.py` -- massebalanse og ingen tapte behov som funksjoner som gir avvik -- FR-11, FR-12
+- [x] `backend/tests/mrp/test_properties.py` -- bruk `checks.py` -- FR-11, FR-12
+- [x] `backend/tests/mrp/test_scale.py` -- de seks testene over -- NFR-3, FR-9–FR-14
+- [x] Prøv vaktene: (1) korteste vei i `llc.py` (`codes[child]` settes bare første gang barnet nås, i stedet for `max`), (2) R11 fjernet i `plan.py` (forslag med frigivelse < 1 gir ikke barna behov), (3) planlegging sortert bare på id i `plan_items`, (4) en ny seed. (1) skal gi avvik i LLC-testen, (2) avvik i «ingen behov går tapt», (3) feil eller error (krasj), og (4) skal bestå. Tilbakestill og før tallene i Implementation Notes -- SM-C2
 
 **Prosess:** 4–5 commits etter CLAUDE.md på `story/2.5-skalatest`. Spec-commiten setter 2.4 til `done` og 2.5 til `in-progress`, lukker punktet om flettingen av PR #14 i issues.md og legger punktet for 3.3 om hvordan meldingene vises i deferred-work.md. Etter retting pusher Claude, oppretter PR-en og stopper. Dokumentasjonscommiten kommer etter Thobias sin gjennomgang og lukker punktet for 2.5 i deferred-work.md.
 
@@ -83,6 +83,21 @@ context:
 - Given vaktprøve (1)–(3), when skalatesten kjøres, then feiler minst én test i hver, eller kjøringen krasjer i (3).
 
 ## Implementation Notes
+
+Implementert i `d6ff955` (checks.py) og `00a4499` (generator og skalatest). `SEED = 20261128`.
+
+- **Generert BOM med `SEED`:** 713 BOM-linjer, 387 varer med korteste vei ≠ lengste vei, alle 500 varer med bruttobehov, 12 E1, 532 E2, 171 varer med E2 og BOM-linjer under seg på minst to nivåer, 55 åpne ordre. Seed 1, 2 og 3 gir 725–738 linjer, 382–389 varer med ulike veier, 499–500 med behov og 7–16 E1.
+- **Test-id-er:** `seed` parametriseres med `SEED`, og id-en er kravet: `NFR-3-struktur`, `FR-10-llc-lengste-vei`, `FR-11-massebalanse`, `FR-12-ingen-tapte-behov`, `FR-13-FR-14-meldinger`, `FR-9-determinisme`. Resultatet beregnes én gang per seed i en fixture med `scope="module"`. LLC-testen bruker ikke fixturen, men kaller `generate_scale_input` og `low_level_codes` direkte, så den ikke krasjer når planleggingen gjør det.
+- **R11 i flere ledd:** testen krever både minst én E2 på en vare med BOM-linjer under seg på minst to nivåer, og at varene med E2 og barn står på minst to ulike nivåer.
+- **Import:** `from tests.mrp.checks import …` virker med `python -m pytest` fra `backend/`, fra rotmappa (`uv run --project backend python -m pytest backend/...`), fra en mappe utenfor repoet og med `python -P`. `--import-mode=importlib` legger `tests` og `tests.mrp` inn i `sys.modules` fra rotmappa til pytest, så det trengs ingen `pythonpath` i `pyproject.toml`.
+- **Vaktprøvene (skalatesten, 6 tester):**
+  1. Korteste vei i `llc.py` (`codes[child]` settes bare første gang barnet nås): 6 feil. LLC-testen gir 388 avvik, og de fem andre feiler med `KeyError` i `plan_items`.
+  2. R11 fjernet i `plan.py`: 2 feil. «Ingen behov går tapt» gir 258 avvik, og strukturtesten feiler fordi bare 446 av 500 varer får bruttobehov (krav ≥ 475). Massebalansen, LLC, meldingene og determinismen består. Design Notes sier at bare «ingen behov går tapt» feiler, men kravet om ≥ 95 % med behov slår også ut, fordi behovet som forsvinner, gjør at varer lenger ned ikke får behov.
+  3. Planlegging sortert bare på id i `plan_items`: 5 feil med `KeyError`. LLC-testen består, fordi LLC er riktig.
+  4. Ny seed (1, 2, 3, 42): alle 6 består.
+  Alle prøvene er tilbakestilt med `git checkout src`, og `src/` er uendret.
+- **Rettet etter kodegjennomgangen** (`f8b01f8`): `shortfall_deviations` i `checks.py` (BL ≥ SS, FOQ-multiplum, L4L = NB) kalles fra `FR-11-massebalanse`. FOQ ignorert og ett for lite bestilt får den testen til å feile, og de andre fem består. E2 sammenlignes som multimengde med forslagene med frigivelse < 1, og `earliest_receipt_week` sjekkes mot ledetiden i inndataene. Determinismen prøves også med stokket rekkefølge, og strukturtesten bruker `ITEM_COUNT` og `LEVELS`. 652 tester består, 0 skipped. Vakt (1) er prøvd på nytt av Claude: 6 feil, 388 avvik i LLC-testen.
+- **Rettet etter Thobias sin gjennomgang** (`1430fc5`): FOQ-sjekken krevde bare et multiplum av kvantumet. Nå regnes nettobehovet ut fra arrayene (R7), og FOQ-mottaket må være det minste multiplum ≥ NB (R6). Ett parti for mye og nettobehov + 1 i uker med behov gir hver 1 feil (`FR-11-massebalanse`), og de andre fem består. 652 tester består, 0 skipped.
 
 ## Spec Change Log
 
@@ -96,11 +111,33 @@ Spec-gjennomgang før godkjenning (2026-11-28, én subagent). Den bygde en egen 
 - Vakt (2) slår ut i én test (200 avvik), skrevet i Design Notes (5, medium).
 - Formen på `result` i `checks.py` (6, medium). Endret melding i massebalansen (7), importen prøvd på tre måter (8), unike kanter, FOQ ≥ 1, uker, kvantum, `name` og `unit` (9), ulik global seed (10), `levels` som uavhengig sjekk (11) og nøyaktig vakt (1) (12), alle low.
 
+Runde 1 av kodegjennomgangen (2026-11-28, lagene blind-hunter (BH), edge-case-hunter (ECH) og verification-gap (VG), mot `88a787a`, uten specen i diffen). VG fant ingen hull i verifiseringen. ECH kjørte struktur-, FR-12- og meldingstestene for seed 1–200, og alle besto. Rute: patch (P) eller avvist (A). Ingen funn var `intent_gap` eller `bad_spec`.
+
+| # | Lag | Funn | Vurdering | Begrunnelse | Rute |
+|---|---|---|---|---|---|
+| 1 | BH | Ingen sjekk av at planen dekker behovet. En kjerne som bestiller for lite eller ignorerer FOQ, består massebalansen og «ingen behov går tapt» | medium | Stemmer: BL regnes med R7 uansett PM, og summen av BB avhenger ikke av PM. Fasittestene fanger det for testfartøyet, men ikke i skala. Ny `shortfall_deviations` (BL ≥ SS, FOQ-multiplum, L4L = NB) | P |
+| 2 | BH, VG, ECH | E2 sjekkes ikke for fullstendighet eller mot inndataene. Manglende, ekstra eller falske E2 (`weeks_past_due` ≤ 0) består | medium | Stemmer: bare `assert e2` og indre samsvar. Multimengde av E2 mot forslag med frigivelse < 1, og `earliest_receipt_week` mot ledetiden i inndataene | P |
+| 3 | BH | Determinismen prøves bare med omvendt rekkefølge | low | En rekkefølge som tilfeldigvis går opp etter reversering, fanges ikke. Stokking med `Random(seed)` er én linje per samling | P |
+| 4 | BH | 500, `range(10)` og 9 er skrevet inn i strukturtesten | low | Endres `ITEM_COUNT` eller `LEVELS`, feiler testen uklart. Direkte retting | P |
+| 5 | BH | `first_week` er hardkodet til 1 i testen | false | Kjernen avviser første uke ≠ 1 (AD-2, `MrpInputError`), så generatoren kan ikke bruke en annen. Rettingen i 2 leser likevel `first_week` fra inndataene | A |
+| 6 | BH | Sikkerhetslager er alltid 0 | false | Sikkerhetslager 0 er valgt i specen (v1, SS = 0 i fasiten). Retting ville endre specen | A |
+| 7 | BH | Bare én seed kjøres i testene | low | Fast seed er kravet i epics. ECH viste at seed 1–200 består, og det står her. Flere seeds gir flere id-er uten ny vakt | A |
+| 8 | BH | LLC-testen sjekker ikke mengden av nøkler | false | `low_level_codes` gir én kode per vare i `data.items`, og en manglende vare gir `None` og et avvik. Den felles komponenten ligger på nivå 9 i `levels` | A |
+| 9 | BH | Massebalansen i skala mangler docstring og sjekk av arraylengde | low | Lengden = horisont sjekkes i `test_fr9_horizon_comes_from_input`. Docstring er kosmetisk | A |
+| 10 | BH | Lange assert-meldinger ved hundrevis av avvik | low | Pytest korter ned lange dict-er uten `-vv`, og meldingen sier hva tuppelen er | A |
+| 11 | ECH | `projected_on_hand[-1]` gir `IndexError` når horisonten er 0 | false | Horisont ≤ 0 kan ikke nås (horisonten kan ikke redigeres, deferred-work.md), og generatoren og fasiten har 16 | A |
+
+Thobias sin gjennomgang av PR #15 (2026-11-28, `bmad-walkthrough`):
+
+| # | Kilde | Funn | Vurdering | Begrunnelse | Rute |
+|---|---|---|---|---|---|
+| 12 | Thobias | FOQ-sjekken krever bare et multiplum av kvantumet, ikke det minste multiplum som dekker nettobehovet. En kjerne som bestiller for mye, består | medium | Stemmer: ett parti for mye besto hele skalatesten. Fasittestene fanger det bare for testfartøyet. Rettet i `1430fc5`, sammen med en sjekk av selve nettobehovet, så et oppblåst NB heller ikke slipper gjennom | P |
+
 ## Design Notes
 
 Testen sjekker LLC på to måter. Rekursjonen fanger feil i Kahn-gjennomgangen, og `levels` fanger at begge beregningene tar feil på samme måte. Kravet om minst 100 varer med veier av ulik lengde gjør at vakten for lengste vei ikke lenger hviler på én vare, og det sjekkes i testen, så vakten ikke kan forsvinne stille hvis generatoren endres. Kravet om behov på minst 95 % av varene hindrer at massebalansen og «ingen behov går tapt» består fordi varene ikke har noe å regne med.
 
-Uten R11 er det bare «ingen behov går tapt» som feiler. Massebalansen og LLC går opp likevel, fordi behovet forsvinner mellom forelder og barn og ikke innenfor én vare. Den testen er derfor vakten for R11 i skalatesten, som i fasittestene.
+Uten R11 feiler «ingen behov går tapt» (258 avvik) og strukturtesten (446 av 500 varer med behov). Massebalansen og LLC går opp likevel, fordi behovet forsvinner mellom forelder og barn og ikke innenfor én vare. «Ingen behov går tapt» er derfor vakten for R11 i skalatesten, som i fasittestene. At strukturtesten også feiler, er en bivirkning: varer lenger ned mister behovet sitt.
 
 Sjekkene flyttes til `checks.py`, så fasiten og skalatesten bruker samme definisjon av massebalanse og tapte behov.
 

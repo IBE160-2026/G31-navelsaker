@@ -37,7 +37,7 @@
   evidence: Thobias sin gjennomgang av PR #11, risikopunkt 5. `fasit_cases` leser bare `result["items"]`.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-2-1-lavnivakoder-og-resultatform.md`
-  summary: Vakten for FR-10 i fasittesten hviler på én vare. PLT-900 er den eneste der lengste og korteste vei gir ulik LLC, så skalatesten i 2.5 må ha flere varer med flere veier av ulik lengde og sjekke LLC mot en uavhengig beregning.
+  summary: Vakten for FR-10 i fasittesten hviler på én vare. PLT-900 er den eneste der lengste og korteste vei gir ulik LLC, så skalatesten i 2.5 må ha flere varer med flere veier av ulik lengde og sjekke LLC mot en uavhengig beregning. *Løst i story 2.5 (2026-11-28):* `tests/mrp/test_scale.py` kjører kjernen på en generert BOM med 500 varer på 10 nivåer (`scale_generator.py`, fast seed). 387 varer har veier av ulik lengde, og `FR-10-llc-lengste-vei` sammenligner `low_level_codes` med en rekursiv lengste vei og med nivået generatoren bygde. Korteste vei i `llc.py` gir 388 avvik.
   evidence: Thobias sin gjennomgang av PR #11: korteste vei gir 6 feil av 112, alle på PLT-900 og rekkefølgetesten. Endres BOM-en i fasiten, kan vakten forsvinne uten at noe feiler.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-2-2-bruttobehov-netting-partiregel-og-ledetidsoffset.md`
