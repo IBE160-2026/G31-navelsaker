@@ -47,3 +47,7 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-2-3-komponentbehov-fra-forfalte-produksjonsordrer-r11.md`
   summary: Story 4.1 må avgjøre om API-et skal avvise en kjøpt vare (`source` = `purchase`) med BOM-linjer under seg, sammen med CHECK-begrensningene fra tiltak 6 i retrospektiven av epic 1 (R7).
   evidence: Thobias sin gjennomgang av PR #13. Kjernen bruker R11 på alle foreldre, også kjøpte, så ingen behov går tapt, og det beholdes (vedtak 2026-11-27). Fasiten har ingen kjøpte foreldre, og `test_fr12_r11_purchased_parent_past_due` i `tests/mrp/test_plan.py` er eneste test. Om en slik vare er en feil i inndataene, er et spørsmål for valideringen i 4.1, ikke for kjernen.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-2-4-exception-meldinger-e1-og-e2.md`
+  summary: Story 3.3 må avgjøre hvordan meldingene vises: om flere E2 for samme vare skal slås sammen til én linje, og om E1 og E2 på samme vare (MOT-210) skal vises som to meldinger eller én. Kjernen gir fortsatt én E2 per forslag, som i fasiten. Grupperingen gjøres i teksten og visningen, ikke i kjernen.
+  evidence: Thobias sin gjennomgang av PR #14. Scenario D gir 10 meldinger, 9 av dem E2. MOT-210 får både E1 (20, 16) og en E2 som er 20 uker forfalt, med tidligste mottak i uke 21, utenfor horisonten. Å endre kjernen ville kreve at `expected.json` endres.
