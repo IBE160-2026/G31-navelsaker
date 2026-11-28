@@ -95,3 +95,7 @@ Gjennomgangen viste at PRD-en og epics.md fortsatt sa «produksjonsvare», selv 
 Det lønner seg å gjennomgå før man dokumenterer, fordi rettingene da kan tas med i dokumentasjonen og historikken blir ryddigere. En test gir bare trygghet hvis den faktisk kan feile, så testdataene må dekke tilfellet den skal fange. Kode som håndterer et spesialtilfelle, er heller ikke testet før en test kjører akkurat den delen av koden.
 
 *(Samme tekst som observasjonen i PR #14.)*
+
+## 2026-11-28 — Story 2.5: skalatest med generert BOM, og retrospektiven av epic 2 ([sesjonslogg 2.5](../.logs/thobias-navelsaker/979-2026-11-28-19-27-47-story-2-5-skalatest.md), [sesjonslogg retrospektiv](../.logs/thobias-navelsaker/978-2026-11-28-19-41-12-retro-epic-2.md))
+
+Det er veldig lett å miste bildet av helheten. FOQ-hullet (feil beregning) ville ødelagt hele systemet. Det viser hvor viktig det er å fokusere mest på hva systemet faktisk skal gjøre.
