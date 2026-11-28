@@ -41,6 +41,10 @@
 - [x] 2026-11-27 [story-2-3-r11-forfalte-ordre](981-2026-11-27-13-23-32-story-2-3-r11-forfalte-ordre.md) — avgjør etter gjennomgangen av 2.3: samle alle avvik i egenskapen «ingen behov går tapt», test for FR-nummer i id-ene, og om kjøpte foreldre med BOM skal avvises (løst 2026-11-27: samlet assert og krok mot skipped i specen for 2.4 i stedet for test av id-ene; R11 for kjøpte foreldre beholdes, og avvisning i API-et er ført for 4.1 i deferred-work.md)
 - [x] 2026-11-27 [story-2-4-exception-meldinger](980-2026-11-27-15-01-11-story-2-4-exception-meldinger.md) — flett PR #14 og sett 2.4 til done i spec-commiten for 2.5 (løst 2026-11-28: PR #14 flettet i 88a787a, 2.4 done)
 - [x] 2026-11-27 [story-2-4-exception-meldinger](980-2026-11-27-15-01-11-story-2-4-exception-meldinger.md) — refleksjonsnotat for økten om story 2.4 venter på Thobias sine egne ord (løst 2026-11-27)
-- [ ] 2026-11-28 [story-2-5-skalatest](979-2026-11-28-19-27-47-story-2-5-skalatest.md) — flett PR #15 og sett 2.5 og epic 2 til done
-- [ ] 2026-11-28 [story-2-5-skalatest](979-2026-11-28-19-27-47-story-2-5-skalatest.md) — kjør retrospektiven av epic 2 (bmad-retrospective) før epic 3 starter
+- [x] 2026-11-28 [story-2-5-skalatest](979-2026-11-28-19-27-47-story-2-5-skalatest.md) — flett PR #15 og sett 2.5 og epic 2 til done (løst 2026-11-28: PR #15 flettet i 445d880, 2.5 og epic 2 done i 88b6829)
+- [x] 2026-11-28 [story-2-5-skalatest](979-2026-11-28-19-27-47-story-2-5-skalatest.md) — kjør retrospektiven av epic 2 (bmad-retrospective) før epic 3 starter (løst 2026-11-28: epic-2-retro-2026-11-28.md, 88b6829)
 - [ ] 2026-11-28 [story-2-5-skalatest](979-2026-11-28-19-27-47-story-2-5-skalatest.md) — refleksjonsnotat for økten om story 2.5 venter på Thobias sine egne ord
+- [ ] 2026-11-28 [retro-epic-2](978-2026-11-28-19-41-12-retro-epic-2.md) — tiltak 10: styrk skalatesten mot inndataene i en egen PR før epic 3
+- [ ] 2026-11-28 [retro-epic-2](978-2026-11-28-19-41-12-retro-epic-2.md) — tiltak 11 og 12: R5 inn i specen for 3.4 og R6 inn i specen for 4.4
+- [ ] 2026-11-28 [retro-epic-2](978-2026-11-28-19-41-12-retro-epic-2.md) — flett PR-en for retrospektiven av epic 2
+- [ ] 2026-11-28 [retro-epic-2](978-2026-11-28-19-41-12-retro-epic-2.md) — refleksjonsnotat for retrospektiven av epic 2 venter på Thobias sine egne ord
