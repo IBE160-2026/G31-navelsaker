@@ -56,8 +56,10 @@ def lost_requirement_deviations(data: MrpInput, result: dict[str, Any]) -> Devia
 def shortfall_deviations(data: MrpInput, result: dict[str, Any]) -> dict[str, list[str]]:
     """Planen dekker behovet og følger partiregelen (FR-11, R5–R7).
 
-    For hver vare: BL ≥ sikkerhetslager i alle uker, FOQ gir mottak som er multiplum av
-    kvantumet, og L4L gir mottak = nettobehov. Gir ``{vare: [avvik]}``.
+    For hver vare: BL ≥ sikkerhetslager i alle uker, nettobehovet er NB = max(0, BB + SS −
+    (BL forrige + ÅO)) regnet fra arrayene (R7), FOQ gir det minste multiplum av kvantumet som
+    er ≥ NB, og L4L gir mottak = NB (R6). Da fanges både for lite og for mye bestilt.
+    Gir ``{vare: [avvik]}``.
     """
     deviations: dict[str, list[str]] = {}
     for item in data.items:
@@ -70,14 +72,27 @@ def shortfall_deviations(data: MrpInput, result: dict[str, Any]) -> dict[str, li
         ]
         if short:
             found.append(f"BL < sikkerhetslager i uke {short}")
+        net = values["net_requirements"]
+        previous = values["on_hand"]
+        expected_net = []
+        for week, gross in enumerate(values["gross_requirements"]):
+            available = previous + values["scheduled_receipts"][week]
+            expected_net.append(max(0, gross + item.safety_stock - available))
+            previous = values["projected_on_hand"][week]
+        if net != expected_net:
+            found.append("nettobehov ≠ max(0, BB + SS − (BL forrige + ÅO))")
         receipts = values["planned_order_receipts"]
         if item.lot_sizing.rule == "FOQ":
             quantity = item.lot_sizing.quantity
             assert quantity is not None
-            wrong = [week + 1 for week, r in enumerate(receipts) if r % quantity != 0]
+            wrong = [
+                week + 1
+                for week, (r, need) in enumerate(zip(receipts, net, strict=True))
+                if r != -(-need // quantity) * quantity
+            ]
             if wrong:
-                found.append(f"FOQ-mottak ikke multiplum av {quantity} i uke {wrong}")
-        elif receipts != values["net_requirements"]:
+                found.append(f"FOQ-mottak ≠ minste multiplum av {quantity} ≥ NB i uke {wrong}")
+        elif receipts != net:
             found.append("L4L-mottak ≠ nettobehov")
         if found:
             deviations[item.id] = found
