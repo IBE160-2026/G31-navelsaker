@@ -541,3 +541,19 @@ Legg til én ny oppføring under **Logg** etter en KI-sesjon som endrer kode, te
   - I gjennomgangen av PR #15 la Thobias vekt på hullet i FOQ-sjekken som Claude hadde vist under «Detaljer» (multiplum, men ikke minste multiplum). Han valgte å rette det og kalte det et stort hull: «Med dette hullet udekket ville hele systemet virket mot sin hensikt.» Ved rettingen la Claude også til en sjekk av selve nettobehovet, fordi en kjerne ellers kunne bestille for mye via et oppblåst nettobehov.
   - Thobias sin observasjon fra PR #14 («En ny prosessregel virker først når den er bygd inn i arbeidsflyten») ble et vedtak i specen for 2.5: Claude stoppet etter at PR-en var opprettet og ventet med dokumentasjonscommiten. Denne gangen kom dokumentasjonscommiten etter gjennomgangen.
 - **Commit**: `4b1b01c` (spec), `d6ff955` og `00a4499` (kode med tester), `f8b01f8` (retting etter gjennomgangen), `1430fc5` (retting etter Thobias sin gjennomgang), pluss dokumentasjonscommiten som inneholder denne oppføringen.
+
+## 2026-11-28 — Retrospektiv av epic 2
+
+- **Hvorfor**: Story 2.5 var siste story i epic 2, og CLAUDE.md krever en retrospektiv før neste epic starter.
+- **Prompt(er)**: `/bmad-retrospective`. Thobias spurte «Hva anbefaler du?» om vurderingen, statusene for tiltakene fra epic 1 og når tiltaket for skalatesten skulle gjøres, og svarte «Ja, gjør det».
+- **Verktøy/modell**: Claude Code (Opus 5.5) med `bmad-retrospective` og `bmad-review`. Tre subagenter gikk gjennom hele diffen for `backend/`, én per linse (adversarial, edge-case, verification-gap).
+- **Endringer**: `_bmad-output/implementation-artifacts/epic-2-retro-2026-11-28.md` (ny). `sprint-status.yaml` via `sprint_status.py`: 2.5, epic 2 og retrospektiven satt til `done`, tiltak 10–13 lagt til, tiltak 7 og 9 fra epic 1 satt til `done` og tiltak 8 til `in-progress`.
+- **Verifisering**:
+  - `detect-epic` ga ingen uferdige stories etter at 2.5 var satt til `done` (PR #15 flettet i `445d880`).
+  - `uv run python -m pytest` ga 652 tester som består og 0 skipped på `retro/epic-2`.
+  - Funnene fra linsene ble sjekket mot koden før de ble tatt med, for eksempel at de to `_reversed` er identiske, at docstringen i `checks.py` sier «Begge funksjonene» og at `plan.py` skriver uke 1 som tallet `1`.
+  - Verification-gap la inn 12 feil med vilje i en kopi og fant at testene fanget alle som endret atferden.
+- **Brukerens styring**:
+  - Thobias tok ikke stilling til vurderingen før han hadde bedt om Claude sin anbefaling og begrunnelse. Han godtok da accepted-with-open-items, egen PR for tiltak 10 og statusene for tiltakene fra epic 1.
+  - Retrospektiven viser at Thobias sine observasjoner i PR #11–#15 styrte epicen. Hver førte til en endring, og den i PR #15 (FOQ-sjekken) fant et hull som tre gjennomgangslag fra KI hadde oversett (P2, P3).
+- **Commit**: `88b6829` (retrospektiv og sprintstatus), pluss dokumentasjonscommiten som inneholder denne oppføringen.
