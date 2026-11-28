@@ -39,5 +39,8 @@
 - [x] 2026-11-27 [story-2-3-r11-forfalte-ordre](981-2026-11-27-13-23-32-story-2-3-r11-forfalte-ordre.md) — refleksjonsnotat for økten om story 2.3 venter på Thobias sine egne ord (løst 2026-11-27)
 - [x] 2026-11-27 [story-2-3-r11-forfalte-ordre](981-2026-11-27-13-23-32-story-2-3-r11-forfalte-ordre.md) — flett PR-en for 2.3 og sett 2.3 til done i spec-commiten for 2.4 (løst 2026-11-27: PR #13 flettet i b7f2e00, 2.3 done)
 - [x] 2026-11-27 [story-2-3-r11-forfalte-ordre](981-2026-11-27-13-23-32-story-2-3-r11-forfalte-ordre.md) — avgjør etter gjennomgangen av 2.3: samle alle avvik i egenskapen «ingen behov går tapt», test for FR-nummer i id-ene, og om kjøpte foreldre med BOM skal avvises (løst 2026-11-27: samlet assert og krok mot skipped i specen for 2.4 i stedet for test av id-ene; R11 for kjøpte foreldre beholdes, og avvisning i API-et er ført for 4.1 i deferred-work.md)
-- [ ] 2026-11-27 [story-2-4-exception-meldinger](980-2026-11-27-15-01-11-story-2-4-exception-meldinger.md) — flett PR #14 og sett 2.4 til done i spec-commiten for 2.5
+- [x] 2026-11-27 [story-2-4-exception-meldinger](980-2026-11-27-15-01-11-story-2-4-exception-meldinger.md) — flett PR #14 og sett 2.4 til done i spec-commiten for 2.5 (løst 2026-11-28: PR #14 flettet i 88a787a, 2.4 done)
 - [x] 2026-11-27 [story-2-4-exception-meldinger](980-2026-11-27-15-01-11-story-2-4-exception-meldinger.md) — refleksjonsnotat for økten om story 2.4 venter på Thobias sine egne ord (løst 2026-11-27)
+- [ ] 2026-11-28 [story-2-5-skalatest](979-2026-11-28-19-27-47-story-2-5-skalatest.md) — flett PR #15 og sett 2.5 og epic 2 til done
+- [ ] 2026-11-28 [story-2-5-skalatest](979-2026-11-28-19-27-47-story-2-5-skalatest.md) — kjør retrospektiven av epic 2 (bmad-retrospective) før epic 3 starter
+- [ ] 2026-11-28 [story-2-5-skalatest](979-2026-11-28-19-27-47-story-2-5-skalatest.md) — refleksjonsnotat for økten om story 2.5 venter på Thobias sine egne ord

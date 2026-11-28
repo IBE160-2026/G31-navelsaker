@@ -17,6 +17,7 @@ import pytest
 from rbe.fixture import load_input
 from rbe.mrp import Horizon, MrpInput, result_to_dict, run_mrp
 from rbe.mrp.run import WEEK_FIELDS
+from tests.mrp.checks import lost_requirement_deviations, mass_balance_deviations
 
 ResultFor = Callable[[str], dict[str, Any]]
 
@@ -30,14 +31,8 @@ def test_fr11_mass_balance_per_item(scenario: str, result_for: ResultFor) -> Non
     Tapte behov mellom forelder og barn fanges ikke her, men av
     ``test_fr12_no_requirements_are_lost`` (FR-12).
     """
-    for item_id, values in result_for(scenario)["items"].items():
-        balance = (
-            values["on_hand"]
-            + sum(values["scheduled_receipts"])
-            + sum(values["planned_order_receipts"])
-            - sum(values["gross_requirements"])
-        )
-        assert balance == values["projected_on_hand"][-1], item_id
+    avvik = mass_balance_deviations(result_for(scenario))
+    assert avvik == {}, "vare: (faktisk, forventet)"
 
 
 @pytest.mark.parametrize(
@@ -53,18 +48,7 @@ def test_fr12_no_requirements_are_lost(
     uavhengig av ``planned_order_releases`` (R9).
     """
     data = load_input(input_path, scenario)
-    items = result_for(scenario)["items"]
-    expected_gross = {item_id: 0 for item_id in items}
-    for mps in data.mps:
-        expected_gross[mps.item] += mps.quantity
-    for line in data.bom:
-        ordered = sum(order["quantity"] for order in items[line.parent]["planned_orders"])
-        expected_gross[line.child] += ordered * line.qty_per
-    avvik = {
-        item_id: (sum(values["gross_requirements"]), expected_gross[item_id])
-        for item_id, values in items.items()
-        if sum(values["gross_requirements"]) != expected_gross[item_id]
-    }
+    avvik = lost_requirement_deviations(data, result_for(scenario))
     assert avvik == {}, "vare: (faktisk, forventet)"
 
 

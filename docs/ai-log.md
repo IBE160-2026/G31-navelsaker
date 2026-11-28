@@ -512,3 +512,32 @@ Legg til én ny oppføring under **Logg** etter en KI-sesjon som endrer kode, te
   - Da kodegjennomgangen fant at regelen hans strider mot push-regelen, valgte han å rette den i dokumentasjonscommiten, uten ekstra commit.
   - Thobias ba om en oppsummering før han skrev observasjonen. Claude ga fakta som stikkord og ikke ferdige setninger, fordi teksten i PR #13 ble nesten ordrett lik oppsummeringen.
 - **Commit**: `f81b899` (spec), `4e90236` og `8549abb` (kode med tester), `443f7ea` (retting etter gjennomgangen), pluss dokumentasjonscommiten som inneholder denne oppføringen.
+
+## 2026-11-28 — Gjennomgang og fletting av PR #14, og story 2.5: skalatest med generert BOM
+
+- **Hvorfor**: Story 2.5 er siste story i epic 2. Alle beregningstestene brukte testfartøyet med 16 varer, og vakten for FR-10 (lengste og ikke korteste vei) hvilte på PLT-900 alene (punkt fra Thobias sin gjennomgang av PR #11). NFR-3 og SM-C2 krever en skalatest som viser at logikken er generell. Før det skulle PR #14 (story 2.4) gås gjennom og flettes.
+- **Prompt(er)**:
+  - «Fortsett med story 2.5 (skalatest med generert BOM). Les CLAUDE.md, åpne tiltak i sprint-status.yaml, issues.md … og punktet for 2.5 i deferred-work.md … PR #14 er flettet. Spec-commiten skal sette 2.4 til done og lukke punktet om flettingen av PR #14 … Følg rekkefølgen i CLAUDE.md … minn meg på retrospektiven når den er flettet.»
+  - «Hva skal jeg skrive i PR 14», `/bmad-walkthrough PR 14`, «Hva anbefaler du», «Ja, før punktet for 3.3», «Må jeg legge inn en observasjon?», «Ikke still meg spørsmål om det. Bare kom med forslag til hva jeg skal skrive», og observasjonen hans. Til slutt: «Du skal flette PR».
+  - For 2.5: «Gå gjennom specen», «Ja, rett alle tolv», «Godkjenn og fortsett», `/bmad-walkthrough PR 15`, «Hva anbefaler du», og «Ja, rett FOQ-sjekken» med observasjonen hans.
+- **Verktøy/modell**: Claude Code (Opus 5.5) med `bmad-walkthrough` (PR #14 og PR #15) og `bmad-build`. Subagenter: én gikk gjennom specen og bygde en egen generator etter reglene (seed 0–4), én implementerte og rettet funnene, og tre gikk gjennom koden (blind-hunter, edge-case-hunter, verification-gap).
+- **Endringer**:
+  - PR #14 flettet med merge-commit (`88a787a`). Observasjonen fra gjennomgangen ble lagt ordrett inn i PR-beskrivelsen.
+  - `backend/tests/mrp/scale_generator.py` (ny): `generate_scale_input(seed)` lager 500 varer på 10 nivåer med planlagt nivå per vare (`levels`), stokkede id-er, veier av ulik lengde, én felles komponent på nivå 0–8, blandet L4L og FOQ, lange ledetider, startlager, åpne ordre og tidlige MPS-uker.
+  - `backend/tests/mrp/test_scale.py` (ny): seks tester (`NFR-3-struktur`, `FR-10-llc-lengste-vei`, `FR-11-massebalanse`, `FR-12-ingen-tapte-behov`, `FR-13-FR-14-meldinger`, `FR-9-determinisme`).
+  - `backend/tests/mrp/checks.py` (ny): massebalansen og «ingen behov går tapt» flyttet fra `test_properties.py`, og ny `shortfall_deviations` (BL ≥ SS, nettobehov regnet fra arrayene, FOQ = minste multiplum ≥ NB, L4L = NB).
+  - `deferred-work.md`: punkt for 3.3 om hvordan meldingene vises (fra gjennomgangen av PR #14), og punktet for 2.5 lukket. Ingen endring i `src/` eller `testdata/`.
+- **Verifisering**:
+  - `uv run python -m pytest` gir 652 tester som består og 0 skipped. Ruff gir 0 funn.
+  - Vaktprøver (SM-C2), alle tilbakestilt: korteste vei i `llc.py` gir 6 feil og 388 avvik i LLC-testen. R11 fjernet gir 258 avvik i «ingen behov går tapt». Planlegging sortert bare på id gir `KeyError`. For lite bestilt, ett parti for mye og oppblåst nettobehov gir feil i `FR-11-massebalanse`. Edge-case-hunter kjørte seed 1–200, og alle besto.
+  - Spec-gjennomgangen fant 12 svakheter før koden ble skrevet. To var alvorlige: vaktprøvene ville krasjet uten avviksliste, og MPS-kvantum 1–10 ga 150–213 varer uten behov, så sjekkene ikke sa noe om dem.
+  - Kodegjennomgangen ga 11 rader: 4 rettet (blant annet at planen dekker behovet, og at E2 er fullstendig) og 7 avvist med begrunnelse.
+  - Thobias gikk gjennom PR #15 med `bmad-walkthrough` før dokumentasjonscommiten og fant ett hull, som ble rettet i `1430fc5`.
+- **Brukerens styring**:
+  - Claude sa først at PR #14 ikke var flettet (den var åpen), og stoppet før spec-commiten. Claude sa også, feilaktig, at PR-en manglet observasjon, fordi bare kommentarene var sjekket og ikke beskrivelsen. Feilen ble rettet da beskrivelsen ble lest.
+  - Thobias ba først om forslag til observasjon. Claude ga spørsmål i stedet for tekst, og Thobias avviste det: «Ikke still meg spørsmål om det. Bare kom med forslag». Claude ga tre utkast, men Thobias skrev en egen observasjon som ikke brukte noen av dem.
+  - Thobias valgte å la kjernen gi én E2 per forslag og flytte grupperingen av meldinger til 3.3, i stedet for å endre kjernen og fasiten.
+  - Thobias ba om gjennomgang av specen før godkjenning og godkjente alle tolv rettinger.
+  - I gjennomgangen av PR #15 la Thobias vekt på hullet i FOQ-sjekken som Claude hadde vist under «Detaljer» (multiplum, men ikke minste multiplum). Han valgte å rette det og kalte det et stort hull: «Med dette hullet udekket ville hele systemet virket mot sin hensikt.» Ved rettingen la Claude også til en sjekk av selve nettobehovet, fordi en kjerne ellers kunne bestille for mye via et oppblåst nettobehov.
+  - Thobias sin observasjon fra PR #14 («En ny prosessregel virker først når den er bygd inn i arbeidsflyten») ble et vedtak i specen for 2.5: Claude stoppet etter at PR-en var opprettet og ventet med dokumentasjonscommiten. Denne gangen kom dokumentasjonscommiten etter gjennomgangen.
+- **Commit**: `4b1b01c` (spec), `d6ff955` og `00a4499` (kode med tester), `f8b01f8` (retting etter gjennomgangen), `1430fc5` (retting etter Thobias sin gjennomgang), pluss dokumentasjonscommiten som inneholder denne oppføringen.

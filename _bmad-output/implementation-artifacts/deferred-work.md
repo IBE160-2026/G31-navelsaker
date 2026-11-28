@@ -37,7 +37,7 @@
   evidence: Thobias sin gjennomgang av PR #11, risikopunkt 5. `fasit_cases` leser bare `result["items"]`.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-2-1-lavnivakoder-og-resultatform.md`
-  summary: Vakten for FR-10 i fasittesten hviler på én vare. PLT-900 er den eneste der lengste og korteste vei gir ulik LLC, så skalatesten i 2.5 må ha flere varer med flere veier av ulik lengde og sjekke LLC mot en uavhengig beregning.
+  summary: Vakten for FR-10 i fasittesten hviler på én vare. PLT-900 er den eneste der lengste og korteste vei gir ulik LLC, så skalatesten i 2.5 må ha flere varer med flere veier av ulik lengde og sjekke LLC mot en uavhengig beregning. *Løst i story 2.5 (2026-11-28):* `tests/mrp/test_scale.py` kjører kjernen på en generert BOM med 500 varer på 10 nivåer (`scale_generator.py`, fast seed). 387 varer har veier av ulik lengde, og `FR-10-llc-lengste-vei` sammenligner `low_level_codes` med en rekursiv lengste vei og med nivået generatoren bygde. Korteste vei i `llc.py` gir 388 avvik.
   evidence: Thobias sin gjennomgang av PR #11: korteste vei gir 6 feil av 112, alle på PLT-900 og rekkefølgetesten. Endres BOM-en i fasiten, kan vakten forsvinne uten at noe feiler.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-2-2-bruttobehov-netting-partiregel-og-ledetidsoffset.md`
@@ -47,3 +47,7 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-2-3-komponentbehov-fra-forfalte-produksjonsordrer-r11.md`
   summary: Story 4.1 må avgjøre om API-et skal avvise en kjøpt vare (`source` = `purchase`) med BOM-linjer under seg, sammen med CHECK-begrensningene fra tiltak 6 i retrospektiven av epic 1 (R7).
   evidence: Thobias sin gjennomgang av PR #13. Kjernen bruker R11 på alle foreldre, også kjøpte, så ingen behov går tapt, og det beholdes (vedtak 2026-11-27). Fasiten har ingen kjøpte foreldre, og `test_fr12_r11_purchased_parent_past_due` i `tests/mrp/test_plan.py` er eneste test. Om en slik vare er en feil i inndataene, er et spørsmål for valideringen i 4.1, ikke for kjernen.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-2-4-exception-meldinger-e1-og-e2.md`
+  summary: Story 3.3 må avgjøre hvordan meldingene vises: om flere E2 for samme vare skal slås sammen til én linje, og om E1 og E2 på samme vare (MOT-210) skal vises som to meldinger eller én. Kjernen gir fortsatt én E2 per forslag, som i fasiten. Grupperingen gjøres i teksten og visningen, ikke i kjernen.
+  evidence: Thobias sin gjennomgang av PR #14. Scenario D gir 10 meldinger, 9 av dem E2. MOT-210 får både E1 (20, 16) og en E2 som er 20 uker forfalt, med tidligste mottak i uke 21, utenfor horisonten. Å endre kjernen ville kreve at `expected.json` endres.
