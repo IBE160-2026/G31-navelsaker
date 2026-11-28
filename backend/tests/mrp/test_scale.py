@@ -7,6 +7,7 @@ beregnes én gang per seed. Test-id-en oppgir kravet, og ``seed`` er parameteren
 """
 
 import random
+from collections import Counter
 from collections.abc import Callable
 from dataclasses import replace
 from functools import cache
@@ -15,8 +16,18 @@ from typing import Any, NamedTuple
 import pytest
 
 from rbe.mrp import MrpInput, low_level_codes, result_to_dict, run_mrp
-from tests.mrp.checks import lost_requirement_deviations, mass_balance_deviations
-from tests.mrp.scale_generator import SEED, ScaleInput, generate_scale_input
+from tests.mrp.checks import (
+    lost_requirement_deviations,
+    mass_balance_deviations,
+    shortfall_deviations,
+)
+from tests.mrp.scale_generator import (
+    ITEM_COUNT,
+    LEVELS,
+    SEED,
+    ScaleInput,
+    generate_scale_input,
+)
 
 
 class Scale(NamedTuple):
@@ -112,15 +123,15 @@ def test_nfr3_generated_structure(seed: int, scale_for: ScaleFor) -> None:
     scale = scale_for(seed)
     data = scale.data
     items = scale.result["items"]
-    assert len(data.items) == 500
-    assert len(items) == 500
-    assert set(scale.levels.values()) == set(range(10))
+    assert len(data.items) == ITEM_COUNT
+    assert len(items) == ITEM_COUNT
+    assert set(scale.levels.values()) == set(range(LEVELS))
 
     parents = _parents(data)
     parent_levels = {
         item_id: {scale.levels[p] for p in found} for item_id, found in parents.items()
     }
-    assert max(len(found) for found in parent_levels.values()) == 9, "felles komponent"
+    assert max(len(found) for found in parent_levels.values()) == LEVELS - 1, "felles komponent"
 
     longest, shortest = _path_lengths(data)
     different = [item_id for item_id in longest if longest[item_id] != shortest[item_id]]
@@ -157,8 +168,13 @@ def test_fr10_llc_matches_independent_calculation(seed: int) -> None:
 
 @_seed("FR-11-massebalanse")
 def test_fr11_mass_balance(seed: int, scale_for: ScaleFor) -> None:
-    avvik = mass_balance_deviations(scale_for(seed).result)
-    assert avvik == {}, "vare: (faktisk, forventet)"
+    """Massebalansen går opp, og planen dekker behovet med riktig partiregel (R5–R7)."""
+    scale = scale_for(seed)
+    avvik = {
+        "massebalanse (faktisk, forventet)": mass_balance_deviations(scale.result),
+        "dekning og partiregel": shortfall_deviations(scale.data, scale.result),
+    }
+    assert avvik == {"massebalanse (faktisk, forventet)": {}, "dekning og partiregel": {}}
 
 
 @_seed("FR-12-ingen-tapte-behov")
@@ -201,6 +217,24 @@ def test_fr13_fr14_exceptions(seed: int, scale_for: ScaleFor) -> None:
     ]
     assert avvik == []
 
+    # Fullstendighet: én E2 per forfalt forslag, og tidligste mottak fra inndataene.
+    first_week = scale.data.horizon.first_week
+    actual_e2 = Counter(
+        (e["item"], e["receipt_week"], e["release_week"], e["quantity"]) for e in e2
+    )
+    expected_e2 = Counter(
+        (item_id, order["receipt_week"], order["release_week"], order["quantity"])
+        for item_id, values in scale.result["items"].items()
+        for order in values["planned_orders"]
+        if order["release_week"] < first_week
+    )
+    assert actual_e2 == expected_e2
+    lead_times = {item.id: item.lead_time_weeks for item in scale.data.items}
+    wrong_earliest = [
+        e for e in e2 if e["earliest_receipt_week"] != first_week + lead_times[e["item"]]
+    ]
+    assert wrong_earliest == []
+
 
 def _reversed(data: MrpInput) -> MrpInput:
     return replace(
@@ -212,10 +246,27 @@ def _reversed(data: MrpInput) -> MrpInput:
     )
 
 
+def _shuffled(data: MrpInput, rng: random.Random) -> MrpInput:
+    """Kopier av varer, BOM, MPS og åpne ordre i stokket rekkefølge."""
+
+    def shuffle[T](values: tuple[T, ...]) -> tuple[T, ...]:
+        copy = list(values)
+        rng.shuffle(copy)
+        return tuple(copy)
+
+    return replace(
+        data,
+        items=shuffle(data.items),
+        bom=shuffle(data.bom),
+        mps=shuffle(data.mps),
+        scheduled_receipts=shuffle(data.scheduled_receipts),
+    )
+
+
 @_seed("FR-9-determinisme")
 def test_fr9_deterministic(seed: int, scale_for: ScaleFor) -> None:
     """Generatoren gir like inndata uansett global ``random``, og kjernen gir likt resultat to
-    ganger og med inndataene i omvendt rekkefølge."""
+    ganger, med inndataene i omvendt rekkefølge og stokket med ``random.Random(seed)``."""
     state = random.getstate()
     try:
         random.seed(1)
@@ -229,4 +280,5 @@ def test_fr9_deterministic(seed: int, scale_for: ScaleFor) -> None:
     result = run_mrp(first.data)
     assert run_mrp(first.data) == result
     assert run_mrp(_reversed(first.data)) == result
+    assert run_mrp(_shuffled(first.data, random.Random(seed))) == result
     assert result_to_dict(result) == scale_for(seed).result

@@ -51,3 +51,34 @@ def lost_requirement_deviations(data: MrpInput, result: dict[str, Any]) -> Devia
         if actual != expected_gross[item_id]:
             deviations[item_id] = (actual, expected_gross[item_id])
     return deviations
+
+
+def shortfall_deviations(data: MrpInput, result: dict[str, Any]) -> dict[str, list[str]]:
+    """Planen dekker behovet og følger partiregelen (FR-11, R5–R7).
+
+    For hver vare: BL ≥ sikkerhetslager i alle uker, FOQ gir mottak som er multiplum av
+    kvantumet, og L4L gir mottak = nettobehov. Gir ``{vare: [avvik]}``.
+    """
+    deviations: dict[str, list[str]] = {}
+    for item in data.items:
+        values = result["items"][item.id]
+        found: list[str] = []
+        short = [
+            week + 1
+            for week, on_hand in enumerate(values["projected_on_hand"])
+            if on_hand < item.safety_stock
+        ]
+        if short:
+            found.append(f"BL < sikkerhetslager i uke {short}")
+        receipts = values["planned_order_receipts"]
+        if item.lot_sizing.rule == "FOQ":
+            quantity = item.lot_sizing.quantity
+            assert quantity is not None
+            wrong = [week + 1 for week, r in enumerate(receipts) if r % quantity != 0]
+            if wrong:
+                found.append(f"FOQ-mottak ikke multiplum av {quantity} i uke {wrong}")
+        elif receipts != values["net_requirements"]:
+            found.append("L4L-mottak ≠ nettobehov")
+        if found:
+            deviations[item.id] = found
+    return deviations
