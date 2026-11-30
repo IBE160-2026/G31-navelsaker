@@ -21,9 +21,17 @@ def make_engine(url: str) -> Engine:
 
 
 def _enable_foreign_keys(dbapi_connection: Any, _record: Any) -> None:
+    """Slå på fremmednøkler og gi forbindelsen ekte transaksjoner.
+
+    Pragmaen må kjøres før ``autocommit = False``, fordi den ikke virker inne i en transaksjon.
+    Med ``autocommit = False`` (PEP 249-modus i ``sqlite3``) er forbindelsen alltid i en
+    transaksjon, også før første SELECT. Uten den sender ``sqlite3`` ikke ``BEGIN`` før den
+    første skrivingen, og flere lesinger i samme forespørsel kan se ulike tilstander (AD-6).
+    """
     cursor = dbapi_connection.cursor()
     cursor.execute("PRAGMA foreign_keys=ON")
     cursor.close()
+    dbapi_connection.autocommit = False
 
 
 def make_sessionmaker(engine: Engine) -> sessionmaker[Session]:
