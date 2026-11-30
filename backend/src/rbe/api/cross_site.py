@@ -2,7 +2,8 @@
 
 ``SameSite=Lax`` skiller ikke mellom porter på ``localhost``, så en annen lokal side kan sende
 en POST med sesjonscookien. Nettleseren merker hver forespørsel med ``Sec-Fetch-Site``, som en
-side ikke kan endre. Skrivende metoder avvises når den er ``cross-site`` eller ``same-site``.
+side ikke kan endre. Alle metoder utenom ``GET``, ``HEAD`` og ``OPTIONS`` avvises når den er
+``cross-site`` eller ``same-site``, så også en ny skrivende metode er dekket.
 ``same-origin`` (frontend gjennom Vite-proxyen), ``none`` (brukeren selv) og manglende header
 (ikke en nettleser, f.eks. TestClient eller curl) slippes gjennom.
 """
@@ -12,7 +13,7 @@ from starlette.responses import JSONResponse, Response
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 FROM_OTHER_SITE = "Forespørselen kom fra en annen side."
-UNSAFE_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
+SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 REJECTED_SITES = frozenset({"cross-site", "same-site"})
 
 
@@ -32,4 +33,4 @@ class RejectCrossSiteWrites:
 
 def _from_other_site(request: Request) -> bool:
     site = request.headers.get("sec-fetch-site", "").strip().lower()
-    return request.method in UNSAFE_METHODS and site in REJECTED_SITES
+    return request.method not in SAFE_METHODS and site in REJECTED_SITES

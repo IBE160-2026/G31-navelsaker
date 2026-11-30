@@ -5,6 +5,8 @@ storyene. Rutene bruker ``DbSession`` som de virkelige rutene. Ingen innlogging 
 rutene tas med uten ``require_user`` på denne ene appen.
 """
 
+import threading
+import time
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -95,3 +97,36 @@ def test_tiltak3_reads_are_in_one_transaction(app_client: TestClient) -> None:
     response = app_client.get("/api/test/in-transaction")
     assert response.status_code == 200, response.text
     assert response.json() == {"in_transaction": True}
+
+
+def test_tiltak3_concurrent_writers_wait_instead_of_failing(app_client: TestClient) -> None:
+    """To transaksjoner som begge leser og så skriver, gir ikke «database is locked».
+
+    Den andre starter mens den første holder transaksjonen åpen, og venter til den er committet
+    (``BEGIN IMMEDIATE``). Med en vanlig ``BEGIN`` ville den andre feilet med en gang.
+    """
+    sessions = app_client.app.state.sessionmaker
+    first_has_written = threading.Event()
+    errors: list[BaseException] = []
+
+    def second() -> None:
+        first_has_written.wait()
+        try:
+            with sessions.begin() as session:
+                session.scalars(select(UserRow)).all()
+                session.add(UserRow(username="andre", password_hash="x"))
+        except BaseException as error:  # Feilen sjekkes etter join.
+            errors.append(error)
+
+    thread = threading.Thread(target=second)
+    thread.start()
+    with sessions.begin() as session:
+        session.scalars(select(UserRow)).all()
+        session.add(UserRow(username="første", password_hash="x"))
+        session.flush()
+        first_has_written.set()
+        time.sleep(0.3)  # Den andre forsøker å starte mens denne er åpen.
+    thread.join(timeout=10)
+    assert not thread.is_alive()
+    assert errors == []
+    assert {"første", "andre"} <= _usernames(app_client)

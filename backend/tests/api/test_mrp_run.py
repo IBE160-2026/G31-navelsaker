@@ -14,7 +14,7 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, select
 
 from rbe.db.models import BomLineRow, ItemRow, MpsLineRow, MrpRunRow, ScheduledReceiptRow
 from rbe.db.seed import seed_if_empty
@@ -115,11 +115,13 @@ def test_fr9_created_at_is_utc_iso_8601(logged_in_client: TestClient) -> None:
 def test_fr9_invalid_input_gives_422_and_no_run(logged_in_client: TestClient) -> None:
     """NFR-5: en MPS-linje utenfor horisonten gir 422 med norsk tekst, og ingen rad lagres."""
     with logged_in_client.app.state.sessionmaker.begin() as session:
+        assert session.get(ItemRow, "RBE-000") is not None  # Feilen skal komme fra uka.
         session.add(MpsLineRow(item="RBE-000", week=99, quantity=1, hull_no=99))
     response = logged_in_client.post(RUNS)
     assert response.status_code == 422, response.text
     detail = response.json()["detail"]
     assert detail.startswith("Inndataene kan ikke kjøres: ")
+    assert "uke 99" in detail, detail
     assert not detail.endswith(".."), detail
     assert _runs(logged_in_client) == []
 
@@ -135,10 +137,3 @@ def test_fr9_runs_cannot_be_changed_or_deleted(
     assert response.status_code in (404, 405), (method, path, response.status_code)
     (run,) = _runs(logged_in_client)
     assert run.id == 1
-
-
-def test_fr9_mps_item_in_test_exists(logged_in_client: TestClient) -> None:
-    """Vakt for 422-testen: varen ``RBE-000`` finnes, så feilen kommer fra uka og ikke varen."""
-    with logged_in_client.app.state.sessionmaker() as session:
-        assert session.get(ItemRow, "RBE-000") is not None
-        assert session.scalar(select(func.count()).select_from(MpsLineRow)) == 2

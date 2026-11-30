@@ -65,11 +65,11 @@ def test_tiltak6_fr1_login_from_other_site_is_rejected(client: TestClient, site:
     assert client.get("/api/auth/me").status_code == 401
 
 
-@pytest.mark.parametrize("method", ["PUT", "PATCH", "DELETE"])
+@pytest.mark.parametrize("method", ["PUT", "PATCH", "DELETE", "PROPFIND"])
 def test_tiltak6_other_unsafe_methods_are_rejected(
     logged_in_client: TestClient, method: str
 ) -> None:
-    """Også metoder uten rute ennå avvises før rutingen, så nye skrivende ruter er dekket."""
+    """Alle metoder utenom GET, HEAD og OPTIONS avvises før rutingen, også ukjente metoder."""
     response = logged_in_client.request(method, "/api/mrp-runs", headers=_headers("cross-site"))
     assert response.status_code == 403
 
@@ -82,3 +82,14 @@ def test_tiltak6_reads_from_other_site_are_untouched(
     CORS."""
     assert logged_in_client.get("/api/mrp-runs/latest", headers=_headers(site)).status_code == 200
     assert logged_in_client.get("/api/auth/me", headers=_headers(site)).status_code == 200
+
+
+@pytest.mark.parametrize("method", ["HEAD", "OPTIONS"])
+def test_tiltak6_safe_methods_from_other_site_pass(
+    logged_in_client: TestClient, method: str
+) -> None:
+    """HEAD og OPTIONS endrer ingenting og når rutingen (405 eller 200, ikke 403)."""
+    response = logged_in_client.request(
+        method, "/api/mrp-runs/latest", headers=_headers("cross-site")
+    )
+    assert response.status_code != 403
