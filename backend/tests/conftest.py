@@ -1,8 +1,9 @@
 """Felles testoppsett: hver test starter uten RBE_-variabler og med tom innstillingscache.
 
 Fixturene ``client`` og ``logged_in_client`` gir appen mot en midlertidig database (AD-8).
-Fasitstien har én kilde her (``FIXTURE_DIR``, AD-4). ``pytest_generate_tests`` lager ett
-fasittilfelle per scenario × FR × vare × felt for tester som tar argumentet ``fasit_case``.
+Fasitstien har én kilde her (``FIXTURE_DIR``, AD-4), og ``scenario_a`` gir inndataene for
+scenario A én gang per modul. ``pytest_generate_tests`` lager ett fasittilfelle per scenario ×
+FR × vare × felt for tester som tar argumentet ``fasit_case``.
 FR-nummeret kommer fra modulens ``FIELD_FR``, eller fra ``fasit_fr`` hvis modulen har den.
 Krokene ``pytest_runtest_makereport`` og ``pytest_collectreport`` gjør alle skip og xfail til
 feil (SM-1), så en test som ikke sjekker noe, ikke kan stå som grønn.
@@ -18,7 +19,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from rbe.config import Settings, get_settings
+from rbe.fixture import load_input
 from rbe.main import create_app
+from rbe.mrp import MrpInput
 
 NO_SKIP = "skip og xfail er ikke lov (SM-1)"
 
@@ -135,6 +138,12 @@ def expected() -> dict[str, Any]:
 def input_path(fixture_dir: Path) -> Path:
     """Stien til ``input.json`` i fasiten (AD-4)."""
     return fixture_dir / "input.json"
+
+
+@pytest.fixture(scope="module")
+def scenario_a(input_path: Path) -> MrpInput:
+    """Inndataene for scenario A fra ``input.json``, lest én gang per modul."""
+    return load_input(input_path, "A")
 
 
 @pytest.fixture

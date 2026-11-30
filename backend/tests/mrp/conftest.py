@@ -1,7 +1,8 @@
 """Felles fixturer for kjernetestene: ``result_for`` gir kjernens resultat per scenario.
 
-Fixturen ligger her og ikke i en testmodul, fordi ``--import-mode=importlib`` gjør import
-mellom testmoduler skjør.
+Fixturer ligger i conftest, så pytest finner dem uten import. Hjelpemoduler uten tester
+(``checks``, ``scale_generator`` og ``support``) importeres som ``tests.mrp.*``, som fungerer
+med ``--import-mode=importlib``.
 """
 
 from collections.abc import Callable

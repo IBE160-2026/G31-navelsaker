@@ -9,7 +9,6 @@ beregnes én gang per seed. Test-id-en oppgir kravet, og ``seed`` er parameteren
 import random
 from collections import Counter
 from collections.abc import Callable
-from dataclasses import replace
 from functools import cache
 from typing import Any, NamedTuple
 
@@ -28,6 +27,7 @@ from tests.mrp.scale_generator import (
     ScaleInput,
     generate_scale_input,
 )
+from tests.mrp.support import reversed_input, shuffled_input
 
 
 class Scale(NamedTuple):
@@ -236,33 +236,6 @@ def test_fr13_fr14_exceptions(seed: int, scale_for: ScaleFor) -> None:
     assert wrong_earliest == []
 
 
-def _reversed(data: MrpInput) -> MrpInput:
-    return replace(
-        data,
-        items=data.items[::-1],
-        bom=data.bom[::-1],
-        mps=data.mps[::-1],
-        scheduled_receipts=data.scheduled_receipts[::-1],
-    )
-
-
-def _shuffled(data: MrpInput, rng: random.Random) -> MrpInput:
-    """Kopier av varer, BOM, MPS og åpne ordre i stokket rekkefølge."""
-
-    def shuffle[T](values: tuple[T, ...]) -> tuple[T, ...]:
-        copy = list(values)
-        rng.shuffle(copy)
-        return tuple(copy)
-
-    return replace(
-        data,
-        items=shuffle(data.items),
-        bom=shuffle(data.bom),
-        mps=shuffle(data.mps),
-        scheduled_receipts=shuffle(data.scheduled_receipts),
-    )
-
-
 @_seed("FR-9-determinisme")
 def test_fr9_deterministic(seed: int, scale_for: ScaleFor) -> None:
     """Generatoren gir like inndata uansett global ``random``, og kjernen gir likt resultat to
@@ -279,6 +252,6 @@ def test_fr9_deterministic(seed: int, scale_for: ScaleFor) -> None:
 
     result = run_mrp(first.data)
     assert run_mrp(first.data) == result
-    assert run_mrp(_reversed(first.data)) == result
-    assert run_mrp(_shuffled(first.data, random.Random(seed))) == result
+    assert run_mrp(reversed_input(first.data)) == result
+    assert run_mrp(shuffled_input(first.data, random.Random(seed))) == result
     assert result_to_dict(result) == scale_for(seed).result

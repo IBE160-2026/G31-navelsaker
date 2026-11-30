@@ -7,7 +7,6 @@ forelder og barn, f.eks. fra forfalte forslag uten R11. SM-C2 bæres ellers av e
 ``test_plan.py``.
 """
 
-from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
@@ -15,13 +14,10 @@ from typing import Any
 import pytest
 
 from rbe.fixture import load_input
-from rbe.mrp import Horizon, MrpInput, result_to_dict, run_mrp
+from rbe.mrp import Horizon, result_to_dict, run_mrp
 from rbe.mrp.run import WEEK_FIELDS
 from tests.mrp.checks import lost_requirement_deviations, mass_balance_deviations
-
-ResultFor = Callable[[str], dict[str, Any]]
-
-SCENARIOS = ("A", "B", "C", "D", "E")
+from tests.mrp.support import SCENARIOS, ResultFor, reversed_input
 
 
 @pytest.mark.parametrize("scenario", SCENARIOS, ids=[f"{s}-FR-11-massebalanse" for s in SCENARIOS])
@@ -65,23 +61,13 @@ def test_fr14_past_due_fields_agree(scenario: str, result_for: ResultFor) -> Non
         assert e["release_week"] == 1 - e["weeks_past_due"], e
 
 
-def _reversed(data: MrpInput) -> MrpInput:
-    return replace(
-        data,
-        items=data.items[::-1],
-        bom=data.bom[::-1],
-        mps=data.mps[::-1],
-        scheduled_receipts=data.scheduled_receipts[::-1],
-    )
-
-
 @pytest.mark.parametrize("scenario", SCENARIOS, ids=[f"{s}-FR-9-determinisme" for s in SCENARIOS])
 def test_ad3_deterministic_and_independent_of_input_order(scenario: str, input_path: Path) -> None:
     data = load_input(input_path, scenario)
     first = run_mrp(data)
     assert run_mrp(data) == first
-    assert run_mrp(_reversed(data)) == first
-    assert result_to_dict(run_mrp(_reversed(data))) == result_to_dict(first)
+    assert run_mrp(reversed_input(data)) == first
+    assert result_to_dict(run_mrp(reversed_input(data))) == result_to_dict(first)
 
 
 def test_fr9_horizon_comes_from_input(input_path: Path, expected: dict[str, Any]) -> None:
