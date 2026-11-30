@@ -7,12 +7,11 @@ type som usortert multimengde, se ``test_fasit_exceptions``.
 Fixturen ``result_for`` ligger i ``tests/mrp/conftest.py``.
 """
 
-from collections import Counter
 from typing import Any
 
 import pytest
 
-from tests.mrp.support import SCENARIOS, ResultFor
+from tests.mrp.support import SCENARIOS, ResultFor, exception_counter
 
 FIELD_FR = {
     "low_level_code": "FR-10",
@@ -51,11 +50,6 @@ def test_fasit_covers_all_scenarios(expected: dict[str, Any]) -> None:
     assert tuple(sorted(expected)) == SCENARIOS
 
 
-def _exception_counter(exceptions: list[dict[str, Any]], kind: str) -> Counter[tuple[Any, ...]]:
-    """Meldingene av typen ``kind`` som multimengde av sorterte nøkkel/verdi-par."""
-    return Counter(tuple(sorted(e.items())) for e in exceptions if e["type"] == kind)
-
-
 @pytest.mark.parametrize(
     ("scenario", "kind"),
     [(s, kind) for s in SCENARIOS for kind in EXCEPTION_FR],
@@ -69,8 +63,8 @@ def test_fasit_exceptions(
     known = set(EXCEPTION_FR)
     assert {e["type"] for e in result} <= known, "ukjent meldingstype i resultatet"
     assert {e["type"] for e in expected[scenario]["exceptions"]} <= known, "ukjent type i fasiten"
-    actual = _exception_counter(result, kind)
-    fasit = _exception_counter(expected[scenario]["exceptions"], kind)
+    actual = exception_counter(result, kind)
+    fasit = exception_counter(expected[scenario]["exceptions"], kind)
     missing = fasit - actual
     extra = actual - fasit
     assert not missing and not extra, f"mangler: {dict(missing)}, for mye: {dict(extra)}"

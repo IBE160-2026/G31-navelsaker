@@ -25,7 +25,15 @@ from rbe.fixture import FixtureError, load_input
 from rbe.main import create_app
 from rbe.mrp.types import MrpInput
 
-TABLES = {"items", "bom_lines", "mps_lines", "scheduled_receipts", "planning_settings", "users"}
+TABLES = {
+    "items",
+    "bom_lines",
+    "mps_lines",
+    "scheduled_receipts",
+    "planning_settings",
+    "users",
+    "mrp_run",
+}
 
 
 @pytest.fixture(autouse=True)

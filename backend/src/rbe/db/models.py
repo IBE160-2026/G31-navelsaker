@@ -4,7 +4,7 @@ Skjemaet lages med ``create_all`` og har ingen migrering. Endres skjemaet, slett
 Alle mengder og uker er heltall.
 """
 
-from sqlalchemy import ForeignKey, Integer, String
+from sqlalchemy import ForeignKey, Integer, String, Text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -62,6 +62,20 @@ class PlanningSettingsRow(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     first_week: Mapped[int]
     horizon_weeks: Mapped[int]
+
+
+class MrpRunRow(Base):
+    """Én MRP-kjøring som uforanderlig øyeblikksbilde (AD-6, FR-9).
+
+    ``result_json`` er resultatet i formen fra AD-2, lagret som tekst, så to kjøringer på samme
+    inndata kan sammenlignes tegn for tegn. Raden endres aldri. ``input_revision`` kommer i 4.6.
+    """
+
+    __tablename__ = "mrp_run"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    created_at: Mapped[str]  # UTC ISO 8601 med sekunder, f.eks. 2026-11-30T10:15:00+00:00.
+    result_json: Mapped[str] = mapped_column(Text)
 
 
 class UserRow(Base):

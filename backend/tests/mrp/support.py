@@ -1,10 +1,12 @@
-"""Felles hjelpere for kjernetestene: scenarioene, typen til ``result_for`` og inndata i ny
-rekkefølge.
+"""Felles hjelpere for kjernetestene: scenarioene, typen til ``result_for``, inndata i ny
+rekkefølge og meldinger som multimengde.
 
-Importeres som ``tests.mrp.support`` fra testmodulene. Fixturer ligger i ``conftest.py``.
+Importeres som ``tests.mrp.support`` fra testmodulene, også fra ``tests/api``. Fixturer ligger
+i ``conftest.py``.
 """
 
 import random
+from collections import Counter
 from collections.abc import Callable
 from dataclasses import replace
 from typing import Any
@@ -43,4 +45,13 @@ def shuffled_input(data: MrpInput, rng: random.Random) -> MrpInput:
         bom=shuffle(data.bom),
         mps=shuffle(data.mps),
         scheduled_receipts=shuffle(data.scheduled_receipts),
+    )
+
+
+def exception_counter(
+    exceptions: list[dict[str, Any]], kind: str | None = None
+) -> Counter[tuple[Any, ...]]:
+    """Meldingene (av typen ``kind``, eller alle) som multimengde av sorterte nøkkel/verdi-par."""
+    return Counter(
+        tuple(sorted(e.items())) for e in exceptions if kind is None or e["type"] == kind
     )
