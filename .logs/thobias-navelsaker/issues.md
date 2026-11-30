@@ -51,4 +51,4 @@
 - [x] 2026-11-28 [tiltak-10-skalatest-mot-inndata](977-2026-11-28-20-00-30-tiltak-10-skalatest-mot-inndata.md) — Utkast til spec for tiltak 10 (skalatest mot inndataene) ligger ucommittet på den lokale branchen tiltak/epic-2-skalatest, status draft. Gjør det ferdig før story 3.1. (løst 2026-11-30: specen godkjent og committet i 5369f64)
 - [ ] 2026-11-30 [tiltak-10-skalatest-mot-inndata](977-2026-11-28-20-00-30-tiltak-10-skalatest-mot-inndata.md) — Thobias skriver sin egen observasjon i PR #18 (plassholder i beskrivelsen)
 - [ ] 2026-11-30 [tiltak-10-skalatest-mot-inndata](977-2026-11-28-20-00-30-tiltak-10-skalatest-mot-inndata.md) — flett PR #18 med merge-commit før story 3.1
-- [ ] 2026-11-30 [tiltak-10-skalatest-mot-inndata](977-2026-11-28-20-00-30-tiltak-10-skalatest-mot-inndata.md) — refleksjonsnotat for økten om tiltak 10 venter på Thobias sine egne ord
+- [x] 2026-11-30 [tiltak-10-skalatest-mot-inndata](977-2026-11-28-20-00-30-tiltak-10-skalatest-mot-inndata.md) — refleksjonsnotat for økten om tiltak 10 venter på Thobias sine egne ord (løst 2026-11-30)

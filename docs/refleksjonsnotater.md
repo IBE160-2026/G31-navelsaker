@@ -99,3 +99,9 @@ Det lønner seg å gjennomgå før man dokumenterer, fordi rettingene da kan tas
 ## 2026-11-28 — Story 2.5: skalatest med generert BOM, og retrospektiven av epic 2 ([sesjonslogg 2.5](../.logs/thobias-navelsaker/979-2026-11-28-19-27-47-story-2-5-skalatest.md), [sesjonslogg retrospektiv](../.logs/thobias-navelsaker/978-2026-11-28-19-41-12-retro-epic-2.md))
 
 Det er veldig lett å miste bildet av helheten. FOQ-hullet (feil beregning) ville ødelagt hele systemet. Det viser hvor viktig det er å fokusere mest på hva systemet faktisk skal gjøre.
+
+## 2026-11-30 — Tiltak 10 fra retrospektiven av epic 2: skalatest mot inndataene ([sesjonslogg](../.logs/thobias-navelsaker/977-2026-11-28-20-00-30-tiltak-10-skalatest-mot-inndata.md))
+
+Jeg får mest ut av KI når jeg setter rammene på forhånd og går gjennom planen før noe bygges. KI-ens vurdering av egne funn kan ikke godtas ukritisk, for feilene kan ligge i det den avviser. Beslutninger som krever skjønn, tar jeg selv.
+
+*(Skrevet etter en beskrivelse fra Claude av hvordan jeg jobbet i økten.)*
