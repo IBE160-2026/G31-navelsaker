@@ -6,6 +6,9 @@ nivå L − 1, og ingen forelder dypere enn det, så lengste vei fra en vare ute
 Om lag halvparten av varene på nivå 2–9 har i tillegg en forelder på nivå ≤ L − 2, så korteste
 og lengste vei er ulike. Én felles komponent på nivå 9 har én forelder på hvert av nivåene 0–8.
 
+Om lag 10 % av varene har 1–3 åpne ordre i tilfeldige uker, og én vare får alltid to åpne ordre
+i samme uke, så summeringen av åpne ordre (R2) prøves uansett seed.
+
 Id-ene stokkes, så rekkefølgen på id-ene ikke sier noe om nivået. Generatoren bruker bare
 ``random.Random(seed)``, aldri den globale ``random``.
 """
@@ -59,11 +62,18 @@ def generate_scale_input(seed: int) -> ScaleInput:
     items = tuple(_item(rng, item_id, item_id in parents) for item_id in ids)
 
     weeks = HORIZON_WEEKS
-    receipts = tuple(
+    receipts = [
         ScheduledReceipt(item=item_id, week=rng.randint(1, weeks), quantity=rng.randint(1, 30))
         for item_id in ids
         if rng.random() < 0.10
-    )
+        for _ in range(rng.randint(1, 3))
+    ]
+    # To åpne ordre i samme uke på én vare, så R2 ikke avhenger av seeden.
+    double_week = rng.randint(1, weeks)
+    receipts += [
+        ScheduledReceipt(item=ids[0], week=double_week, quantity=rng.randint(1, 30))
+        for _ in range(2)
+    ]
     mps: list[MpsLine] = []
     for item_id in by_level[0]:
         for line in range(rng.randint(2, 4)):
@@ -83,7 +93,7 @@ def generate_scale_input(seed: int) -> ScaleInput:
         items=items,
         bom=bom,
         mps=tuple(mps),
-        scheduled_receipts=receipts,
+        scheduled_receipts=tuple(receipts),
     )
     return ScaleInput(data=data, levels=levels)
 

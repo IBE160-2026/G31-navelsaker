@@ -9,12 +9,10 @@ nøyaktig uke 1, ledetid lik horisonten og ledetid lengre enn horisonten med og 
 
 from collections.abc import Callable
 from dataclasses import replace
-from pathlib import Path
 from typing import Literal
 
 import pytest
 
-from rbe.fixture import load_input
 from rbe.mrp import (
     BomLine,
     Horizon,
@@ -30,11 +28,6 @@ from rbe.mrp import (
     ScheduledReceipt,
     run_mrp,
 )
-
-
-@pytest.fixture(scope="module")
-def scenario_a(input_path: Path) -> MrpInput:
-    return load_input(input_path, "A")
 
 
 def _by_id(data: MrpInput) -> dict[str, ItemResult]:

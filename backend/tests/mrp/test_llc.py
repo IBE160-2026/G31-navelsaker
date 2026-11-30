@@ -3,12 +3,10 @@ scenario A som grunnlag."""
 
 import json
 from dataclasses import FrozenInstanceError, replace
-from pathlib import Path
 from typing import Any
 
 import pytest
 
-from rbe.fixture import load_input
 from rbe.mrp import (
     BomLine,
     Horizon,
@@ -30,11 +28,6 @@ from rbe.mrp import (
 from rbe.mrp.run import WEEK_FIELDS, _ordered
 
 EXTRA_KEYS = {"name", "unit", "on_hand"}
-
-
-@pytest.fixture(scope="module")
-def scenario_a(input_path: Path) -> MrpInput:
-    return load_input(input_path, "A")
 
 
 def _item(item_id: str) -> Item:

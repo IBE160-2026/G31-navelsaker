@@ -8,10 +8,11 @@ Fixturen ``result_for`` ligger i ``tests/mrp/conftest.py``.
 """
 
 from collections import Counter
-from collections.abc import Callable
 from typing import Any
 
 import pytest
+
+from tests.mrp.support import SCENARIOS, ResultFor
 
 FIELD_FR = {
     "low_level_code": "FR-10",
@@ -23,10 +24,7 @@ FIELD_FR = {
     "planned_order_releases": "FR-11",
     "planned_orders": "FR-11",
 }
-SCENARIOS = ("A", "B", "C", "D", "E")
 EXCEPTION_FR = {"LEAD_TIME_EXCEEDS_HORIZON": "FR-13", "PAST_DUE_RELEASE": "FR-14"}
-
-ResultFor = Callable[[str], dict[str, Any]]
 
 
 def fasit_fr(scenario: str, field: str, fr: str) -> str:

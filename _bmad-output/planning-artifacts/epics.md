@@ -372,7 +372,7 @@ slik at jeg kommer i gang uten å kjenne prosjektet.
 
 ## Epic 2: Riktig MRP-beregning
 
-Den rene kjernen beregner lavnivåkoder, bruttobehov, netting, partiregler, ledetidsoffset, R11 og exception-meldinger. Sensor kan kjøre `uv run python -m pytest` og se at alle felt stemmer med fasiten for scenario A–E.
+Den rene kjernen beregner lavnivåkoder, bruttobehov, netting, partiregler, ledetidsoffset, R11 og exception-meldinger. Sensor kan kjøre `uv run python -m pytest` og se at alle felt stemmer med fasiten for scenario A–E, og at skalatesten viser at logikken er generell.
 
 ### Story 2.1: Lavnivåkoder og resultatform
 

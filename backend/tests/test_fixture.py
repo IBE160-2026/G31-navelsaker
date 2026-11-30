@@ -24,11 +24,6 @@ def raw(input_path: Path) -> dict[str, Any]:
     return json.loads(input_path.read_text(encoding="utf-8"))
 
 
-@pytest.fixture(scope="module")
-def scenario_a(input_path: Path) -> MrpInput:
-    return load_input(input_path, "A")
-
-
 def _write(tmp_path: Path, data: Any) -> Path:
     path = tmp_path / "mappe med mellomrom" / "input.json"
     path.parent.mkdir(exist_ok=True)
