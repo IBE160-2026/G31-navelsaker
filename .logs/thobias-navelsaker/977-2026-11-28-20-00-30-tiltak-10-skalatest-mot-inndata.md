@@ -62,8 +62,10 @@ Fortsette tiltak 10 fra sjekkpunkt 1 i `bmad-build`: legge fram specen igjen, gj
 - **PR #18:** pushet, og beskrivelsen er oppdatert.
 - **Tiltak 10** er satt til `done` i `sprint-status.yaml` med `sprint_status.py`, etter Thobias sin bekreftelse.
 - Punktene om tiltak 10 og om utkastet til spec i `issues.md` er lukket.
+- **Etter dokumentasjonscommiten:**
+  - refleksjonsnotatet er ført ordrett (`e0206a2`);
+  - Thobias sin observasjon står ordrett i PR #18;
+  - PR #18 er flettet med merge-commit `e6e0dc6`.
 
 ### Åpne punkter
-- Thobias skriver sin egen observasjon i PR #18. Det står en plassholder i beskrivelsen.
-- Flett PR #18 med merge-commit før story 3.1.
-- Refleksjonsnotat for økten om tiltak 10 venter på Thobias sine egne ord.
+- Etter flettingen av PR #18 (`e6e0dc6`): slett alle flettede brancher samlet etter at sensor har vurdert prosjektet, ikke før. Begrunnelsen står i `issues.md`.
