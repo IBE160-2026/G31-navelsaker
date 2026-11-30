@@ -152,7 +152,7 @@ def _sums_by_week(weeks: int, pairs: list[tuple[int, int]]) -> list[int]:
 
 
 def timing_deviations(data: MrpInput, result: dict[str, Any]) -> Findings:
-    """Tidsforskyvningen stemmer med inndataene (FR-11, FR-12, R3, R8, R9, R11).
+    """Tidsforskyvningen stemmer med inndataene (FR-10, FR-11, FR-12, R3, R8, R9, R11).
 
     For hver vare:
 

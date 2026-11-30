@@ -196,7 +196,8 @@ def test_fr12_no_requirements_are_lost(seed: int, scale_for: ScaleFor) -> None:
     ledd.
 
     Frigivelse = mottak − ledetid, arrayene stemmer med ``planned_orders``, og barnets
-    bruttobehov ligger i forelderens frigivelsesuke, eller uke 1 ved R11 (R3, R8, R9, R11). Det
+    bruttobehov ligger i forelderens frigivelsesuke, eller uke 1 ved R11 (R3, R8, R9, R11).
+    Testen sjekker også FR-10 og FR-11, men id-en er uendret, fordi FR-12 er hovedsaken her. Det
     finnes E2 på varer med BOM-linjer under seg på minst to nivåer, og varene med E2 og barn står
     på minst to ulike nivåer, så forfalte forslag gir behov nedover i flere ledd.
     """

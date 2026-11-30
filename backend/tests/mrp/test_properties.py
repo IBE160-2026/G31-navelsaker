@@ -75,11 +75,14 @@ def test_fr11_coverage_and_input_echo(
 
 
 @pytest.mark.parametrize(
-    "scenario", SCENARIOS, ids=[f"{s}-FR-12-tidsforskyvning" for s in SCENARIOS]
+    "scenario", SCENARIOS, ids=[f"{s}-FR-10-FR-11-FR-12-tidsforskyvning" for s in SCENARIOS]
 )
-def test_fr12_timing_matches_input(scenario: str, input_path: Path, result_for: ResultFor) -> None:
+def test_fr10_fr11_fr12_timing_matches_input(
+    scenario: str, input_path: Path, result_for: ResultFor
+) -> None:
     """Frigivelse = mottak − ledetid, arrayene stemmer med ``planned_orders``, og barnets
-    bruttobehov ligger i forelderens frigivelsesuke, eller uke 1 ved R11 (R3, R8, R9, R11)."""
+    bruttobehov ligger i forelderens frigivelsesuke (FR-10), med ledetidsoffset og arrays fra
+    FR-11, eller i uke 1 ved R11 (FR-12). Konvensjonene R3, R8, R9 og R11."""
     data = load_input(input_path, scenario)
     avvik = timing_deviations(data, result_for(scenario))
     assert avvik == {}, "vare: [avvik]"
@@ -120,9 +123,17 @@ def _damage(kind: str, data: MrpInput, result: dict[str, Any]) -> str:
 GUARDS = [
     ("startlager", input_echo_deviations, "A-FR-11-inndata-vakt-startlager"),
     ("aapen-ordre", input_echo_deviations, "A-FR-11-inndata-vakt-aapen-ordre"),
-    ("frigivelse", timing_deviations, "A-FR-12-tidsforskyvning-vakt-frigivelse"),
-    ("bruttobehov-barn", timing_deviations, "A-FR-12-tidsforskyvning-vakt-bruttobehov-barn"),
-    ("planlagt-mottak", timing_deviations, "A-FR-12-tidsforskyvning-vakt-planlagt-mottak"),
+    ("frigivelse", timing_deviations, "A-FR-10-FR-11-FR-12-tidsforskyvning-vakt-frigivelse"),
+    (
+        "bruttobehov-barn",
+        timing_deviations,
+        "A-FR-10-FR-11-FR-12-tidsforskyvning-vakt-bruttobehov-barn",
+    ),
+    (
+        "planlagt-mottak",
+        timing_deviations,
+        "A-FR-10-FR-11-FR-12-tidsforskyvning-vakt-planlagt-mottak",
+    ),
 ]
 
 
