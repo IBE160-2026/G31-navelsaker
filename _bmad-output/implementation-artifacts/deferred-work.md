@@ -51,3 +51,7 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-2-4-exception-meldinger-e1-og-e2.md`
   summary: Story 3.3 må avgjøre hvordan meldingene vises: om flere E2 for samme vare skal slås sammen til én linje, og om E1 og E2 på samme vare (MOT-210) skal vises som to meldinger eller én. Kjernen gir fortsatt én E2 per forslag, som i fasiten. Grupperingen gjøres i teksten og visningen, ikke i kjernen.
   evidence: Thobias sin gjennomgang av PR #14. Scenario D gir 10 meldinger, 9 av dem E2. MOT-210 får både E1 (20, 16) og en E2 som er 20 uker forfalt, med tidligste mottak i uke 21, utenfor horisonten. Å endre kjernen ville kreve at `expected.json` endres.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-3-1-kjor-mrp-og-lagre-kjoringen.md`
+  summary: Specen for 3.2 må ta med at knappen «Kjør MRP» kaller `POST /api/mrp-runs` med `apiFetch` og relativ adresse, så kallet går gjennom Vite-proxyen, at 403 «Forespørselen kom fra en annen side.» vises som en vanlig feillinje, og at testplanen prøver kjøringen i nettleseren gjennom proxyen.
+  evidence: Thobias sin observasjon i PR #19: vernet mot andre sider (AD-8, tiltak 6) står og faller på Vite-proxyen og bør stå tydeligere enn bare i AD-8. README har fått et punkt under «Feilsøking». 3.2 er første story der frontend sender et skrivende kall utenom innloggingen.

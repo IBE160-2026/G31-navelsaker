@@ -52,7 +52,8 @@ export function AppLayout() {
         <div className="app-main__banner" aria-live="assertive">
           {logoutFailed && (
             <p className="error-banner">
-              Fikk ikke kontakt med serveren. Prøv igjen.
+              Fikk ikke kontakt med serveren. Sjekk at backend kjører, og prøv
+              igjen.
             </p>
           )}
         </div>

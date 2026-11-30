@@ -75,7 +75,8 @@ export function LoginPage() {
         <div className="login-card__banner-slot" aria-live="assertive">
           {error === "server" && (
             <p className="error-banner">
-              Fikk ikke kontakt med serveren. Prøv igjen.
+              Fikk ikke kontakt med serveren. Sjekk at backend kjører, og prøv
+              igjen.
             </p>
           )}
         </div>

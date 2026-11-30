@@ -80,10 +80,11 @@ Testene for fasitparseren og seed leser den håndregnede fasiten i [testdata/tes
 
 ## Feilsøking
 
-- **«Fikk ikke kontakt med serveren. Prøv igjen.»** ved innlogging betyr at frontend ikke når backend på port 8000. Se i terminal 1:
+- **«Fikk ikke kontakt med serveren. Sjekk at backend kjører, og prøv igjen.»** ved innlogging betyr at frontend ikke når backend på port 8000. Se i terminal 1:
   - Står det ingen server der, er backend ikke startet. Start den og prøv igjen.
   - Har backend stoppet med en feilmelding, for eksempel «Fant ikke fasitfila» eller «os error 5», må feilen rettes først (se punktene under).
   - Kjører backend fra en annen mappe, for eksempel en eldre klone, svarer den i stedet for denne. Stopp den og start backend fra denne mappa.
+- **«Forespørselen kom fra en annen side.» (403)** ved innlogging, utlogging eller «Kjør MRP» betyr at kallet ikke kom fra appens egen side. Backend avviser skrivende kall fra andre sider, også fra en annen port på `localhost` (AD-8). Åpne appen på adressen `npm run dev` skriver (vanligvis http://localhost:5173), så kallene til `/api` går gjennom Vite-proxyen. Et produksjonsbygg eller `vite preview` som kaller port 8000 direkte, vil bli avvist.
 - **Port 5173 er opptatt:** Vite velger da en annen port og skriver adressen i terminalen. Bruk den adressen. Backend må likevel kjøre på port 8000, fordi frontend sender `/api` dit.
 - **Port 8000 er opptatt:** stopp prosessen som bruker porten, fordi frontend alltid sender `/api` til port 8000.
 - **Tilbakestill databasen:** stopp backend, slett `backend/data/rbe.db` (eller fila `RBE_DATABASE_URL` peker på) og start backend igjen. Testfartøyet og demobrukeren legges da inn på nytt.

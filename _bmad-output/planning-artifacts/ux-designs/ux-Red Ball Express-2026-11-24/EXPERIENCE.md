@@ -125,7 +125,7 @@ Hvordan komponentene oppfører seg. Utseendet står i `DESIGN.md` → Components
 | Kjøring feilet | Der «Kjør MRP» står | Feillinjen vises, knappen blir aktiv igjen, og forrige resultat beholdes |
 | Tilbakestilt | MPS og lager | Grønn bekreftelse. Kjøringene er slettet, så resultatsidene viser «Ingen MRP-kjøring ennå» |
 | Lasting av side | Alle | Overskriften vises med en gang, og tabellene viser «Henter …» i dempet tekst. Ingen skjelettanimasjon |
-| Serverfeil eller ingen kontakt | Alle | Rød linje øverst i innholdet: «Fikk ikke kontakt med serveren. Prøv igjen.» med «Prøv igjen». Det som ble skrevet i et skjema, beholdes |
+| Serverfeil eller ingen kontakt | Alle | Rød linje øverst i innholdet: «Fikk ikke kontakt med serveren. Sjekk at backend kjører, og prøv igjen.» med «Prøv igjen». Det som ble skrevet i et skjema, beholdes |
 | Utløpt sesjon (401) | Alle | Videresending til innlogging med nøytral tekst: «Du er logget ut. Logg inn igjen for å fortsette.» Etter innlogging kommer man tilbake til siden man var på |
 | Ukjent vare i adressen | MRP-tabell | «Fant ikke varen XYZ.» og varelisten vises |
 
@@ -207,4 +207,4 @@ En sensor som ikke kjenner prosjektet, har startet appen etter README.
 6. Sensor flytter byggenr. 1 til uke 4 og kjører MRP. Flere røde meldinger om forfalte produksjonsordrer dukker opp, og appen krasjer ikke.
 7. **Høydepunkt:** Sensor trykker «Tilbakestill til testdata …», leser dialogen og bekrefter. «✓ Testdata er lastet inn på nytt.» Resultatsidene viser «Ingen MRP-kjøring ennå», og en ny kjøring gir tallene fra fasiten for scenario A, uten markeringer.
 
-Feil: Serveren er stoppet. Rød linje: «Fikk ikke kontakt med serveren. Prøv igjen.» Det som ble skrevet, er beholdt.
+Feil: Serveren er stoppet. Rød linje: «Fikk ikke kontakt med serveren. Sjekk at backend kjører, og prøv igjen.» Det som ble skrevet, er beholdt.
