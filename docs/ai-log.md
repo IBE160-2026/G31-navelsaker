@@ -557,3 +557,50 @@ Legg til én ny oppføring under **Logg** etter en KI-sesjon som endrer kode, te
   - Thobias tok ikke stilling til vurderingen før han hadde bedt om Claude sin anbefaling og begrunnelse. Han godtok da accepted-with-open-items, egen PR for tiltak 10 og statusene for tiltakene fra epic 1.
   - Retrospektiven viser at Thobias sine observasjoner i PR #11–#15 styrte epicen. Hver førte til en endring, og den i PR #15 (FOQ-sjekken) fant et hull som tre gjennomgangslag fra KI hadde oversett (P2, P3).
 - **Commit**: `88b6829` (retrospektiv og sprintstatus), pluss dokumentasjonscommiten som inneholder denne oppføringen.
+
+## 2026-11-30 — Tiltak 10 fra retrospektiven av epic 2: skalatest mot inndataene
+
+- **Hvorfor**: Tiltak 1 i retrospektiven av epic 2 (`epic-2-retro-item-10-…`, retrofunn R1–R4, V3, V5, V6). Sjekkene i skalatesten leste åpne ordre, startlager og forslag fra kjernens eget resultat, og tidsforskyvningen ble ikke sjekket. En kjerne som var konsekvent feil, kunne derfor bestå. Tiltaket skulle være ferdig før story 3.1.
+- **Prompt(er)**:
+  - «Fortsett med tiltak 10 fra retrospektiven av epic 2 … Fortsett med bmad-build fra sjekkpunkt 1 i steg 2 … Legg specen fram for meg igjen før du gjør noe annet … Etter retting pusher du branchen, oppretter PR-en og stopper … Tiltak 10 settes til done … først når jeg bekrefter det.»
+  - «Gå gjennom specen», «Ja, gjør alle rettelsene 1–14 som foreslått», «Bør jeg gå gjennom igjen?», «Godkjenn og fortsett».
+  - «bmad-walkthrough av PR #18», «Neste», «Grav i dette:» (to avviste funn), «Gjør (a), med FR-10-FR-11-FR-12 i id-en», «Jeg er ferdig med gjennomgangen, push og oppdater PR-en», «Ja, sett tiltak 10 til done».
+- **Verktøy/modell**: Claude Code (Opus 5.5) med `bmad-build` (fra sjekkpunkt 1) og `bmad-walkthrough`. Subagenter:
+  - én gikk gjennom specen og kjørte de foreslåtte sjekkene mot kjernen før koden ble skrevet;
+  - én implementerte og rettet funnene;
+  - tre gikk gjennom koden (blind-hunter, edge-case-hunter, verification-gap).
+- **Endringer**:
+  - `backend/tests/mrp/checks.py`: `input_echo_deviations` (startlager og åpne ordre mot inndataene) og `timing_deviations` (frigivelse = mottak − ledetid, arrayene mot `planned_orders`, barnets bruttobehov i `max(frigivelse, 1)`). Ny docstring.
+  - `backend/tests/mrp/test_scale.py`: de nye sjekkene i `FR-11-massebalanse` og `FR-12-ingen-tapte-behov`, med uendrede id-er. Strukturtesten krever en dobbel åpen ordre.
+  - `backend/tests/mrp/test_properties.py`:
+    - `{s}-FR-11-dekning-og-inndata` og `{s}-FR-10-FR-11-FR-12-tidsforskyvning`;
+    - fem vakttester som skader resultatet for A og krever avvik.
+  - `backend/tests/mrp/scale_generator.py`: 1–3 åpne ordre per vare som trekkes ut, og én bevisst dobbel ordre i samme uke.
+  - `backend/tests/mrp/support.py` (ny) med `SCENARIOS`, `ResultFor`, `reversed_input` og `shuffled_input`. `scenario_a` er samlet i `backend/tests/conftest.py` i stedet for tre kopier.
+  - Docstringer i begge conftest-filene, og `epics.md:375`.
+  - `sprint-status.yaml` via `sprint_status.py`: tiltak 10 satt til `done`.
+  - Ingen endring i `src/` eller `testdata/`.
+- **Verifisering**:
+  - `uv run python -m pytest` gir 667 tester som består og 0 skipped (652 før). Ruff gir 0 funn. Begge akseptkriteriene med `rg` holder.
+  - Vaktprøver i `plan.py`, alle tilbakestilt:
+
+    | Mutasjon | Feil |
+    |---|---|
+    | Åpne ordre nullet i ekkoet | 70 |
+    | `+=` blir `=` for åpne ordre | 3 (Claude kjørte også selv denne, med samme resultat) |
+    | Frigivelse én uke for sent | 315 |
+    | R11 i mottaksuka | 32 |
+  - Seed 1–100 ga `{}` fra alle sjekkene, og hver seed hadde en dobbel åpen ordre.
+  - Spec-gjennomgangen fant 14 svakheter før koden ble skrevet, blant dem akseptkriterier som ikke kunne oppfylles og en tredje kopi av `scenario_a`.
+  - Kodegjennomgangen ga 10 rader:
+    - 3 rettet, blant annet vakttestene som viser at sjekkene melder avvik;
+    - 7 avvist;
+    - etter Thobias sin gjennomgang er én av de avviste rettet.
+- **Brukerens styring**:
+  - Thobias stoppet ved sjekkpunkt 1 og valgte gjennomgang av specen i stedet for å godkjenne utkastet. Han godkjente alle 14 rettelsene. Han spurte om en ny gjennomgang trengtes, og fulgte anbefalingen om å godkjenne.
+  - I gjennomgangen av PR #18 ba Thobias om en nærmere vurdering av to funn som Claude hadde avvist i triageloggen.
+    - Det ene holdt, men Claude sin begrunnelse var svakere enn nødvendig: det var allerede dekket, ikke bare «felles for alle sjekkene».
+    - Det andre var reelt. Claude hadde avvist FR-merkingen av `timing_deviations` fordi id-en sto i specen, men sjekken dekker FR-10, FR-11 og FR-12.
+  - Thobias valgte å endre id-en i den låste delen av specen og ta med FR-10, som Claude hadde lagt fram som valgfritt. Rettet i `6391b51`.
+  - Claude fikk en kommando til å henge med et overflødig `python -`, altså Store-aliaset. Den ble stoppet og kjørt på nytt uten at noe ble skadet.
+- **Commit**: `5369f64` (spec), `a282d86` (hjelpere og docstringer), `9407b97` (sjekker, tester og generator), `406348e` (`epics.md`), `1bfd30c` (retting etter gjennomgangen), `6391b51` (retting etter Thobias sin gjennomgang), pluss dokumentasjonscommiten som inneholder denne oppføringen.

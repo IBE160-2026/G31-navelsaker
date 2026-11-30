@@ -44,8 +44,11 @@
 - [x] 2026-11-28 [story-2-5-skalatest](979-2026-11-28-19-27-47-story-2-5-skalatest.md) — flett PR #15 og sett 2.5 og epic 2 til done (løst 2026-11-28: PR #15 flettet i 445d880, 2.5 og epic 2 done i 88b6829)
 - [x] 2026-11-28 [story-2-5-skalatest](979-2026-11-28-19-27-47-story-2-5-skalatest.md) — kjør retrospektiven av epic 2 (bmad-retrospective) før epic 3 starter (løst 2026-11-28: epic-2-retro-2026-11-28.md, 88b6829)
 - [x] 2026-11-28 [story-2-5-skalatest](979-2026-11-28-19-27-47-story-2-5-skalatest.md) — refleksjonsnotat for økten om story 2.5 venter på Thobias sine egne ord (løst 2026-11-28)
-- [ ] 2026-11-28 [retro-epic-2](978-2026-11-28-19-41-12-retro-epic-2.md) — tiltak 10: styrk skalatesten mot inndataene i en egen PR før epic 3
+- [x] 2026-11-28 [retro-epic-2](978-2026-11-28-19-41-12-retro-epic-2.md) — tiltak 10: styrk skalatesten mot inndataene i en egen PR før epic 3 (løst 2026-11-30: PR #18, tiltaket satt til done)
 - [ ] 2026-11-28 [retro-epic-2](978-2026-11-28-19-41-12-retro-epic-2.md) — tiltak 11 og 12: R5 inn i specen for 3.4 og R6 inn i specen for 4.4
 - [x] 2026-11-28 [retro-epic-2](978-2026-11-28-19-41-12-retro-epic-2.md) — flett PR-en for retrospektiven av epic 2 (løst 2026-11-28: PR #16 flettet i ce8acd0)
 - [x] 2026-11-28 [retro-epic-2](978-2026-11-28-19-41-12-retro-epic-2.md) — refleksjonsnotat for retrospektiven av epic 2 venter på Thobias sine egne ord (løst 2026-11-28: samme notat som for 2.5)
-- [ ] 2026-11-28 [tiltak-10-skalatest-mot-inndata](977-2026-11-28-20-00-30-tiltak-10-skalatest-mot-inndata.md) — Utkast til spec for tiltak 10 (skalatest mot inndataene) ligger ucommittet på den lokale branchen tiltak/epic-2-skalatest, status draft. Gjør det ferdig før story 3.1.
+- [x] 2026-11-28 [tiltak-10-skalatest-mot-inndata](977-2026-11-28-20-00-30-tiltak-10-skalatest-mot-inndata.md) — Utkast til spec for tiltak 10 (skalatest mot inndataene) ligger ucommittet på den lokale branchen tiltak/epic-2-skalatest, status draft. Gjør det ferdig før story 3.1. (løst 2026-11-30: specen godkjent og committet i 5369f64)
+- [ ] 2026-11-30 [tiltak-10-skalatest-mot-inndata](977-2026-11-28-20-00-30-tiltak-10-skalatest-mot-inndata.md) — Thobias skriver sin egen observasjon i PR #18 (plassholder i beskrivelsen)
+- [ ] 2026-11-30 [tiltak-10-skalatest-mot-inndata](977-2026-11-28-20-00-30-tiltak-10-skalatest-mot-inndata.md) — flett PR #18 med merge-commit før story 3.1
+- [ ] 2026-11-30 [tiltak-10-skalatest-mot-inndata](977-2026-11-28-20-00-30-tiltak-10-skalatest-mot-inndata.md) — refleksjonsnotat for økten om tiltak 10 venter på Thobias sine egne ord

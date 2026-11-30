@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-24-2026 15:36
-last_updated: 11-28-2026 19:40
+last_updated: 11-30-2026 11:41
 project: Red Ball Express
 project_key: NOKEY
 tracking_system: file-system
@@ -146,7 +146,7 @@ action_items:
       arrays mot planned_orders, flere åpne ordre i samme uke, shortfall for A–E),
       samle hjelperne i testene og rett docstringene (R1–R4, V3, V5, V6)"
     owner: "Claude"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-2-retro-2026-11-28.md"
   - id: "epic-2-retro-item-11-ta-inn-i-specen-for-3-4-at-mrp-tabellen"
     epic: 2
