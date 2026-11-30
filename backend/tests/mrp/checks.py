@@ -157,7 +157,8 @@ def timing_deviations(data: MrpInput, result: dict[str, Any]) -> Findings:
     For hver vare:
 
     - hvert forslag har frigivelse = mottak − ledetid fra inndataene (R8), mottak i 1..H og
-      mengde > 0; andre forslag er avvik og er ikke med i de forventede listene;
+      mengde > 0. Et forslag med feil frigivelse er et avvik, men tas med i de forventede
+      listene. Bare forslag med mottak utenfor 1..H eller mengde ≤ 0 utelates fra dem;
     - ``planned_order_receipts`` er summen av forslagene per mottaksuke, og
       ``planned_order_releases`` summen per frigivelsesuke, uten frigivelse < 1 (R9);
     - ``gross_requirements`` er MPS per uke + Σ over BOM-linjene (forelder → vare) av

@@ -8,6 +8,8 @@ forelder og barn, f.eks. fra forfalte forslag uten R11. SM-C2 bæres ellers av e
 ``test_plan.py``.
 """
 
+import copy
+from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
@@ -15,7 +17,7 @@ from typing import Any
 import pytest
 
 from rbe.fixture import load_input
-from rbe.mrp import Horizon, result_to_dict, run_mrp
+from rbe.mrp import Horizon, MrpInput, result_to_dict, run_mrp
 from rbe.mrp.run import WEEK_FIELDS
 from tests.mrp.checks import (
     input_echo_deviations,
@@ -69,7 +71,7 @@ def test_fr11_coverage_and_input_echo(
         "dekning og partiregel": shortfall_deviations(data, result),
         "startlager og åpne ordre": input_echo_deviations(data, result),
     }
-    assert avvik == {"dekning og partiregel": {}, "startlager og åpne ordre": {}}
+    assert avvik == {"dekning og partiregel": {}, "startlager og åpne ordre": {}}, "vare: [avvik]"
 
 
 @pytest.mark.parametrize(
@@ -81,6 +83,64 @@ def test_fr12_timing_matches_input(scenario: str, input_path: Path, result_for: 
     data = load_input(input_path, scenario)
     avvik = timing_deviations(data, result_for(scenario))
     assert avvik == {}, "vare: [avvik]"
+
+
+def _shift_one_week(values: list[int], week: int) -> None:
+    """Flytt mengden i indeks ``week`` til uka etter, eller uka før i siste uke (summen bevart)."""
+    target = week + 1 if week + 1 < len(values) else week - 1
+    values[target] += values[week]
+    values[week] = 0
+
+
+def _damage(kind: str, data: MrpInput, result: dict[str, Any]) -> str:
+    """Skad en dyp kopi av resultatet for A og gi varen som er skadet."""
+    items = result["items"]
+    if kind == "startlager":
+        item_id = data.items[0].id
+        items[item_id]["on_hand"] += 1
+    elif kind == "aapen-ordre":
+        receipt = data.scheduled_receipts[0]
+        item_id = receipt.item
+        items[item_id]["scheduled_receipts"][receipt.week - 1] -= receipt.quantity
+    elif kind == "frigivelse":
+        item_id = next(i for i, v in items.items() if v["planned_orders"])
+        items[item_id]["planned_orders"][0]["release_week"] += 1
+    elif kind == "bruttobehov-barn":
+        children = {line.child for line in data.bom}
+        item_id = next(i for i in sorted(children) if any(items[i]["gross_requirements"]))
+        gross = items[item_id]["gross_requirements"]
+        _shift_one_week(gross, next(w for w, q in enumerate(gross) if q))
+    else:
+        item_id = next(i for i, v in items.items() if v["planned_orders"])
+        order = items[item_id]["planned_orders"][0]
+        _shift_one_week(items[item_id]["planned_order_receipts"], order["receipt_week"] - 1)
+    return item_id
+
+
+GUARDS = [
+    ("startlager", input_echo_deviations, "A-FR-11-inndata-vakt-startlager"),
+    ("aapen-ordre", input_echo_deviations, "A-FR-11-inndata-vakt-aapen-ordre"),
+    ("frigivelse", timing_deviations, "A-FR-12-tidsforskyvning-vakt-frigivelse"),
+    ("bruttobehov-barn", timing_deviations, "A-FR-12-tidsforskyvning-vakt-bruttobehov-barn"),
+    ("planlagt-mottak", timing_deviations, "A-FR-12-tidsforskyvning-vakt-planlagt-mottak"),
+]
+
+
+@pytest.mark.parametrize(
+    ("kind", "check"), [(k, c) for k, c, _ in GUARDS], ids=[i for _, _, i in GUARDS]
+)
+def test_checks_report_damaged_result(
+    kind: str,
+    check: Callable[[MrpInput, dict[str, Any]], dict[str, list[str]]],
+    input_path: Path,
+    result_for: ResultFor,
+) -> None:
+    """Sjekkene melder avvik når resultatet for A er skadet, så de ikke alltid gir ``{}``."""
+    data = load_input(input_path, "A")
+    result = copy.deepcopy(result_for("A"))
+    item_id = _damage(kind, data, result)
+    assert check(data, result).get(item_id), (kind, item_id)
+    assert check(data, result_for("A")) == {}, "det cachede resultatet er endret"
 
 
 @pytest.mark.parametrize(
