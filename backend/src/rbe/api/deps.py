@@ -12,12 +12,17 @@ NOT_LOGGED_IN = "Du er ikke logget inn."
 
 
 def get_session(request: Request) -> Iterator[Session]:
-    """Gi en SQLAlchemy-sesjon fra ``sessionmaker`` som ``lifespan`` la på ``app.state``."""
-    with request.app.state.sessionmaker() as session:
+    """Gi en sesjon i én transaksjon for hele forespørselen (AD-5, AD-6).
+
+    Transaksjonen committes når ruten er ferdig uten feil, og rulles tilbake ved unntak.
+    ``DbSession`` bruker ``scope="function"``, så commit skjer før svaret sendes. En feil ved
+    commit gir da 500 og ikke et vellykket svar for en endring som ikke ble lagret.
+    """
+    with request.app.state.sessionmaker.begin() as session:
         yield session
 
 
-DbSession = Annotated[Session, Depends(get_session)]
+DbSession = Annotated[Session, Depends(get_session, scope="function")]
 
 
 def _unauthorized() -> HTTPException:

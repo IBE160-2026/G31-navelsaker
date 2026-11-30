@@ -1,4 +1,4 @@
-"""Lesing av inndataene fra databasen som kjernens typer (AD-5)."""
+"""Lesing av inndataene som kjernens typer, og lagring av MRP-kjøringer (AD-5, AD-6)."""
 
 from typing import cast
 
@@ -9,6 +9,7 @@ from rbe.db.models import (
     BomLineRow,
     ItemRow,
     MpsLineRow,
+    MrpRunRow,
     PlanningSettingsRow,
     ScheduledReceiptRow,
 )
@@ -56,3 +57,19 @@ def read_input(session: Session) -> MrpInput:
             for r in receipts
         ),
     )
+
+
+def save_run(session: Session, result_json: str, created_at: str) -> MrpRunRow:
+    """Legg til en kjøring og gi raden med ``id``. Committes av transaksjonen til kalleren."""
+    run = MrpRunRow(created_at=created_at, result_json=result_json)
+    session.add(run)
+    session.flush()
+    return run
+
+
+def latest_run(session: Session) -> MrpRunRow | None:
+    """Gi kjøringen med høyest ``id``, eller ``None`` uten kjøringer.
+
+    Sorteres på ``id`` og ikke ``created_at``, fordi to kjøringer kan ha samme sekund.
+    """
+    return session.scalars(select(MrpRunRow).order_by(MrpRunRow.id.desc()).limit(1)).first()

@@ -5,7 +5,8 @@ from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI
 from starlette.middleware.sessions import SessionMiddleware
 
-from rbe.api import auth, health
+from rbe.api import auth, health, mrp_runs
+from rbe.api.cross_site import RejectCrossSiteWrites
 from rbe.api.deps import require_user
 from rbe.config import get_settings
 from rbe.db.seed import startup
@@ -51,11 +52,13 @@ def create_app() -> FastAPI:
         same_site="lax",
         https_only=False,
     )
+    # Lagt til sist, så den ligger ytterst og avviser før sesjonen leses (AD-8, tiltak 6).
+    app.add_middleware(RejectCrossSiteWrites)
     # Offentlige rutere (unntakene i AD-8).
     app.include_router(health.router)
     app.include_router(auth.public_router)
     # Alle andre rutere krever innlogging. Nye rutere legges i denne lista.
-    for protected in (auth.router,):
+    for protected in (auth.router, mrp_runs.router):
         app.include_router(protected, dependencies=[Depends(require_user)])
     return app
 

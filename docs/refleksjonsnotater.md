@@ -105,3 +105,7 @@ Det er veldig lett å miste bildet av helheten. FOQ-hullet (feil beregning) vill
 Jeg får mest ut av KI når jeg setter rammene på forhånd og går gjennom planen før noe bygges. KI-ens vurdering av egne funn kan ikke godtas ukritisk, for feilene kan ligge i det den avviser. Beslutninger som krever skjønn, tar jeg selv.
 
 *(Skrevet etter en beskrivelse fra Claude av hvordan jeg jobbet i økten.)*
+
+## 2026-11-30 — Story 3.1: kjør MRP og lagre kjøringen ([sesjonslogg](../.logs/thobias-navelsaker/976-2026-11-30-13-58-59-story-3-1-kjor-mrp-og-lagre-kjoringen.md))
+
+KI-en er god til å jobbe selvstendig og finne feil i koden, men jeg har lært at den er svakere til å vurdere sine egne avgjørelser, særlig når den bruker specen som fasit uten å spørre om specen er riktig. Derfor har jeg begynt å se på hva KI-en avviser, ikke bare hva den retter, og å gå gjennom planen før koden skrives, fordi det er der de dyreste feilene oppstår. Jeg sitter igjen med at KI-en gir best resultat når jeg setter rammene, tar beslutningene og kontrollerer underveis, i stedet for å stole blindt på den.
