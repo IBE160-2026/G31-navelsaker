@@ -1,9 +1,12 @@
 """Skalatest med generert BOM (NFR-3, SM-C2, FR-9–FR-14): 500 varer på 10 nivåer.
 
 Generatoren i ``scale_generator.py`` lager en struktur som ikke er laget for hånd. Testene
-sjekker strukturen, LLC mot en uavhengig beregning og mot nivået generatoren bygde, massebalansen,
-at ingen behov går tapt (R11 i flere ledd), meldingene E1 og E2 og determinismen. Resultatet
-beregnes én gang per seed. Test-id-en oppgir kravet, og ``seed`` er parameteren.
+sjekker strukturen, LLC mot en uavhengig beregning og mot nivået generatoren bygde, massebalansen
+og dekningen, startlager og åpne ordre mot inndataene (også flere åpne ordre i samme uke), at
+ingen behov går tapt (R11 i flere ledd), tidsforskyvningen mot inndataene, meldingene E1 og E2 og
+determinismen. Sjekkene i ``checks.py`` regner det forventede ut fra inndataene der det går, så en
+kjerne som er konsekvent feil, ikke består. Resultatet beregnes én gang per seed. Test-id-en
+oppgir kravet, og ``seed`` er parameteren.
 """
 
 import random
@@ -16,9 +19,11 @@ import pytest
 
 from rbe.mrp import MrpInput, low_level_codes, result_to_dict, run_mrp
 from tests.mrp.checks import (
+    input_echo_deviations,
     lost_requirement_deviations,
     mass_balance_deviations,
     shortfall_deviations,
+    timing_deviations,
 )
 from tests.mrp.scale_generator import (
     ITEM_COUNT,
@@ -140,6 +145,8 @@ def test_nfr3_generated_structure(seed: int, scale_for: ScaleFor) -> None:
     rules = {item.lot_sizing.rule for item in data.items}
     assert rules == {"L4L", "FOQ"}
     assert data.scheduled_receipts
+    receipts_per_week = Counter((r.item, r.week) for r in data.scheduled_receipts)
+    assert max(receipts_per_week.values()) > 1, "ingen vare med flere åpne ordre i samme uke"
     assert any(item.on_hand > 0 for item in data.items)
     assert any(item.lead_time_weeks > data.horizon.weeks for item in data.items)
 
@@ -168,25 +175,37 @@ def test_fr10_llc_matches_independent_calculation(seed: int) -> None:
 
 @_seed("FR-11-massebalanse")
 def test_fr11_mass_balance(seed: int, scale_for: ScaleFor) -> None:
-    """Massebalansen går opp, og planen dekker behovet med riktig partiregel (R5–R7)."""
+    """Massebalansen går opp, planen dekker behovet med riktig partiregel (R5–R7), og
+    startlager og åpne ordre i resultatet er de samme som i inndataene (R2)."""
     scale = scale_for(seed)
     avvik = {
         "massebalanse (faktisk, forventet)": mass_balance_deviations(scale.result),
         "dekning og partiregel": shortfall_deviations(scale.data, scale.result),
+        "startlager og åpne ordre": input_echo_deviations(scale.data, scale.result),
     }
-    assert avvik == {"massebalanse (faktisk, forventet)": {}, "dekning og partiregel": {}}
+    assert avvik == {
+        "massebalanse (faktisk, forventet)": {},
+        "dekning og partiregel": {},
+        "startlager og åpne ordre": {},
+    }
 
 
 @_seed("FR-12-ingen-tapte-behov")
 def test_fr12_no_requirements_are_lost(seed: int, scale_for: ScaleFor) -> None:
-    """Ingen behov går tapt, og R11 er brukt i flere ledd.
+    """Ingen behov går tapt, tidsforskyvningen stemmer med inndataene, og R11 er brukt i flere
+    ledd.
 
-    Det finnes E2 på varer med BOM-linjer under seg på minst to nivåer, og varene med E2 og barn
-    står på minst to ulike nivåer, så forfalte forslag gir behov nedover i flere ledd.
+    Frigivelse = mottak − ledetid, arrayene stemmer med ``planned_orders``, og barnets
+    bruttobehov ligger i forelderens frigivelsesuke, eller uke 1 ved R11 (R3, R8, R9, R11). Det
+    finnes E2 på varer med BOM-linjer under seg på minst to nivåer, og varene med E2 og barn står
+    på minst to ulike nivåer, så forfalte forslag gir behov nedover i flere ledd.
     """
     scale = scale_for(seed)
-    avvik = lost_requirement_deviations(scale.data, scale.result)
-    assert avvik == {}, "vare: (faktisk, forventet)"
+    avvik = {
+        "tapte behov (faktisk, forventet)": lost_requirement_deviations(scale.data, scale.result),
+        "tidsforskyvning": timing_deviations(scale.data, scale.result),
+    }
+    assert avvik == {"tapte behov (faktisk, forventet)": {}, "tidsforskyvning": {}}
 
     height = _height(scale.data)
     e2_items = {e["item"] for e in scale.result["exceptions"] if e["type"] == "PAST_DUE_RELEASE"}

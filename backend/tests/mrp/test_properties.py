@@ -1,5 +1,6 @@
-"""Egenskapstester for kjernen (FR-9, FR-11, FR-12, FR-14, SM-C2): massebalanse, ingen tapte
-behov, feltene i forfalte meldinger, determinisme og horisont.
+"""Egenskapstester for kjernen (FR-9, FR-11, FR-12, FR-14, SM-C2): massebalanse, dekning og
+inndata, ingen tapte behov, tidsforskyvning, feltene i forfalte meldinger, determinisme og
+horisont. Sjekkene ligger i ``checks.py`` og kjøres også i skalatesten.
 
 Massebalansen går nesten opp per definisjon når BL regnes med R7, men den fanger tapte eller
 doble mengder mellom arrayene. «Ingen behov går tapt» (FR-12) fanger behov som forsvinner mellom
@@ -16,7 +17,13 @@ import pytest
 from rbe.fixture import load_input
 from rbe.mrp import Horizon, result_to_dict, run_mrp
 from rbe.mrp.run import WEEK_FIELDS
-from tests.mrp.checks import lost_requirement_deviations, mass_balance_deviations
+from tests.mrp.checks import (
+    input_echo_deviations,
+    lost_requirement_deviations,
+    mass_balance_deviations,
+    shortfall_deviations,
+    timing_deviations,
+)
 from tests.mrp.support import SCENARIOS, ResultFor, reversed_input
 
 
@@ -46,6 +53,34 @@ def test_fr12_no_requirements_are_lost(
     data = load_input(input_path, scenario)
     avvik = lost_requirement_deviations(data, result_for(scenario))
     assert avvik == {}, "vare: (faktisk, forventet)"
+
+
+@pytest.mark.parametrize(
+    "scenario", SCENARIOS, ids=[f"{s}-FR-11-dekning-og-inndata" for s in SCENARIOS]
+)
+def test_fr11_coverage_and_input_echo(
+    scenario: str, input_path: Path, result_for: ResultFor
+) -> None:
+    """Planen dekker behovet med riktig partiregel (R5–R7), og startlager og åpne ordre i
+    resultatet er de samme som i inndataene (R2)."""
+    data = load_input(input_path, scenario)
+    result = result_for(scenario)
+    avvik = {
+        "dekning og partiregel": shortfall_deviations(data, result),
+        "startlager og åpne ordre": input_echo_deviations(data, result),
+    }
+    assert avvik == {"dekning og partiregel": {}, "startlager og åpne ordre": {}}
+
+
+@pytest.mark.parametrize(
+    "scenario", SCENARIOS, ids=[f"{s}-FR-12-tidsforskyvning" for s in SCENARIOS]
+)
+def test_fr12_timing_matches_input(scenario: str, input_path: Path, result_for: ResultFor) -> None:
+    """Frigivelse = mottak − ledetid, arrayene stemmer med ``planned_orders``, og barnets
+    bruttobehov ligger i forelderens frigivelsesuke, eller uke 1 ved R11 (R3, R8, R9, R11)."""
+    data = load_input(input_path, scenario)
+    avvik = timing_deviations(data, result_for(scenario))
+    assert avvik == {}, "vare: [avvik]"
 
 
 @pytest.mark.parametrize(
