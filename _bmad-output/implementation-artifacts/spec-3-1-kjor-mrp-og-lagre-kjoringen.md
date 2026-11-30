@@ -2,7 +2,7 @@
 title: 'Story 3.1: Kjør MRP og lagre kjøringen'
 type: 'feature'
 created: '2026-11-30'
-status: 'in-progress'
+status: 'done'
 baseline_commit: 'e6e0dc6f051746994da5e2d55cf2e5f000738353'
 route: 'dispatch'
 review_loop_iteration: 0
@@ -73,15 +73,15 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `backend/src/rbe/api/deps.py` -- `begin()` og `scope="function"` -- tiltak 3, skrivende ruter må committe før svaret.
-- [ ] `backend/src/rbe/db/models.py`, `backend/src/rbe/db/repository.py` -- `MrpRunRow`, `save_run(session, result_json, created_at)` og `latest_run(session)` -- AD-6.
-- [ ] `backend/src/rbe/api/mrp_runs.py` -- `POST /api/mrp-runs` og `GET /api/mrp-runs/latest` med svarmodell -- FR-9.
-- [ ] `backend/src/rbe/main.py` -- ruteren og middlewaren for `Sec-Fetch-Site` -- AD-8, tiltak 6.
-- [ ] `backend/tests/api/test_mrp_run.py` -- matrisen over: fasit A–E gjennom API-et, to kjøringer gir identisk `result_json`, `latest` med og uten kjøringer, `created_at` i UTC ISO 8601, 422 uten lagret rad, ingen andre metoder enn `GET` og `POST` under `/api/mrp-runs` -- FR-9, NFR-5.
-- [ ] `backend/tests/api/test_session_transaction.py` -- testruter på en egen app med `DbSession`: (a) en rute skriver, og en ny sesjon leser raden; (b) en rute som skriver og så kaster unntak, etterlater ingenting; (c) en rute som legger til en rad som bryter en fremmednøkkel uten `flush`, så feilen kommer ved commit, gir 500 med `TestClient(raise_server_exceptions=False)` (med `scope="request"` ville svaret vært 200, så testen slår ut); (d) forbindelsen er i en transaksjon etter første SELECT -- tiltak 3.
-- [ ] `backend/tests/api/test_cross_site.py` -- 403 for `same-site` og `cross-site` på `POST /api/mrp-runs` og `/api/auth/logout`, gjennomslipp for `same-origin`, `none` og manglende header, og `GET` uberørt -- tiltak 6.
-- [ ] `backend/tests/api/test_config_paths.py` -- egen `RBE_DEMO_USERNAME` og egen `RBE_FIXTURE_PATH` gjennom oppstart, seed og innlogging -- tiltak 4.
-- [ ] `ARCHITECTURE-SPINE.md` -- presisering i AD-8 og merknad i AD-6 -- føre avvik tilbake.
+- [x] `backend/src/rbe/api/deps.py` -- `begin()` og `scope="function"` -- tiltak 3, skrivende ruter må committe før svaret.
+- [x] `backend/src/rbe/db/models.py`, `backend/src/rbe/db/repository.py` -- `MrpRunRow`, `save_run(session, result_json, created_at)` og `latest_run(session)` -- AD-6.
+- [x] `backend/src/rbe/api/mrp_runs.py` -- `POST /api/mrp-runs` og `GET /api/mrp-runs/latest` med svarmodell -- FR-9.
+- [x] `backend/src/rbe/main.py` -- ruteren og middlewaren for `Sec-Fetch-Site` -- AD-8, tiltak 6.
+- [x] `backend/tests/api/test_mrp_run.py` -- matrisen over: fasit A–E gjennom API-et, to kjøringer gir identisk `result_json`, `latest` med og uten kjøringer, `created_at` i UTC ISO 8601, 422 uten lagret rad, ingen andre metoder enn `GET` og `POST` under `/api/mrp-runs` -- FR-9, NFR-5.
+- [x] `backend/tests/api/test_session_transaction.py` -- testruter på en egen app med `DbSession`: (a) en rute skriver, og en ny sesjon leser raden; (b) en rute som skriver og så kaster unntak, etterlater ingenting; (c) en rute som legger til en rad som bryter en fremmednøkkel uten `flush`, så feilen kommer ved commit, gir 500 med `TestClient(raise_server_exceptions=False)` (med `scope="request"` ville svaret vært 200, så testen slår ut); (d) forbindelsen er i en transaksjon etter første SELECT -- tiltak 3.
+- [x] `backend/tests/api/test_cross_site.py` -- 403 for `same-site` og `cross-site` på `POST /api/mrp-runs` og `/api/auth/logout`, gjennomslipp for `same-origin`, `none` og manglende header, og `GET` uberørt -- tiltak 6.
+- [x] `backend/tests/api/test_config_paths.py` -- egen `RBE_DEMO_USERNAME` og egen `RBE_FIXTURE_PATH` gjennom oppstart, seed og innlogging -- tiltak 4.
+- [x] `ARCHITECTURE-SPINE.md` -- presisering i AD-8 og merknad i AD-6 -- føre avvik tilbake.
 
 **Acceptance Criteria:**
 - Gitt en seedet database og innlogget bruker, når `POST /api/mrp-runs` sendes, så lagres én rad i `mrp_run`, og `result` stemmer med `expected.json` for scenario A for alle varer og meldinger.
@@ -92,6 +92,33 @@ context:
 - Gitt hele testsuiten, når `uv run python -m pytest` kjøres, så består alle tester med 0 skipped, og `ruff check` gir 0 funn.
 
 ## Implementation Notes
+
+- **Implementert direkte, ikke av en subagent.** Specen krever fire kodecommits i fast rekkefølge, og hver skal bestå testene. Det er enklere å få til når hver sak committes underveis, enn å dele én ferdig diff etterpå. Commits: `6cf80db` (tiltak 3), `df6d639` (FR-9), `7499c6a` (tiltak 6), `da1eb14` (tiltak 4).
+- **SQLite-transaksjonen:** `connect_args={"autocommit": False}` ville kjørt `PRAGMA foreign_keys=ON` inne i en transaksjon. Der gjør pragmaen ingenting, og fremmednøklene ville sluttet å virke. `_enable_foreign_keys` i `session.py` setter derfor `dbapi_connection.autocommit = False` etter pragmaen. Prøvd før endringen: `in_transaction` etter SELECT er `False` med standardoppsettet og `True` med endringen, og fremmednøklene håndheves i begge.
+- **Vaktprøver (lagt inn feil for hånd, testen feilet, og feilen ble fjernet igjen):**
+  - uten `scope="function"`: test (c) feiler
+  - uten `begin()`: (a) og (c) feiler
+  - uten `autocommit = False`: (d) feiler
+  - `POST` som leser fasitfila i stedet for databasen: B–E og 422-testen feiler
+  - tilstand i `result_json`: FR-9-testen for to kjøringer feiler
+  - `latest` sortert stigende: `latest`-testen feiler
+  - punktum etter meldingen: 422-testen feiler
+  - vernet uten `same-site`, uten middleware eller uten `lower()`: testene for tiltak 6 feiler
+  - seed med fast `"demo"` eller fast fasitsti: testene for tiltak 4 feiler
+- **Prøvd i Edge uten vindu (bare test, ikke skjermbilde), mot en database i scratchpad:**
+  - innlogging gjennom det ekte skjemaet går til startsiden
+  - `POST /api/mrp-runs` fra `localhost:5173` gir 201 på **32 ms** for scenario A, med 11 varer og 3 meldinger (NFR-4, til testplanen i 6.1)
+  - `latest` gir kjøringen med `created_at` i UTC
+  - et skjema på `localhost:5500` som poster til `localhost:5173/api/mrp-runs` (angrepet i R6, med cookien) får 403, og ingen kjøring lagres
+  - utlogging gir 204, og `me` gir 401 etterpå
+  - et kall fra `127.0.0.1` stoppes allerede av nettleseren og når aldri backend, så det sier ingenting om vernet
+- **Delt hjelper:** `exception_counter` er flyttet fra `test_fixture_scenarios.py` til `tests/mrp/support.py` og brukes av begge (lærdom V3 fra epic 2).
+- Hele suiten: 711 tester består, 0 skipped. `ruff check` og `ruff format --check` er rene.
+- **Etter kodegjennomgangen:** `autocommit = False` er byttet med SQLAlchemys oppskrift (`isolation_level = None` og `BEGIN IMMEDIATE` i en `begin`-hendelse), som specen åpner for. `autocommit = False` ga «database is locked» (500) når to forespørsler leste og så skrev samtidig, for eksempel et dobbeltklikk på «Kjør MRP». Ny test (e) med to tråder feiler med en vanlig `BEGIN`. Uten `begin`-hendelsen feiler (b) og (d). Hele suiten etter rettingen: 714 tester består.
+- **Etter Thobias sin gjennomgang (`bmad-walkthrough`, observasjonen i PR #19):** da han prøvde selv, kjørte ikke backend, og «Fikk ikke kontakt med serveren» sa for lite om det. Han mente også at avhengigheten av Vite-proxyen burde stå tydeligere enn bare i AD-8. Rettet i `dad09e4`:
+  - Thobias valgte tekst A, «Fikk ikke kontakt med serveren. Sjekk at backend kjører, og prøv igjen.», i `LoginPage.tsx`, `AppLayout.tsx`, EXPERIENCE.md og README.
+  - README har fått et punkt om 403 og proxyen under «Feilsøking».
+  - `deferred-work.md` har et punkt om proxyen for specen til 3.2.
 
 ## Spec Change Log
 
@@ -115,6 +142,23 @@ context:
 | 12 | Tiltak 4 må bruke en verdi som bare finnes i kopien, og hva skjer med den gamle testen | lav | Rettet: presisert, og den gamle testen beholdes |
 | 13 | FR-9-vakten kan i praksis ikke slå ut | lav | Delvis: testen sammenligner kolonnen i databasen. Den fanger tidsstempel eller tilstand i `result_json`, og det er det den skal fange |
 | 14 | `null` gir `null` og ikke `undefined` i `apiFetch` | lav | Rettet: merknad til 3.2 i Design Notes |
+
+**Kodegjennomgang (2026-11-30, tre lag: Blind Hunter (BH), Edge Case Hunter (EC) og Verification Gap (VG)):** VG fant ingen hull i verifiseringen og ett annet funn.
+
+| # | Lag | Funn | Vurdering | Utfall |
+|---|---|---|---|---|
+| 1 | EC, VG | Med `autocommit = False` gir to forespørsler som leser og så skriver samtidig, «database is locked» (500), f.eks. ved dobbeltklikk. VG viste det med skript | middels | patch: `BEGIN IMMEDIATE` i en `begin`-hendelse, test (e) med to tråder, AD-6 oppdatert |
+| 2 | BH | Metodene er en svarteliste: en ukjent skrivende metode fra en annen side slipper gjennom, og testens docstring lover mer enn koden | lav | patch: alt utenom `GET`, `HEAD` og `OPTIONS` avvises, med test for `PROPFIND` og for at `HEAD`/`OPTIONS` slipper gjennom |
+| 3 | BH | 422-testen sjekker ikke hvilken feil som ga svaret, og vakten lå i en egen test med låst antall MPS-linjer | lav | patch: varen sjekkes i selve testen, og `detail` må nevne «uke 99». Den egne vakttesten er fjernet |
+| 4 | BH | `_enable_foreign_keys` gjør mer enn navnet sier | lav | patch: heter nå `_configure_sqlite_connection`, og `BEGIN` har egen funksjon |
+| 5 | BH, EC | Uten `Sec-Fetch-Site` (eldre nettlesere, f.eks. Safari før 16.4) slipper vernet gjennom. Foreslått reserve: sjekk av `Origin` | lav | avvist: krever en ny gren og en opphavsregel for proxyen, og nettlesere som støttes i dag, sender headeren. Begrensningen står i AD-8 |
+| 6 | BH | Uten `sqlite_autoincrement` kan en id brukes på nytt hvis den høyeste raden slettes, og da er «høyeste id» ikke siste kjøring | lav | avvist: ingen rute sletter enkeltkjøringer, og tilbakestillingen i 4.3 sletter alle |
+| 7 | BH | Ingen eksplisitt test for 401 på `/api/mrp-runs` | false | `test_ad8_all_api_routes_require_login` kaller hver beskyttet rute uten innlogging og krever 401, også de nye |
+| 8 | BH | `get_session` committer også lesinger | false | en GET som skriver ved en feil, ville blitt lagret med alle mønstre som committer. Ingen konkret skade ut over det |
+| 9 | BH | `created_at` er `str` uten beskrivelse i OpenAPI | false | OpenAPI er skrudd av (AD-8), og formatet står i specen, modellen og testen |
+| 10 | BH | Spec og arkitektur er endret, men ikke med i diffen | false | med vilje: de commites i retting- og dokumentasjonscommitene etter mønsteret i CLAUDE.md |
+| 11 | EC | `planning_settings` uten rad 1 gir 500 og ikke 422 | false | raden lages alltid av seed, og ingen rute sletter den. Tilstanden kan ikke nås |
+| 12 | EC | `test_config_paths.py` avhenger av `RBE_DEMO_PASSWORD` i skallet | false | `clean_env` i `tests/conftest.py` fjerner alle `RBE_`-variablene før hver test |
 
 ## Design Notes
 

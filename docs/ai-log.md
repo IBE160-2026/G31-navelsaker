@@ -604,3 +604,49 @@ Legg til én ny oppføring under **Logg** etter en KI-sesjon som endrer kode, te
   - Thobias valgte å endre id-en i den låste delen av specen og ta med FR-10, som Claude hadde lagt fram som valgfritt. Rettet i `6391b51`.
   - Claude fikk en kommando til å henge med et overflødig `python -`, altså Store-aliaset. Den ble stoppet og kjørt på nytt uten at noe ble skadet.
 - **Commit**: `5369f64` (spec), `a282d86` (hjelpere og docstringer), `9407b97` (sjekker, tester og generator), `406348e` (`epics.md`), `1bfd30c` (retting etter gjennomgangen), `6391b51` (retting etter Thobias sin gjennomgang), pluss dokumentasjonscommiten som inneholder denne oppføringen.
+
+## 2026-11-30 — Story 3.1: kjør MRP og lagre kjøringen, med tiltak 3, 4 og 6 fra epic 1
+
+- **Hvorfor**: Første story i epic 3 (FR-9, AD-6). Kjernen ble ikke kalt fra appen, og ingen kjøring ble lagret til visning (3.2–3.4) eller sammenligning (epic 5). Retrospektiven av epic 1 la tre tiltak til spec 3.1: `get_session` uten commit (R1), manglende tester for egen `RBE_DEMO_USERNAME` og `RBE_FIXTURE_PATH` (R2, R3) og at en annen lokal side kunne sende POST med cookien (R6).
+- **Prompt(er)**:
+  - «Start story 3.1 … med bmad-build. Les først CLAUDE.md, issues.md, de åpne tiltakene i sprint-status.yaml og epic-2-retro-2026-11-28.md. Tiltak 3 og 4 … skal inn i specen. Spec-commiten skal også ta med de ucommittede endringene i issues.md og sesjonslogg 977 … Følg rekkefølgen i CLAUDE.md, og stopp etter PR-en.»
+  - Ved sjekkpunkt 1: «Hva tror du sensor vil gi best vurdering?», «Ta med i 3.1» (tiltak 6), «Behold det som en spec», «Gå gjennom specen», «Én per sak, 4 commits», «Bør vi gjennomgå igjen?», «Godkjenn og fortsett».
+  - I gjennomgangen: «bmad-walkthrough av PR #19», «Neste», «Nå forstår jeg ikke hva jeg skal gjøre», «Gi meg det jeg trenger for å skrive observasjon», «Du legger observasjonen inn. Og jeg velger A».
+- **Verktøy/modell**: Claude Code (Opus 5.5) med `bmad-build`, `bmad-walkthrough` og `sesjonslogg`. Subagenter:
+  - én laget `epic-3-context.md`;
+  - én gikk gjennom specen før godkjenning;
+  - tre gikk gjennom koden (blind-hunter, edge-case-hunter og verification-gap).
+
+  Claude implementerte selv, ikke med en subagent, så de fire kodecommitene kunne lages i rekkefølge og bestå testene hver for seg.
+- **Endringer**:
+  - `backend/src/rbe/api/mrp_runs.py` (ny): `POST /api/mrp-runs` og `GET /api/mrp-runs/latest`. `MrpInputError` gir 422.
+  - `backend/src/rbe/db/models.py`, `repository.py`: `MrpRunRow` (`mrp_run`), `save_run` og `latest_run`.
+  - `backend/src/rbe/api/deps.py`: `get_session` med `begin()` og `scope="function"`.
+  - `backend/src/rbe/db/session.py`: `isolation_level = None` og `BEGIN IMMEDIATE` i en `begin`-hendelse.
+  - `backend/src/rbe/api/cross_site.py` (ny) og `main.py`: `RejectCrossSiteWrites` med `Sec-Fetch-Site`.
+  - Tester: `test_mrp_run.py`, `test_session_transaction.py`, `test_cross_site.py` og `test_config_paths.py` (nye). `TABLES` i `test_seed.py`. `exception_counter` er flyttet til `tests/mrp/support.py`.
+  - Frontend: teksten «Fikk ikke kontakt med serveren. Sjekk at backend kjører, og prøv igjen.» i `LoginPage.tsx` og `AppLayout.tsx`, og i EXPERIENCE.md og README.
+  - README: punkt under «Feilsøking» om 403 og Vite-proxyen. AD-6 og AD-8 er presisert i arkitekturen. Punkt for 3.2 i `deferred-work.md`.
+  - `sprint-status.yaml`: 3.1 er satt til `review` og epic 3 til `in-progress`. Tiltak 3 og 4 er satt til `done` og tiltak 6 til `in-progress` med `sprint_status.py`.
+- **Verifisering**:
+  - `uv run python -m pytest` gir 714 tester som består og 0 skipped (667 før). Ruff gir 0 funn. Frontend: 10 tester, Biome og bygg er rene.
+  - Scenario A–E kjøres gjennom API-et mot `expected.json`. B–E legges i databasen før kjøringen.
+  - Vaktprøver for hver ny test, alle tilbakestilt. Testene feilet med:
+    - `scope="request"`
+    - uten `begin()`
+    - vanlig `BEGIN`
+    - `POST` som leser fasitfila
+    - tidsstempel i `result_json`
+    - `latest` sortert stigende
+    - vernet uten `same-site` eller uten middleware
+    - seed med faste standardverdier
+  - Edge uten vindu: innlogging, kjøring på 32 ms og utlogging gjennom Vite-proxyen. Et skjema på `localhost:5500` fikk 403, og ingen kjøring ble lagret.
+  - Spec-gjennomgangen fant 14 svakheter før koden, blant dem at FR-9 ikke kunne lagre noe før tiltak 3, og at SQLite ikke startet transaksjonen før en SELECT.
+  - Kodegjennomgangen ga 12 rader: 4 rettet, 2 avvist og 6 usanne. Det viktigste funnet var at `autocommit = False`, som Claude først valgte, ga «database is locked» ved to samtidige skrivinger.
+- **Brukerens styring**:
+  - Thobias ba Claude lese tiltakene, men nevnte bare tiltak 3 og 4. Claude fant at tiltak 6 også var lagt til spec 3.1 og spurte, og Thobias valgte å ta det med.
+  - Thobias spurte hva sensor ville like best, og valgte å holde det til én spec. Etter gjennomgangen av specen avviste han Claude sitt første forslag om to kodecommits og valgte én commit per sak, så sporet fra retrospektiv til kode synes.
+  - Claude hadde først skrevet «Vedtak (Thobias)» om størrelsen på specen før Thobias hadde svart. Det ble rettet til at vedtaket gjelder når specen er godkjent.
+  - Da Thobias prøvde selv, kjørte ikke backend, og veiledningen med utviklerverktøyene ble for vanskelig å følge. Thobias sa fra, og Claude forenklet stegene og startet backend for ham. Opplevelsen ble observasjonen i PR #19.
+  - Thobias spurte to ganger «Hva anbefaler du?», fikk anbefalinger med begrunnelse og valgte tekst A for feilmeldingen. Claude skrev ikke observasjonen for ham, men ga stoff og spørsmål. Den første versjonen manglet en egen vurdering, og Thobias skrev en ny med tre vurderinger.
+- **Commit**: `202fae8` (spec), `6cf80db` (tiltak 3), `df6d639` (FR-9), `7499c6a` (tiltak 6), `da1eb14` (tiltak 4), `e945bb4` (retting etter gjennomgangen), `dad09e4` (retting etter Thobias sin gjennomgang), pluss dokumentasjonscommiten som inneholder denne oppføringen.

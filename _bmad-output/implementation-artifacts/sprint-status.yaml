@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-24-2026 15:36
-last_updated: 11-30-2026 12:20
+last_updated: 11-30-2026 14:00
 project: Red Ball Express
 project_key: NOKEY
 tracking_system: file-system
@@ -54,7 +54,7 @@ development_status:
   epic-2-retrospective: done
 
   epic-3: in-progress
-  3-1-kjør-mrp-og-lagre-kjøringen: in-progress
+  3-1-kjør-mrp-og-lagre-kjøringen: review
   3-2-kjør-mrp-og-bestillingsforslag: backlog
   3-3-meldinger-med-norsk-tekst: backlog
   3-4-mrp-tabell-per-vare: backlog
@@ -98,14 +98,14 @@ action_items:
     action: "La get_session eie transaksjonen (begin()) med test for skriving, før
       første skrivende rute i 3.1 (R1)"
     owner: "Claude"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-1-retro-2026-11-27.md"
   - id: "epic-1-retro-item-4-tester-for-egen-rbe_demo_username-og-rbe"
     epic: 1
     action: "Tester for egen RBE_DEMO_USERNAME og RBE_FIXTURE_PATH gjennom seed og
       innlogging (R2, R3)"
     owner: "Claude"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-1-retro-2026-11-27.md"
   - id: "epic-1-retro-item-5-presiser-feilsøkingen-for-fikk-ikke-kont"
     epic: 1
@@ -119,7 +119,7 @@ action_items:
     action: "Ta vern mot forespørsler fra andre lokale sider inn i spec 3.1 og CHECK-begrensninger
       inn i spec 4.1 (R6, R7)"
     owner: "Claude"
-    status: open
+    status: in-progress
     ref: "_bmad-output/implementation-artifacts/epic-1-retro-2026-11-27.md"
   - id: "epic-1-retro-item-7-gå-gjennom-hver-pr-selv-bmad-walkthrough"
     epic: 1
