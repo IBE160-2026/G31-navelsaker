@@ -48,3 +48,4 @@
 - [ ] 2026-11-28 [retro-epic-2](978-2026-11-28-19-41-12-retro-epic-2.md) — tiltak 11 og 12: R5 inn i specen for 3.4 og R6 inn i specen for 4.4
 - [x] 2026-11-28 [retro-epic-2](978-2026-11-28-19-41-12-retro-epic-2.md) — flett PR-en for retrospektiven av epic 2 (løst 2026-11-28: PR #16 flettet i ce8acd0)
 - [x] 2026-11-28 [retro-epic-2](978-2026-11-28-19-41-12-retro-epic-2.md) — refleksjonsnotat for retrospektiven av epic 2 venter på Thobias sine egne ord (løst 2026-11-28: samme notat som for 2.5)
+- [ ] 2026-11-28 [tiltak-10-skalatest-mot-inndata](977-2026-11-28-20-00-30-tiltak-10-skalatest-mot-inndata.md) — Utkast til spec for tiltak 10 (skalatest mot inndataene) ligger ucommittet på den lokale branchen tiltak/epic-2-skalatest, status draft. Gjør det ferdig før story 3.1.
