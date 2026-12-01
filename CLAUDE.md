@@ -32,6 +32,7 @@ Etter hver økt som endrer kode, tester eller planleggingsdokumenter, legg til e
 - **All gjennomgang er ferdig før dokumentasjonscommiten,** også Thobias sin egen (innført etter Thobias sin observasjon i PR #13, der gjennomgangen etter dokumentasjonscommiten ga to commits til). Rekkefølgen: kode, kodegjennomgang og retting, så pusher Claude branchen og oppretter PR-en, så går Thobias gjennom den (`bmad-walkthrough`) og skriver observasjonen i PR-en. Rettinger fra Thobias sin gjennomgang kommer i en ny commit etter rettingscommiten, fordi branchen da er pushet (ingen force-push). Dokumentasjonscommiten kommer til slutt, med AI-logg og sesjonslogg for hele storyen, også gjennomgangen.
 - Status `done` etter flettingen blir ikke en egen commit på `main`. Den tas med i spec-commiten til neste story.
 - Ikke slå sammen PR-er med «squash merge». Merge-commit beholder sporet fra spec via kode til retting.
+- **Thobias fletter PR-ene selv** (innført etter PR #20, så den siste beslutningen synes som hans). Claude fletter ikke, men sjekker at PR-en kan flettes, minner om «Create a merge commit», og fører flettehashen i sesjonsloggen etterpå.
 - Endringer utenfor en story, som tiltak fra en retrospektiv, følger samme tanke: én commit per sak, og dokumentasjonen samlet i én commit til slutt.
 
 ## Specer

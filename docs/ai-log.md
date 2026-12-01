@@ -693,3 +693,13 @@ Legg til én ny oppføring under **Logg** etter en KI-sesjon som endrer kode, te
   - Claude hadde skrevet at feilen i steg 11 «ble oppdaget først da vi prøvde det i praksis». Det var upresist: Claude oppdaget den ved å sjekke `backend/.env` før steget, og rettet det da Thobias skulle bruke det i refleksjonsnotatet. Thobias skrev teksten om.
   - Thobias spurte om observasjonen var god nok, og la til en egen vurdering: «Testplanen bør nevne sesjonsnøkkelen tidligere.»
 - **Commit**: `eac2d77` (regel i CLAUDE.md), `8afc4e3` (spec), `a62f20b` (vedtak 1, backend), `2e15f2c` (frontend, tester og testplan), `7844237` (retting etter gjennomgangen), `a0296e9` (retting etter Thobias sin gjennomgang), pluss dokumentasjonscommiten som inneholder denne oppføringen.
+
+## 2026-12-01 — Regel om at Thobias fletter PR-ene selv
+
+- **Hvorfor**: Claude hadde flettet PR #19 og #20 etter beskjed fra Thobias. Thobias spurte etterpå om han egentlig burde flette selv.
+- **Prompt(er)**: «Bør jeg egentlig flette PR selv?» → «Legg det inn i CLAUDE.md som egen commit» → «Egen PR».
+- **Verktøy/modell**: Claude Code (Opus 5.5) med `sesjonslogg`.
+- **Endringer**: `CLAUDE.md`, ny regel under «Commits»: Thobias fletter PR-ene selv, og Claude sjekker at PR-en kan flettes, minner om merge-commit og fører flettehashen i sesjonsloggen.
+- **Verifisering**: Manuell gjennomlesning mot de andre reglene i «Commits». Regelen endrer ikke rekkefølgen med kode, gjennomgang og dokumentasjon, bare hvem som fletter.
+- **Brukerens styring**: Claude svarte at det teknisk er likt, siden `gh` bruker kontoen til Thobias, men anbefalte at han fletter selv, så den siste beslutningen synes som hans. Claude foreslo en egen PR og at commiten ellers kunne tas med i 3.3. Thobias valgte egen PR. Claude tok selv bort en formulering om at Claude ikke skulle flette «heller ikke når det blir bedt om i forbifarten», fordi den bandt Thobias.
+- **Commit**: `035fc08` (regelen), pluss dokumentasjonscommiten som inneholder denne oppføringen.

@@ -42,7 +42,8 @@ Starte story 3.2 (FR-16, FR-9) med `bmad-build`, etter å ha lest CLAUDE.md, `is
   - meldingen om utløpt sesjon i nettleseren
 - **Observasjon og refleksjonsnotat:** observasjonen står i PR #20, og refleksjonsnotatet er ført ordrett i `docs/refleksjonsnotater.md`.
 - **Fletting:** PR #20 flettes med merge-commit etter Thobias sin beskjed.
+- **Etter dokumentasjonscommiten:** PR #20 er flettet med merge-commit `3d1561a`, og frontend og backend som Claude startet for testplanen, er stoppet.
 
 ### Åpne punkter
-- Sett 3.2 til `done` i spec-commiten for 3.3.
+- Sett 3.2 til `done` i spec-commiten for 3.3 (PR #20 er flettet i `3d1561a`).
 - Andre som har en `backend/data/rbe.db` med kjøringer fra før 3.2, må slette den. Ellers viser de kjøringene «–» som type, og bare testplanen og PR #20 sier fra om det.
