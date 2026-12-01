@@ -32,7 +32,7 @@ Epicen kobler den ferdige, rene MRP-kjernen fra epic 2 til appen. Planleggeren t
 
 ## Technical Decisions
 
-- **Én resultatform:** lagret kjøring og API-svar bruker nøyaktig kjernens form, lik ett scenario i `expected.json`, pluss `name`, `unit` og `on_hand` per vare. Ingen omdøping eller oversettelseslag. Ukesarrayer har indeks 0 = uke 1. Meldinger er `type` + tallfelt, aldri tekst.
+- **Én resultatform:** lagret kjøring og API-svar bruker nøyaktig kjernens form, lik ett scenario i `expected.json`, pluss `name`, `source`, `unit`, `lead_time_weeks`, `on_hand` og `lot_sizing` per vare (`source`, `lead_time_weeks` og `lot_sizing` lagt til ved vedtak i story 3.2). Ingen omdøping eller oversettelseslag. Ukesarrayer har indeks 0 = uke 1. Meldinger er `type` + tallfelt, aldri tekst.
 - **Deterministisk rekkefølge:** varer på (`low_level_code`, `id`), forslag på `receipt_week`, meldinger på (`type`, `item`, `receipt_week`). Ingen tidsstempel inne i kjernens resultat.
 - **Lagring:** «Kjør MRP» leser alle inndata i én transaksjon, kaller kjernen og lagrer én rad `mrp_run(id, created_at, result_json)`. `created_at` er UTC ISO 8601-tekst og `result_json` er tekst, så FR-9 kan sjekkes tegn for tegn. Raden endres aldri, og alle kjøringer beholdes til tilbakestilling. Tabellen opprettes med `create_all` (ingen migrering). `input_revision` er ikke med i epic 3. Kolonnen kommer i story 4.6, og da må `backend/data/rbe.db` slettes.
 - **Transaksjoner:** `get_session` eier én transaksjon per forespørsel (`begin()`), og hver transaksjon starter med `BEGIN IMMEDIATE` (`isolation_level = None` på pysqlite-forbindelsen). Lesingene ligger dermed i transaksjonen, og samtidige forespørsler som leser og skriver, venter på hverandre i stedet for å gi «database is locked». Forespørslene blir sekvensielle, som er greit for én lokal bruker.
@@ -59,7 +59,7 @@ Epicen kobler den ferdige, rene MRP-kjernen fra epic 2 til appen. Planleggeren t
 ## Cross-Story Dependencies
 
 - Bygger på epic 1 (innlogging, sesjon, seed av scenario A, menylinje, designtokens, fetch-klient) og epic 2 (kjernen og resultatformen).
-- 3.1 (backend for kjøring og lagring, i review) må være ferdig før 3.2–3.4, som leser `GET /api/mrp-runs/latest`.
+- 3.1 (backend for kjøring og lagring, ferdig) må være ferdig før 3.2–3.4, som leser `GET /api/mrp-runs/latest`.
 - 3.2 oppretter `docs/testplan.md` og knappemønsteret «Kjør MRP», som 3.3 og 3.4 gjenbruker.
 - 3.4 gjør varenavn-lenkene fra 3.2 og 3.3 gyldige.
 - Epic 4 legger `input_revision` til `mrp_run` (4.6, med sletting av databasefila), øker den ved lagring og legger «Kjør MRP» på MPS og lager. Epic 5 sammenligner de to siste lagrede kjøringene og fyller endringskolonnen og cellemarkeringen, så kjøringer må aldri endres etter lagring.

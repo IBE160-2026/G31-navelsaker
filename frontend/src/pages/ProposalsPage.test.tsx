@@ -11,6 +11,7 @@ import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { MrpRun } from "../api/mrp";
 import { AuthProvider, RequireAuth } from "../auth/AuthProvider";
+import { SERVER_ERROR_TEXT } from "../mrp/proposals";
 import { scenarioARun } from "../mrp/scenarioA.testdata";
 import { LoginPage } from "./LoginPage";
 import { ProposalsPage } from "./ProposalsPage";
@@ -245,6 +246,56 @@ describe("FR-16, FR-9: /forslag", () => {
       screen.getByRole("heading", { name: "Bestillingsforslag (19)" }),
     ).toBeTruthy();
     expect(screen.queryByText(/^MRP er kjørt/)).toBeNull();
+  });
+
+  it("kjøring feiler (502): feillinjen med standardteksten, uten «Prøv igjen», forrige tabell står", async () => {
+    stubApi({
+      [LATEST]: () => json(200, scenarioARun(1)),
+      [RUNS]: () => new Response("", { status: 502 }),
+    });
+    renderPage();
+    await screen.findByRole("heading", { name: "Bestillingsforslag (19)" });
+
+    fireEvent.click(runButton());
+
+    expect(await screen.findByText(SERVER_ERROR_TEXT)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Prøv igjen" })).toBeNull();
+    expect(
+      screen.getByRole("heading", { name: "Bestillingsforslag (19)" }),
+    ).toBeTruthy();
+  });
+
+  it("latest feiler, så kjøring lykkes: feillinjen forsvinner og tabellen vises", async () => {
+    stubApi({
+      [LATEST]: () => new Response("", { status: 502 }),
+      [RUNS]: () => json(201, scenarioARun(1)),
+    });
+    renderPage();
+    await screen.findByRole("button", { name: "Prøv igjen" });
+
+    fireEvent.click(runButton());
+
+    await screen.findByRole("heading", { name: "Bestillingsforslag (19)" });
+    expect(screen.queryByText(/Fikk ikke kontakt/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Prøv igjen" })).toBeNull();
+  });
+
+  it("latest feiler, så kjøring feiler: «Prøv igjen» står fortsatt", async () => {
+    const calls = stubApi({
+      [LATEST]: () => new Response("", { status: 502 }),
+      [RUNS]: () => new Response("", { status: 502 }),
+    });
+    renderPage();
+    await screen.findByRole("button", { name: "Prøv igjen" });
+
+    fireEvent.click(runButton());
+
+    await waitFor(() => expect(calls).toContain(`POST ${RUNS}`));
+    await waitFor(() =>
+      expect(runButton().getAttribute("aria-disabled")).toBe("false"),
+    );
+    expect(screen.getByText(SERVER_ERROR_TEXT)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Prøv igjen" })).toBeTruthy();
   });
 
   it("latest feiler (502): feillinjen med «Prøv igjen», som henter på nytt", async () => {

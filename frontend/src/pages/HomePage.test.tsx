@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { scenarioARun } from "../mrp/scenarioA.testdata";
@@ -63,6 +63,7 @@ describe("FR-16, UX-DR4: statuslinjen på startsiden", () => {
   it("ved feil: ingenting", async () => {
     stubLatest(async () => new Response("", { status: 502 }));
     renderHome();
+    await waitFor(() => expect(fetch).toHaveBeenCalled());
     await act(async () => {});
     expect(statusLine().textContent).toBe("");
   });

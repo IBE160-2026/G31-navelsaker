@@ -42,7 +42,7 @@ export function ProposalsPage() {
   }
 
   const { run } = latest;
-  const showRetry = runError === null && latest.error !== null;
+  const showRetry = latest.error !== null;
   const error = runError ?? latest.error;
 
   return (

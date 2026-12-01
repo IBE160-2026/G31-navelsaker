@@ -5,7 +5,7 @@
  * har beregnet.
  */
 import { ApiError } from "../api/client";
-import type { MrpResult } from "../api/mrp";
+import type { MrpResult, Source } from "../api/mrp";
 
 export const SERVER_ERROR_TEXT =
   "Fikk ikke kontakt med serveren. Sjekk at backend kjører, og prøv igjen.";
@@ -16,7 +16,7 @@ const MINUS = "−";
 export type ProposalRow = {
   itemId: string;
   name: string;
-  source: unknown;
+  source: Source | undefined;
   quantity: number;
   releaseWeek: number;
   receiptWeek: number;
