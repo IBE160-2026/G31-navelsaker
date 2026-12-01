@@ -1,0 +1,53 @@
+# Manuell testplan
+
+Stegene prøves i en ekte nettleser på <http://localhost:5173>, med backend og frontend startet som i [README](../README.md#oppstart), og innlogget som `demo`/`demo` der ikke annet står. Hver story legger til stegene for sitt skjermbilde (SM-2), og stegene gjennomføres under Thobias sin gjennomgang, før PR-en flettes. Resultatet føres i kolonnen «Resultat» med dato, for eksempel «OK 2026-12-02» eller hva som avvek.
+
+Det som også testes automatisk, står i kolonnen «Forventet» med testen i parentes. Det manuelle steget viser at det samme virker i nettleseren mot ekte backend.
+
+**Før du starter:** stopp backend, slett `backend/data/rbe.db` og start backend igjen. Da er databasen seedet med scenario A og har ingen kjøringer. Kjøringer lagret før story 3.2 mangler type, ledetid og partiregel, så fila må slettes uansett etter at 3.2 er flettet.
+
+## Bestillingsforslag og meldinger (`/forslag`), scenario A
+
+Story 3.2. FR-9, FR-16, NFR-6.
+
+| Steg | FR | Forventet | Resultat |
+| --- | --- | --- | --- |
+| 1. Åpne `/forslag` rett etter at databasen er slettet. | FR-16 | «Henter …» et kort øyeblikk, så «Ingen MRP-kjøring ennå. Trykk Kjør MRP for å beregne.» Knappen «Kjør MRP» står ved H1, og fanen heter «Bestillingsforslag og meldinger – Red Ball Express». (`ProposalsPage.test.tsx`: «ingen kjøring») | |
+| 2. Åpne utviklerverktøyene, fanen Nettverk. Trykk «Kjør MRP». | FR-9 | Knappen viser «Kjører …» til svaret kommer. Kallet står som `localhost:5173/api/mrp-runs` med status 201, altså gjennom Vite-proxyen og ikke rett til port 8000. | |
+| 3. Se på siden etter kjøringen. | FR-16 | «MRP er kjørt kl. HH:MM.» i et nøytralt kort, «Siste kjøring: i dag kl. HH:MM» under H1, og «Bestillingsforslag (19)». Brukeren blir på siden. (`ProposalsPage.test.tsx`: «kjør på A») | |
+| 4. Les de første og siste radene i tabellen. | FR-16 | Første rad MOT-210, Innkjøp, 1, rød merkelapp «u−8 forfalt», mottak u12. Så VIN-920 «u0 forfalt», mottak u6, og PLT-900, 25, u3, u6. Siste rad RBE-000, Produksjon, 1, u14, u16. Sortert på frigivelsesuke, så varenummer. Forfalte er merket med tekst, ikke bare farge. | |
+| 5. Last siden på nytt (F5). | FR-9, FR-16 | Samme 19 forslag og samme tidspunkt, hentet fra siste lagrede kjøring. | |
+| 6. Dobbeltklikk raskt på «Kjør MRP» med Nettverk-fanen åpen. | FR-9 | Ett `POST /api/mrp-runs`, ikke to. (`ProposalsPage.test.tsx`: «dobbeltklikk») | |
+| 7. Bruk bare tastaturet: Tab fra toppen av siden til «Kjør MRP», trykk Enter, og Tab videre gjennom tabellen. | NFR-6 | Knappen og hver varelenke får synlig fokusramme. Fokus blir stående på knappen mens den viser «Kjører …» og etterpå. | |
+| 8. Trykk på en varelenke, for eksempel PLT-900. | FR-16 | Adressen blir `/mrp/PLT-900`. Siden er fortsatt en plassholder til story 3.4. | |
+| 9. Stopp backend (Ctrl+C) og trykk «Kjør MRP». | FR-9 | Rød feillinje: «Fikk ikke kontakt med serveren. Sjekk at backend kjører, og prøv igjen.» Knappen kan trykkes igjen, fokus står på den, og forrige tabell står. (`ProposalsPage.test.tsx`: «kjøring feiler», med 403) | |
+| 10. Med backend fortsatt stoppet: last `/forslag` på nytt. | FR-16 | Innloggingssiden med «Fikk ikke kontakt med serveren …», fordi `me` ikke får svar. Start backend og logg inn: tilbake på `/forslag`. | |
+| 11. Stopp backend, gå til startsiden med menyen og så til «Bestillingsforslag og meldinger». | FR-16 | Feillinjen med knappen «Prøv igjen». Start backend og trykk «Prøv igjen»: tabellen vises. (`ProposalsPage.test.tsx`: «latest feiler») | |
+
+Ikke prøvd manuelt, bare automatisk: at et sent svar fra `latest` ikke overskriver kjøringen fra 201-svaret («trykk under henting»), og «Ingen bestillingsforslag fra siste kjøring.» («ingen forslag»), som scenario A ikke kan gi.
+
+## Innlogging (`/logg-inn`)
+
+Story 1.5. FR-1, NFR-6. Punktet fra 1.5 i [utsatt arbeid](../_bmad-output/implementation-artifacts/deferred-work.md).
+
+| Steg | FR | Forventet | Resultat |
+| --- | --- | --- | --- |
+| 1. Logg ut. Logg inn med brukernavn `demo` og feil passord. | FR-1 | «Feil brukernavn eller passord.» Meldingen sier ikke hvilket felt som var feil, og fokus går til brukernavnet. | |
+| 2. Stopp backend og prøv å logge inn. | FR-1 | «Fikk ikke kontakt med serveren. Sjekk at backend kjører, og prøv igjen.» Brukernavn og passord står fortsatt i feltene. Start backend igjen. | |
+| 3. Logg ut og åpne `/forslag` direkte i adressefeltet. | FR-1 | Sendt til `/logg-inn`, uten melding om utløpt sesjon. | |
+| 4. Uinnlogget: åpne `/mrp/PLT-900?uke=3#tabell` og logg inn. | FR-1 | Tilbake på `/mrp/PLT-900?uke=3#tabell`, med `?` og `#`. (`RequireAuth.test.tsx`: «dyp lenke») | |
+| 5. Logg inn og åpne `/forslag`. Stopp backend og start den igjen uten `RBE_SESSION_SECRET` (som i README, uten `backend/.env`). Trykk «Kjør MRP». | FR-1, FR-9 | Sendt til `/logg-inn` med «Du er logget ut. Logg inn igjen for å fortsette.», og ingen feillinje. Etter innlogging tilbake på `/forslag`. (`ProposalsPage.test.tsx`: «401 på POST») | |
+
+## Startside og meny (`/`)
+
+Story 1.6 og 3.2. FR-1, FR-16, NFR-6. Punktet fra 1.6 i [utsatt arbeid](../_bmad-output/implementation-artifacts/deferred-work.md).
+
+| Steg | FR | Forventet | Resultat |
+| --- | --- | --- | --- |
+| 1. Åpne `/` før første kjøring (databasen slettet). | FR-16 | Statuslinjen «Ingen MRP-kjøring ennå.», uten farge. Ingen «Kjør MRP» på startsiden eller i menyen. (`HomePage.test.tsx`) | |
+| 2. Kjør MRP på `/forslag` og gå tilbake til `/`. | FR-16 | «Siste MRP-kjøring: i dag kl. HH:MM. Resultatet ligger under Bestillingsforslag og meldinger.» Lenken går til `/forslag`. Ingen antall og ingen farge. | |
+| 3. Trykk på hver av de fire dørene og hvert menypunkt. | NFR-6 | Riktig side åpnes (`/forslag`, `/mrp`, `/bom`, `/plan`), fanens tittel følger siden, og fokus går til sidens H1. (`PageTitle.test.tsx`) | |
+| 4. Last en side på nytt og trykk Tab én gang. | NFR-6 | «Hopp til innhold» er første Tab-stopp. Fokus flyttes ikke til H1 ved første lasting. (`PageTitle.test.tsx`) | |
+| 5. Logg ut fra menyen. | FR-1 | Sendt til `/logg-inn`, uten melding. | |
+| 6. Logg inn igjen. | FR-1 | Til startsiden `/`, ikke til siden du logget ut fra. (`RequireAuth.test.tsx`: «etter egen utlogging») | |
+| 7. Logg inn, stopp backend og trykk «Logg ut». | FR-1 | Feillinjen «Fikk ikke kontakt med serveren …», og du er fortsatt innlogget. Start backend og logg ut: det virker. (`AuthProvider.test.tsx` dekker 401 på utlogging, ikke nettverksfeil) | |

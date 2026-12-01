@@ -1,6 +1,8 @@
 import { Link } from "react-router";
 import seaPhoto from "../assets/hav-stavanger-oleksii-topolianskyi.webp";
 import { PageTitle } from "../components/PageTitle";
+import { formatRunTime } from "../mrp/proposals";
+import { useLatestRun } from "../mrp/useLatestRun";
 import "./HomePage.css";
 
 const DOORS = [
@@ -53,10 +55,31 @@ export function HomePage() {
           ))}
         </ul>
 
-        {/* Statuslinjen får ekte data i story 3.2. Aldri farge eller antall. */}
-        <p className="status-line">Ingen MRP-kjøring ennå.</p>
+        <StatusLine />
         <p className="home-credit">Foto: Oleksii Topolianskyi / Unsplash</p>
       </div>
     </div>
   );
+}
+
+/**
+ * Statuslinjen med tidspunktet for siste kjøring (FR-16, UX-DR4). Aldri farge eller antall.
+ * Viser ingenting før `latest` har svart, og ingenting ved feil.
+ */
+function StatusLine() {
+  const { run, error } = useLatestRun();
+  let content = null;
+  if (!error && run !== undefined) {
+    content =
+      run == null ? (
+        "Ingen MRP-kjøring ennå."
+      ) : (
+        <>
+          Siste MRP-kjøring: {formatRunTime(run.created_at, new Date())}.
+          Resultatet ligger under{" "}
+          <Link to="/forslag">Bestillingsforslag og meldinger</Link>.
+        </>
+      );
+  }
+  return <p className="status-line">{content}</p>;
 }
