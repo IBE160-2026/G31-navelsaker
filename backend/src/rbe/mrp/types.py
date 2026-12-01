@@ -107,12 +107,18 @@ MrpException = LeadTimeExceedsHorizon | PastDueRelease
 
 @dataclass(frozen=True, slots=True)
 class ItemResult:
-    """Resultatet for én vare. Ukesarrayene har lengde = horisont, og indeks 0 er uke 1."""
+    """Resultatet for én vare. Ukesarrayene har lengde = horisont, og indeks 0 er uke 1.
+
+    ``name``, ``source``, ``unit``, ``lead_time_weeks``, ``on_hand`` og ``lot_sizing`` kopieres
+    fra inndataene, så visningen ikke trenger et eget oppslag (AD-2)."""
 
     id: str
     name: str
+    source: Source
     unit: str
+    lead_time_weeks: int
     on_hand: int
+    lot_sizing: LotSizing
     low_level_code: int
     gross_requirements: tuple[int, ...]
     scheduled_receipts: tuple[int, ...]

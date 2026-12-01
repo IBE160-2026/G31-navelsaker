@@ -15,6 +15,7 @@ from .plan import plan_items
 from .types import (
     ItemResult,
     LeadTimeExceedsHorizon,
+    LotSizing,
     MrpException,
     MrpInput,
     MrpResult,
@@ -42,8 +43,11 @@ def run_mrp(data: MrpInput) -> MrpResult:
             ItemResult(
                 id=item.id,
                 name=item.name,
+                source=item.source,
                 unit=item.unit,
+                lead_time_weeks=item.lead_time_weeks,
                 on_hand=item.on_hand,
+                lot_sizing=item.lot_sizing,
                 low_level_code=codes[item.id],
                 gross_requirements=plan.gross_requirements,
                 scheduled_receipts=plan.scheduled_receipts,
@@ -99,8 +103,11 @@ def result_to_dict(result: MrpResult) -> dict[str, Any]:
 def _item_to_dict(item: ItemResult) -> dict[str, Any]:
     out: dict[str, Any] = {
         "name": item.name,
+        "source": item.source,
         "unit": item.unit,
+        "lead_time_weeks": item.lead_time_weeks,
         "on_hand": item.on_hand,
+        "lot_sizing": _lot_sizing_to_dict(item.lot_sizing),
         "low_level_code": item.low_level_code,
     }
     for name in WEEK_FIELDS:
@@ -114,6 +121,15 @@ def _item_to_dict(item: ItemResult) -> dict[str, Any]:
         for order in item.planned_orders
     ]
     return out
+
+
+def _lot_sizing_to_dict(lot_sizing: LotSizing) -> dict[str, Any]:
+    """Formen fra ``input.json``: ``{"rule": "L4L"}`` eller ``{"rule": "FOQ", "quantity": 25}``.
+
+    Bare FOQ har ``quantity``, som i inndataene."""
+    if lot_sizing.rule == "FOQ":
+        return {"rule": lot_sizing.rule, "quantity": lot_sizing.quantity}
+    return {"rule": lot_sizing.rule}
 
 
 def _exception_to_dict(exception: MrpException) -> dict[str, Any]:

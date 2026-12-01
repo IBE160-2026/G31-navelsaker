@@ -3,6 +3,7 @@ scenario A som grunnlag."""
 
 import json
 from dataclasses import FrozenInstanceError, replace
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -27,7 +28,7 @@ from rbe.mrp import (
 )
 from rbe.mrp.run import WEEK_FIELDS, _ordered
 
-EXTRA_KEYS = {"name", "unit", "on_hand"}
+EXTRA_KEYS = {"name", "source", "unit", "lead_time_weeks", "on_hand", "lot_sizing"}
 
 
 def _item(item_id: str) -> Item:
@@ -97,15 +98,17 @@ def test_ad2_other_horizon_gives_other_array_length(scenario_a: MrpInput) -> Non
             assert len(values[name]) == 20, name
 
 
-def test_ad2_extra_fields_come_from_input(scenario_a: MrpInput) -> None:
+def test_fr16_ad2_extra_fields_come_from_input(scenario_a: MrpInput, input_path: Path) -> None:
+    """Tilleggsfeltene per vare er like inndataene i ``input.json`` for alle varer (vedtak 1 i
+    story 3.2), også ``lot_sizing`` uten ``quantity`` for L4L."""
+    raw_items = json.loads(input_path.read_text(encoding="utf-8"))["items"]
     d = result_to_dict(run_mrp(scenario_a))
-    for item in scenario_a.items:
-        values = d["items"][item.id]
-        assert (values["name"], values["unit"], values["on_hand"]) == (
-            item.name,
-            item.unit,
-            item.on_hand,
-        )
+    assert set(d["items"]) == {raw["id"] for raw in raw_items}
+    for raw in raw_items:
+        values = d["items"][raw["id"]]
+        assert {key: values[key] for key in EXTRA_KEYS} == {key: raw[key] for key in EXTRA_KEYS}
+    assert d["items"]["PLT-900"]["lot_sizing"] == {"rule": "FOQ", "quantity": 25}
+    assert d["items"]["RBE-000"]["lot_sizing"] == {"rule": "L4L"}
 
 
 def test_fr10_item_outside_bom_gets_zero(scenario_a: MrpInput) -> None:
