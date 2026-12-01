@@ -6,6 +6,7 @@ import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
+import { ProposalsPage } from "./pages/ProposalsPage";
 
 export function App() {
   rememberInitialLocation(useLocation().key);
@@ -16,12 +17,7 @@ export function App() {
       <Route element={<RequireAuth />}>
         <Route element={<AppLayout />}>
           <Route index element={<HomePage />} />
-          <Route
-            path="forslag"
-            element={
-              <PlaceholderPage title="Bestillingsforslag og meldinger" />
-            }
-          />
+          <Route path="forslag" element={<ProposalsPage />} />
           <Route path="mrp" element={<PlaceholderPage title="MRP-tabell" />} />
           <Route
             path="mrp/:vare"

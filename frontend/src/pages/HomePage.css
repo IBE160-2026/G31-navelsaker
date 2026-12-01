@@ -104,6 +104,7 @@
 
 /* status-line: nøytral, uten farge og antall. */
 .status-line {
+  min-height: calc(var(--line-height-body) * 1em);
   margin: var(--space-5) 0 0;
   color: var(--color-text-muted);
 }

@@ -10,7 +10,7 @@ Video: [innlogging, startside og meny](docs/media/2026-11-26-innlogging-og-meny.
 
 ## Status
 
-Dette virker nå: innlogging og utlogging, startsiden, menylinjen, testfartøyet i databasen, fasitparseren og testene. Sidene i menyen er foreløpig plassholdere. MRP-beregningen og skjermbildene for forslag, MRP-tabell, BOM-tre og MPS og lager kommer i senere epics (epic 2–5, se [sprintstatus](_bmad-output/implementation-artifacts/sprint-status.yaml)).
+Dette virker nå: innlogging og utlogging, startsiden med tidspunktet for siste MRP-kjøring, menylinjen, testfartøyet i databasen, MRP-beregningen og «Kjør MRP» med bestillingsforslagene under Bestillingsforslag og meldinger. Meldingene, MRP-tabellen, BOM-tre og MPS og lager kommer i senere stories og epics (se [sprintstatus](_bmad-output/implementation-artifacts/sprint-status.yaml)).
 
 ## Forutsetninger
 
@@ -76,7 +76,9 @@ npx biome check
 npm run build
 ```
 
-Testene for fasitparseren og seed leser den håndregnede fasiten i [testdata/testfartoy-v1/](testdata/testfartoy-v1/README.md) direkte. Beregningstestene mot fasiten kommer i epic 2.
+Beregningstestene og testene for fasitparseren og seed leser den håndregnede fasiten i [testdata/testfartoy-v1/](testdata/testfartoy-v1/README.md) direkte.
+
+Stegene som prøves for hånd i nettleseren, står i [den manuelle testplanen](docs/testplan.md).
 
 ## Feilsøking
 
@@ -107,6 +109,7 @@ Testene for fasitparseren og seed leser den håndregnede fasiten i [testdata/tes
 - UX: [DESIGN.md](_bmad-output/planning-artifacts/ux-designs/ux-Red%20Ball%20Express-2026-11-24/DESIGN.md) og [EXPERIENCE.md](_bmad-output/planning-artifacts/ux-designs/ux-Red%20Ball%20Express-2026-11-24/EXPERIENCE.md)
 - [Epics og stories](_bmad-output/planning-artifacts/epics.md) og [sprintstatus](_bmad-output/implementation-artifacts/sprint-status.yaml)
 - [Testfartøy med håndregnet MRP-fasit](testdata/testfartoy-v1/README.md)
+- [Manuell testplan](docs/testplan.md)
 - [AI-logg](docs/ai-log.md) over KI-prompter og endringer
 
 ## Medlemmer

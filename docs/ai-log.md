@@ -650,3 +650,46 @@ Legg til én ny oppføring under **Logg** etter en KI-sesjon som endrer kode, te
   - Da Thobias prøvde selv, kjørte ikke backend, og veiledningen med utviklerverktøyene ble for vanskelig å følge. Thobias sa fra, og Claude forenklet stegene og startet backend for ham. Opplevelsen ble observasjonen i PR #19.
   - Thobias spurte to ganger «Hva anbefaler du?», fikk anbefalinger med begrunnelse og valgte tekst A for feilmeldingen. Claude skrev ikke observasjonen for ham, men ga stoff og spørsmål. Den første versjonen manglet en egen vurdering, og Thobias skrev en ny med tre vurderinger.
 - **Commit**: `202fae8` (spec), `6cf80db` (tiltak 3), `df6d639` (FR-9), `7499c6a` (tiltak 6), `da1eb14` (tiltak 4), `e945bb4` (retting etter gjennomgangen), `dad09e4` (retting etter Thobias sin gjennomgang), pluss dokumentasjonscommiten som inneholder denne oppføringen.
+
+## 2026-12-01 — Story 3.2: kjør MRP og bestillingsforslag, og regel mot gjentakelser i specer
+
+- **Hvorfor**: Backend kunne kjøre og lagre MRP etter 3.1, men planleggeren så ingenting av det. `/forslag` var en plassholder, statuslinjen på startsiden var fast tekst, og testplanen (SM-2) fantes ikke. `deferred-work.md` hadde tre punkter som skulle inn i specen: Vite-proxyen og 403 fra Thobias sin observasjon i PR #19, og testplanen og testmiljøet for komponenter fra 1.5 og 1.6.
+- **Prompt(er)**:
+  - «Start story 3.2 … med bmad-build. Les først CLAUDE.md, issues.md, de åpne tiltakene i sprint-status.yaml og deferred-work.md.» Spec-commiten skulle sette 3.1 til `done` og ta med de ucommittede loggendringene. Specen skulle ha punktet om Vite-proxyen, `latest` = `null` med `== null`, og punktene fra 1.5 og 1.6.
+  - Underveis: «Er det ikke mulig å forkorte specen? Uten at det går på kostnad av kvalitet», «Legg inn noe i CLAUDE.md … som sier at specen ikke skal gjenta ting to ganger», «Hva anbefaler du å gjøre først nå?», «Ja, start gjennomgangen av specen», «Ja, rett specen slik», «Godkjenn og fortsett».
+  - I gjennomgangen: «Hvorfor ble funn 11 og 12 avvist?», «Så det er ikke vits å fikse noen av de?», «Kjør bmad-walkthrough for PR #20», «Jeg får ikke lastet inn nettsiden», «Hvorfor skal vi slette databasen?», «Hva er forskjellen på observasjon og refleksjonsnotat?», «Godkjenn. Du fletter».
+- **Verktøy/modell**: Claude Code (Opus 5.5) med `bmad-build`, `bmad-walkthrough` og `sesjonslogg`. Subagenter:
+  - én kompilerte `epic-3-context.md` på nytt, fordi AD-6, AD-8 og EXPERIENCE.md var endret i 3.1;
+  - én gikk gjennom specen før godkjenning;
+  - én implementerte specen, med bare specen som grunnlag, og rettet funnene fra kodegjennomgangen;
+  - tre gikk gjennom koden (blind-hunter, edge-case-hunter og verification-gap).
+- **Endringer**:
+  - `CLAUDE.md`: ny seksjon «Specer». Hvert krav står ett sted, og det som ikke styrer implementeringen, fjernes.
+  - Backend (vedtak 1): `source`, `lead_time_weeks` og `lot_sizing` per vare i resultatet (`types.py`, `run.py`), med tester i `test_llc.py` og `test_mrp_run.py`. AD-2 i arkitekturen er oppdatert.
+  - Frontend:
+    - `api/mrp.ts` med typer, `getLatestRun` og `createRun`;
+    - `mrp/proposals.ts` med sortering, ukeetikett, type, feiltekst og tid;
+    - `mrp/useLatestRun.ts` og `mrp/RunMrpButton.tsx`, som 3.3 og 3.4 skal gjenbruke;
+    - `pages/ProposalsPage.tsx` og statuslinjen i `HomePage.tsx`;
+    - felles klasser i `global.css`.
+  - Testmiljø (vedtak 2): `jsdom`, `@testing-library/react` og `@testing-library/dom`. Komponenttester for `/forslag`, startsiden, `PageTitle`, `RequireAuth` og `AuthProvider`.
+  - `docs/testplan.md` (ny) med 23 steg og resultater. README lenker til den. `docs/media/2026-12-01-forslag.png`.
+  - `epic-3-context.md` kompilert på nytt. Punktene om proxyen, 1.5 og 1.6 i `deferred-work.md` er oppdatert.
+  - `sprint-status.yaml`: 3.1 `done` (i spec-commiten) og 3.2 `review`.
+- **Verifisering**:
+  - Frontend: 61 tester, `npm run build` og Biome uten feil (10 tester før). Backend: 715 tester og 0 skipped, `ruff check` og `ruff format --check` uten funn.
+  - Claude leste hele diffen opp mot specen og sjekket at hver rad i matrisen hadde en test som hadde kjørt og bestått. Raden «401» manglet test for `latest`, og den ble lagt til.
+  - Vaktprøver: vakten mot dobbeltklikk, forkastingen av sene svar, `setError(null)` i `showRun`, vakten ved utlogging, betingelsen i `PageTitle` og `search` i `RequireAuth` ble fjernet én om gangen. Riktig test feilet hver gang.
+  - Gjennomgangen av specen fant 15 funn før koden. De alvorligste var at et sent `latest`-svar kunne overskrive en ny kjøring, og at et dobbeltklikk ga to like kjøringer, som ville gjort at epic 5 ikke fant noen endringer.
+  - Kodegjennomgangen ga 23 funn: 11 rettet, 5 avvist og 7 usanne.
+  - Thobias gjennomførte alle 23 stegene i testplanen i ekte nettleser mot ekte backend. Alle virket. Steg 11 i selve testplanen var feil, fordi det forutsatte fast `RBE_SESSION_SECRET`, og ingen av de tre gjennomgangene fant det.
+- **Brukerens styring**:
+  - Thobias svarte på tre spørsmål før godkjenning. Han valgte varedata i resultatet nå (vedtak 1) framfor et eget `GET /api/items`, testmiljø for komponenter (vedtak 2) og én samlet PR (vedtak 3).
+  - Han spurte om specen kunne kortes uten å miste kvalitet. Den gikk fra om lag 3 800 til 2 400 tokens, og han ba om at regelen ble skrevet inn i CLAUDE.md.
+  - Han spurte hva Claude anbefalte å gjøre først, og valgte gjennomgangen av specen før godkjenning.
+  - Han stilte spørsmål ved to avviste funn (nr. 11 og 12 i kodegjennomgangen), fikk begrunnelsen og valgte å la dem være.
+  - Claude hadde i testforslaget ikke sagt tydelig at frontend og backend måtte startes. Thobias fikk ikke lastet siden, og Claude startet dem for ham.
+  - Han spurte hvorfor databasen måtte slettes for steg 1 på startsiden, fikk alternativet å la den automatiske testen dekke det, og valgte å slette den. Claudes første sletting feilet på grunn av feil arbeidsmappe og ble gjort på nytt med full sti.
+  - Claude hadde skrevet at feilen i steg 11 «ble oppdaget først da vi prøvde det i praksis». Det var upresist: Claude oppdaget den ved å sjekke `backend/.env` før steget, og rettet det da Thobias skulle bruke det i refleksjonsnotatet. Thobias skrev teksten om.
+  - Thobias spurte om observasjonen var god nok, og la til en egen vurdering: «Testplanen bør nevne sesjonsnøkkelen tidligere.»
+- **Commit**: `eac2d77` (regel i CLAUDE.md), `8afc4e3` (spec), `a62f20b` (vedtak 1, backend), `2e15f2c` (frontend, tester og testplan), `7844237` (retting etter gjennomgangen), `a0296e9` (retting etter Thobias sin gjennomgang), pluss dokumentasjonscommiten som inneholder denne oppføringen.

@@ -40,7 +40,7 @@ def _load_scenario(client: TestClient, input_path: Path, scenario: str) -> None:
 
 
 def _fasit_deviations(result: dict[str, Any], fasit: dict[str, Any]) -> list[str]:
-    """Avvik i fasitens felt per vare (``name``, ``unit`` og ``on_hand`` er bare i resultatet)."""
+    """Avvik i fasitens felt per vare (tilleggsfeltene fra AD-2 er bare i resultatet)."""
     return [
         f"{item}.{field}: {result['items'][item][field]} != {expected}"
         for item, values in fasit["items"].items()
@@ -73,6 +73,23 @@ def test_fr9_run_matches_fasit(
     assert exception_counter(result["exceptions"]) == exception_counter(fasit["exceptions"])
     (run,) = _runs(logged_in_client)
     assert json.loads(run.result_json) == result
+
+
+def test_fr16_stored_result_has_item_fields_from_input(logged_in_client: TestClient) -> None:
+    """Vedtak 1 i story 3.2: lagret ``result_json`` har type, ledetid og partiregel per vare."""
+    logged_in_client.post(RUNS)
+    (run,) = _runs(logged_in_client)
+    items = json.loads(run.result_json)["items"]
+    assert {key: items["PLT-900"][key] for key in ("source", "lead_time_weeks", "lot_sizing")} == {
+        "source": "purchase",
+        "lead_time_weeks": 3,
+        "lot_sizing": {"rule": "FOQ", "quantity": 25},
+    }
+    assert {key: items["RBE-000"][key] for key in ("source", "lead_time_weeks", "lot_sizing")} == {
+        "source": "make",
+        "lead_time_weeks": 2,
+        "lot_sizing": {"rule": "L4L"},
+    }
 
 
 def test_fr9_same_input_gives_identical_result_json(logged_in_client: TestClient) -> None:

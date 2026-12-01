@@ -34,6 +34,11 @@ Etter hver økt som endrer kode, tester eller planleggingsdokumenter, legg til e
 - Ikke slå sammen PR-er med «squash merge». Merge-commit beholder sporet fra spec via kode til retting.
 - Endringer utenfor en story, som tiltak fra en retrospektiv, følger samme tanke: én commit per sak, og dokumentasjonen samlet i én commit til slutt.
 
+## Specer
+
+- **Hvert krav står ett sted i specen** (innført etter specen for story 3.2, som ble kortet fra om lag 3 800 til 2 400 tokens uten å miste innhold). Tilstander, feil og eksempler står i I/O-matrisen og gjentas ikke i reglene eller akseptansekriteriene. Akseptansekriteriene tar bare med det matrisen ikke dekker. Et vedtak står som én beslutning, og testene det gir, står i oppgavelista.
+- **Det som ikke styrer implementeringen, fjernes:** filer i Code Map som verken endres eller gjenbrukes, begrunnelser som står i planleggingsdokumentene, og tall som står i fasiten eller matrisen. Gå gjennom specen for gjentakelser før den legges fram for godkjenning.
+
 ## Sporbarhet fra krav til kode
 
 - Krav har faste nummer i PRD-en (`_bmad-output/planning-artifacts/prds/`): FR-n, NFR-n, SM-n. Bruk dem.

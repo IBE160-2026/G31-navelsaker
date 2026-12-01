@@ -1,0 +1,81 @@
+/**
+ * Kjøring av MRP og siste kjøring (FR-9, FR-16).
+ *
+ * Typene følger resultatformen fra AD-2 med `snake_case`, uten omdøping. Kallene går med
+ * `apiFetch` og relativ adresse, så de går gjennom Vite-proxyen og er `same-origin` for vernet
+ * mot skrivende kall fra andre sider (AD-8, AD-11).
+ */
+import { apiFetch } from "./client";
+
+export type Source = "make" | "purchase";
+
+export type LotSizing = { rule: "L4L" } | { rule: "FOQ"; quantity: number };
+
+export type PlannedOrder = {
+  receipt_week: number;
+  release_week: number;
+  quantity: number;
+};
+
+/**
+ * Resultatet for én vare. `source`, `lead_time_weeks` og `lot_sizing` kom i story 3.2, så en
+ * kjøring lagret før det mangler dem.
+ */
+export type ItemResult = {
+  name: string;
+  source?: Source;
+  unit: string;
+  lead_time_weeks?: number;
+  on_hand: number;
+  lot_sizing?: LotSizing;
+  low_level_code: number;
+  gross_requirements: number[];
+  scheduled_receipts: number[];
+  projected_on_hand: number[];
+  net_requirements: number[];
+  planned_order_receipts: number[];
+  planned_order_releases: number[];
+  planned_orders: PlannedOrder[];
+};
+
+export type LeadTimeExceedsHorizon = {
+  type: "LEAD_TIME_EXCEEDS_HORIZON";
+  item: string;
+  lead_time_weeks: number;
+  horizon_weeks: number;
+};
+
+export type PastDueRelease = {
+  type: "PAST_DUE_RELEASE";
+  item: string;
+  quantity: number;
+  receipt_week: number;
+  release_week: number;
+  weeks_past_due: number;
+  earliest_receipt_week: number;
+};
+
+export type MrpException = LeadTimeExceedsHorizon | PastDueRelease;
+
+/** Varene står i rekkefølgen fra AD-3 (`low_level_code`, `id`). */
+export type MrpResult = {
+  items: Record<string, ItemResult>;
+  exceptions: MrpException[];
+};
+
+/** En lagret kjøring. `created_at` er UTC i ISO 8601. */
+export type MrpRun = {
+  id: number;
+  created_at: string;
+  result: MrpResult;
+};
+
+/** Siste kjøring, eller `null` når det ikke finnes noen. */
+export function getLatestRun(): Promise<MrpRun | null> {
+  return apiFetch<MrpRun | null>("/api/mrp-runs/latest");
+}
+
+/** Kjører MRP på inndataene slik de er lagret nå, og gir den lagrede kjøringen (201). */
+export function createRun(): Promise<MrpRun> {
+  return apiFetch<MrpRun>("/api/mrp-runs", { method: "POST" });
+}

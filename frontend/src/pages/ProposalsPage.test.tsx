@@ -1,0 +1,375 @@
+// @vitest-environment jsdom
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { MemoryRouter, Route, Routes } from "react-router";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { MrpRun } from "../api/mrp";
+import { AuthProvider, RequireAuth } from "../auth/AuthProvider";
+import { SERVER_ERROR_TEXT } from "../mrp/proposals";
+import { scenarioARun } from "../mrp/scenarioA.testdata";
+import { LoginPage } from "./LoginPage";
+import { ProposalsPage } from "./ProposalsPage";
+
+type Handler = (method: string) => Response | Promise<Response>;
+
+function json(status: number, body: unknown): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
+/** Erstatter `fetch` med svar per sti, og gir loggen over kall som «METODE sti». */
+function stubApi(routes: Record<string, Handler>): string[] {
+  const calls: string[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (path: string, init?: RequestInit) => {
+      const method = init?.method ?? "GET";
+      calls.push(`${method} ${path}`);
+      const handler = routes[path];
+      if (!handler) throw new Error(`uventet kall: ${method} ${path}`);
+      return handler(method);
+    }),
+  );
+  return calls;
+}
+
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((done) => {
+    resolve = done;
+  });
+  return { promise, resolve };
+}
+
+function renderPage() {
+  return render(
+    <MemoryRouter initialEntries={["/forslag"]}>
+      <Routes>
+        <Route path="/forslag" element={<ProposalsPage />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
+function runButton(): HTMLButtonElement {
+  return screen.getByRole("button", { name: /Kjør MRP|Kjører/ });
+}
+
+function emptyRun(id: number): MrpRun {
+  return {
+    id,
+    created_at: new Date().toISOString(),
+    result: { items: {}, exceptions: [] },
+  };
+}
+
+const RUNS = "/api/mrp-runs";
+const LATEST = "/api/mrp-runs/latest";
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+describe("FR-16, FR-9: /forslag", () => {
+  it("henter: viser «Henter …» til latest har svart", async () => {
+    const latest = deferred<Response>();
+    stubApi({ [LATEST]: () => latest.promise });
+    renderPage();
+    expect(screen.getByText("Henter …")).toBeTruthy();
+    await act(async () => latest.resolve(json(200, null)));
+    expect(screen.queryByText("Henter …")).toBeNull();
+  });
+
+  it("ingen kjøring: tom tilstand med knappen", async () => {
+    stubApi({ [LATEST]: () => json(200, null) });
+    renderPage();
+    const empty = await screen.findByText(/Ingen MRP-kjøring ennå\./);
+    expect(empty.closest("p")?.textContent).toBe(
+      "Ingen MRP-kjøring ennå. Trykk Kjør MRP for å beregne.",
+    );
+    expect(runButton().textContent).toBe("Kjør MRP");
+    expect(document.title).toBe(
+      "Bestillingsforslag og meldinger – Red Ball Express",
+    );
+  });
+
+  it("kjør på A: «Kjører …», så 19 forslag sortert på frigivelse, og bekreftelsen", async () => {
+    const created = deferred<Response>();
+    const run = scenarioARun(1);
+    const calls = stubApi({
+      [LATEST]: () => json(200, null),
+      [RUNS]: () => created.promise,
+    });
+    renderPage();
+    await screen.findByText(/Ingen MRP-kjøring ennå\./);
+
+    const button = runButton();
+    button.focus();
+    fireEvent.click(button);
+    expect(button.textContent).toBe("Kjører …");
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+    expect(button.disabled).toBe(false);
+    expect(document.activeElement).toBe(button);
+
+    await act(async () => created.resolve(json(201, run)));
+
+    expect(calls).toEqual([`GET ${LATEST}`, `POST ${RUNS}`]);
+    expect(
+      screen.getByRole("heading", { name: "Bestillingsforslag (19)" }),
+    ).toBeTruthy();
+    const rows = screen.getAllByRole("row").slice(1);
+    expect(rows).toHaveLength(19);
+    const cells = (row: HTMLElement) =>
+      Array.from(row.querySelectorAll("td")).map((td) => td.textContent);
+    expect(cells(rows[0])).toEqual([
+      "",
+      "MOT-210 Hovedmotor (import)",
+      "Innkjøp",
+      "1",
+      "u\u22128 forfalt",
+      "u12",
+    ]);
+    expect(cells(rows[1])[4]).toBe("u0 forfalt");
+    expect(cells(rows[2])).toEqual([
+      "",
+      "PLT-900 Stålplate 8 mm, 2000x6000",
+      "Innkjøp",
+      "25",
+      "u3",
+      "u6",
+    ]);
+    expect(cells(rows[18])).toEqual([
+      "",
+      "RBE-000 Testfartøy RBE Service 15 (komplett fartøy)",
+      "Produksjon",
+      "1",
+      "u14",
+      "u16",
+    ]);
+    expect(rows[0].querySelector(".tag--danger")?.textContent).toBe(
+      "u\u22128 forfalt",
+    );
+    const link = rows[0].querySelector("a");
+    expect(link?.getAttribute("href")).toBe("/mrp/MOT-210");
+    expect(link?.querySelector("strong")?.textContent).toBe("MOT-210");
+
+    expect(
+      screen.getByText(/^Siste kjøring: i dag kl\. \d\d:\d\d$/),
+    ).toBeTruthy();
+    expect(screen.getByText(/^MRP er kjørt kl\. \d\d:\d\d\.$/)).toBeTruthy();
+    expect(button.textContent).toBe("Kjør MRP");
+    expect(button.getAttribute("aria-disabled")).toBe("false");
+    expect(document.activeElement).toBe(button);
+  });
+
+  it("dobbeltklikk: to raske trykk gir ett POST", async () => {
+    const created = deferred<Response>();
+    const calls = stubApi({
+      [LATEST]: () => json(200, null),
+      [RUNS]: () => created.promise,
+    });
+    renderPage();
+    await screen.findByText(/Ingen MRP-kjøring ennå\./);
+
+    fireEvent.click(runButton());
+    fireEvent.click(runButton());
+    await act(async () => created.resolve(json(201, scenarioARun(1))));
+
+    expect(calls.filter((call) => call.startsWith("POST"))).toHaveLength(1);
+  });
+
+  it("trykk under henting: kjøringen fra 201 står, og det sene latest-svaret forkastes", async () => {
+    const latest = deferred<Response>();
+    stubApi({
+      [LATEST]: () => latest.promise,
+      [RUNS]: () => json(201, scenarioARun(2)),
+    });
+    renderPage();
+    expect(screen.getByText("Henter …")).toBeTruthy();
+
+    fireEvent.click(runButton());
+    await screen.findByRole("heading", { name: "Bestillingsforslag (19)" });
+
+    await act(async () => latest.resolve(json(200, emptyRun(1))));
+    expect(
+      screen.getByRole("heading", { name: "Bestillingsforslag (19)" }),
+    ).toBeTruthy();
+    expect(
+      screen.queryByText("Ingen bestillingsforslag fra siste kjøring."),
+    ).toBeNull();
+  });
+
+  it("ingen forslag: egen tom tilstand", async () => {
+    stubApi({ [LATEST]: () => json(200, emptyRun(1)) });
+    renderPage();
+    expect(
+      await screen.findByText("Ingen bestillingsforslag fra siste kjøring."),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("heading", { name: "Bestillingsforslag (0)" }),
+    ).toBeTruthy();
+  });
+
+  it("kjøring feiler (403): feillinjen med detail, knappen kan trykkes, fokus står, forrige tabell står", async () => {
+    stubApi({
+      [LATEST]: () => json(200, scenarioARun(1)),
+      [RUNS]: () =>
+        json(403, { detail: "Forespørselen kom fra en annen side." }),
+    });
+    renderPage();
+    await screen.findByRole("heading", { name: "Bestillingsforslag (19)" });
+
+    const button = runButton();
+    button.focus();
+    fireEvent.click(button);
+
+    const banner = await screen.findByText(
+      "Forespørselen kom fra en annen side.",
+    );
+    expect(banner.closest("[aria-live]")?.getAttribute("aria-live")).toBe(
+      "assertive",
+    );
+    expect(screen.queryByRole("button", { name: "Prøv igjen" })).toBeNull();
+    expect(button.getAttribute("aria-disabled")).toBe("false");
+    expect(button.textContent).toBe("Kjør MRP");
+    expect(document.activeElement).toBe(button);
+    expect(
+      screen.getByRole("heading", { name: "Bestillingsforslag (19)" }),
+    ).toBeTruthy();
+    expect(screen.queryByText(/^MRP er kjørt/)).toBeNull();
+  });
+
+  it("kjøring feiler (502): feillinjen med standardteksten, uten «Prøv igjen», forrige tabell står", async () => {
+    stubApi({
+      [LATEST]: () => json(200, scenarioARun(1)),
+      [RUNS]: () => new Response("", { status: 502 }),
+    });
+    renderPage();
+    await screen.findByRole("heading", { name: "Bestillingsforslag (19)" });
+
+    fireEvent.click(runButton());
+
+    expect(await screen.findByText(SERVER_ERROR_TEXT)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Prøv igjen" })).toBeNull();
+    expect(
+      screen.getByRole("heading", { name: "Bestillingsforslag (19)" }),
+    ).toBeTruthy();
+  });
+
+  it("latest feiler, så kjøring lykkes: feillinjen forsvinner og tabellen vises", async () => {
+    stubApi({
+      [LATEST]: () => new Response("", { status: 502 }),
+      [RUNS]: () => json(201, scenarioARun(1)),
+    });
+    renderPage();
+    await screen.findByRole("button", { name: "Prøv igjen" });
+
+    fireEvent.click(runButton());
+
+    await screen.findByRole("heading", { name: "Bestillingsforslag (19)" });
+    expect(screen.queryByText(/Fikk ikke kontakt/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Prøv igjen" })).toBeNull();
+  });
+
+  it("latest feiler, så kjøring feiler: «Prøv igjen» står fortsatt", async () => {
+    const calls = stubApi({
+      [LATEST]: () => new Response("", { status: 502 }),
+      [RUNS]: () => new Response("", { status: 502 }),
+    });
+    renderPage();
+    await screen.findByRole("button", { name: "Prøv igjen" });
+
+    fireEvent.click(runButton());
+
+    await waitFor(() => expect(calls).toContain(`POST ${RUNS}`));
+    await waitFor(() =>
+      expect(runButton().getAttribute("aria-disabled")).toBe("false"),
+    );
+    expect(screen.getByText(SERVER_ERROR_TEXT)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Prøv igjen" })).toBeTruthy();
+  });
+
+  it("latest feiler (502): feillinjen med «Prøv igjen», som henter på nytt", async () => {
+    let attempt = 0;
+    const calls = stubApi({
+      [LATEST]: () => {
+        attempt += 1;
+        return attempt === 1
+          ? new Response("", { status: 502 })
+          : json(200, null);
+      },
+    });
+    renderPage();
+    expect(
+      await screen.findByText(
+        "Fikk ikke kontakt med serveren. Sjekk at backend kjører, og prøv igjen.",
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByText("Henter …")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Prøv igjen" }));
+    await screen.findByText(/Ingen MRP-kjøring ennå\./);
+    expect(calls).toEqual([`GET ${LATEST}`, `GET ${LATEST}`]);
+    expect(screen.queryByText(/Fikk ikke kontakt/)).toBeNull();
+  });
+
+  it("401 på latest: til /logg-inn med meldingen om utløpt sesjon, uten feillinje", async () => {
+    stubApi({
+      "/api/auth/me": () => json(200, { username: "demo" }),
+      [LATEST]: () => json(401, { detail: "Du er ikke logget inn." }),
+    });
+    renderWithAuth();
+
+    await screen.findByRole("heading", { name: "Logg inn" });
+    expect(
+      screen.getByText("Du er logget ut. Logg inn igjen for å fortsette."),
+    ).toBeTruthy();
+    expect(screen.queryByText(/Fikk ikke kontakt/)).toBeNull();
+  });
+
+  it("401 på POST: til /logg-inn med meldingen om utløpt sesjon, uten feillinje", async () => {
+    stubApi({
+      "/api/auth/me": () => json(200, { username: "demo" }),
+      [LATEST]: () => json(200, null),
+      [RUNS]: () => json(401, { detail: "Du er ikke logget inn." }),
+    });
+    renderWithAuth();
+    await screen.findByText(/Ingen MRP-kjøring ennå\./);
+
+    fireEvent.click(runButton());
+
+    await screen.findByRole("heading", { name: "Logg inn" });
+    expect(
+      screen.getByText("Du er logget ut. Logg inn igjen for å fortsette."),
+    ).toBeTruthy();
+    expect(screen.queryByText(/Fikk ikke kontakt/)).toBeNull();
+    await waitFor(() =>
+      expect(document.title).toBe("Logg inn – Red Ball Express"),
+    );
+  });
+});
+
+/** Siden bak `AuthProvider` og `RequireAuth`, med innloggingssiden, som i appen. */
+function renderWithAuth() {
+  render(
+    <MemoryRouter initialEntries={["/forslag"]}>
+      <AuthProvider>
+        <Routes>
+          <Route path="/logg-inn" element={<LoginPage />} />
+          <Route element={<RequireAuth />}>
+            <Route path="/forslag" element={<ProposalsPage />} />
+          </Route>
+        </Routes>
+      </AuthProvider>
+    </MemoryRouter>,
+  );
+}

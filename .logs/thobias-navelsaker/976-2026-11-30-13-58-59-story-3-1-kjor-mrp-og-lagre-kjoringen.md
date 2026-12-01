@@ -30,8 +30,9 @@ Starte story 3.1 (FR-9) med `bmad-build`, etter å ha lest CLAUDE.md, `issues.md
 - **Sprintstatus:** 3.1 er satt til `review`. Tiltak 3 og 4 er satt til `done` og tiltak 6 til `in-progress` med `sprint_status.py`, etter Thobias sin bekreftelse.
 - **Lukket i `issues.md`:** punktene om tiltak 3 og tiltak 4 fra retrospektiven av epic 1, og (i spec-commiten) punktene om observasjonen og flettingen av PR #18.
 - **Refleksjonsnotat:** ført ordrett i `docs/refleksjonsnotater.md`.
+- **Etter dokumentasjonscommiten:** PR #19 er flettet med merge-commit `24129cb` etter Thobias sin beskjed.
 
 ### Åpne punkter
-- Flett PR #19 med merge-commit, og sett 3.1 til `done` i spec-commiten for 3.2.
+- Sett 3.1 til `done` i spec-commiten for 3.2 (PR #19 er flettet i `24129cb`).
 - Specen for 3.2 må ta med punktet om Vite-proxyen og 403 fra `deferred-work.md`, og sjekke `latest` = `null` med `== null` i frontend.
 - Ta skjermbilde når knappen «Kjør MRP» og forslagstabellen virker i 3.2. Det er den første brukerflyten i epic 3.
