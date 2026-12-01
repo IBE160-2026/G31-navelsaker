@@ -6,6 +6,8 @@ Det som også testes automatisk, står i kolonnen «Forventet» med testen i par
 
 **Før du starter:** stopp backend, slett `backend/data/rbe.db` og start backend igjen. Da er databasen seedet med scenario A og har ingen kjøringer. Kjøringer lagret før story 3.2 mangler type, ledetid og partiregel, så fila må slettes uansett etter at 3.2 er flettet.
 
+**Sesjonsnøkkel:** uten `RBE_SESSION_SECRET` lager backend en ny nøkkel ved hver start, og du blir logget ut hver gang backend startes på nytt. Steg som starter backend på nytt og forventer at du fortsatt er innlogget (steg 11 under), trenger en fast nøkkel i `backend/.env` (se [.env.example](../backend/.env.example)). Steg 5 under «Innlogging» bruker det motsatte med vilje.
+
 ## Bestillingsforslag og meldinger (`/forslag`), scenario A
 
 Story 3.2. FR-9, FR-16, NFR-6.
@@ -22,7 +24,7 @@ Story 3.2. FR-9, FR-16, NFR-6.
 | 8. Trykk på en varelenke, for eksempel PLT-900. | FR-16 | Adressen blir `/mrp/PLT-900`. Siden er fortsatt en plassholder til story 3.4. | |
 | 9. Stopp backend (Ctrl+C) og trykk «Kjør MRP». | FR-9 | Rød feillinje: «Fikk ikke kontakt med serveren. Sjekk at backend kjører, og prøv igjen.» Knappen kan trykkes igjen, fokus står på den, og forrige tabell står. (`ProposalsPage.test.tsx`: «kjøring feiler (502)») | |
 | 10. Med backend fortsatt stoppet: last `/forslag` på nytt. | FR-16 | Innloggingssiden med «Fikk ikke kontakt med serveren …», fordi `me` ikke får svar. Start backend og logg inn: tilbake på `/forslag`. | |
-| 11. Stopp backend, gå til startsiden med menyen og så til «Bestillingsforslag og meldinger». | FR-16 | Feillinjen med knappen «Prøv igjen». Start backend og trykk «Prøv igjen»: tabellen vises. (`ProposalsPage.test.tsx`: «latest feiler») | |
+| 11. Med fast `RBE_SESSION_SECRET` (se over): stopp backend, gå til startsiden med menyen og så til «Bestillingsforslag og meldinger». | FR-16 | Feillinjen med knappen «Prøv igjen». Start backend og trykk «Prøv igjen»: tabellen vises uten ny innlogging. Uten fast nøkkel sendes du i stedet til innlogging med meldingen om utløpt sesjon, og så tilbake til `/forslag`. (`ProposalsPage.test.tsx`: «latest feiler») | |
 
 Ikke prøvd manuelt, bare automatisk: at et sent svar fra `latest` ikke overskriver kjøringen fra 201-svaret («trykk under henting»), og «Ingen bestillingsforslag fra siste kjøring.» («ingen forslag»), som scenario A ikke kan gi.
 
