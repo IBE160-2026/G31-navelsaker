@@ -2,7 +2,7 @@
 title: 'Story 3.2: Kjør MRP og bestillingsforslag'
 type: 'feature'
 created: '2026-12-01'
-status: 'in-progress'
+status: 'done'
 baseline_commit: 'eac2d77b2c1dd367d0a3e6f26323313a48594353'
 route: 'dispatch'
 review_loop_iteration: 0
@@ -85,9 +85,9 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `backend/src/rbe/mrp/types.py`, `run.py`, `tests/mrp/test_llc.py`, `tests/api/test_mrp_run.py`, `ARCHITECTURE-SPINE.md` -- vedtak 1. Testen sammenligner feltene med inndataene for alle varer (PLT-900 er FOQ 25, RBE-000 er L4L uten `quantity`). Commit: «FR-16: legg type, ledetid og partiregel i resultatet (AD-2)».
-- [ ] `frontend/src/api/mrp.ts` -- typer i `snake_case`, `getLatestRun()`, `createRun()` -- AD-2, AD-11.
-- [ ] `frontend/src/mrp/proposals.ts` + `.test.ts` -- rene funksjoner og tester for dem:
+- [x] `backend/src/rbe/mrp/types.py`, `run.py`, `tests/mrp/test_llc.py`, `tests/api/test_mrp_run.py`, `ARCHITECTURE-SPINE.md` -- vedtak 1. Testen sammenligner feltene med inndataene for alle varer (PLT-900 er FOQ 25, RBE-000 er L4L uten `quantity`). Commit: «FR-16: legg type, ledetid og partiregel i resultatet (AD-2)».
+- [x] `frontend/src/api/mrp.ts` -- typer i `snake_case`, `getLatestRun()`, `createRun()` -- AD-2, AD-11.
+- [x] `frontend/src/mrp/proposals.ts` + `.test.ts` -- rene funksjoner og tester for dem:
   - sortering
   - ukeetikett
   - type, med «–» for ukjent
@@ -96,20 +96,32 @@ context:
   - `null` og `undefined`
 
   FR-16.
-- [ ] `frontend/src/mrp/useLatestRun.ts`, `RunMrpButton.tsx` -- henting og knapp etter reglene over -- FR-9, UX-DR8.
-- [ ] `frontend/src/pages/ProposalsPage.tsx` (+ `.css`), `App.tsx`, `HomePage.tsx` -- siden og statuslinjen -- FR-16, UX-DR6, UX-DR20.
-- [ ] `frontend/package.json` og testene etter vedtak 2:
+- [x] `frontend/src/mrp/useLatestRun.ts`, `RunMrpButton.tsx` -- henting og knapp etter reglene over -- FR-9, UX-DR8.
+- [x] `frontend/src/pages/ProposalsPage.tsx` (+ `.css`), `App.tsx`, `HomePage.tsx` -- siden og statuslinjen -- FR-16, UX-DR6, UX-DR20.
+- [x] `frontend/package.json` og testene etter vedtak 2:
   - `ProposalsPage.test.tsx`: matriseradene «Ingen kjøring», «Kjør på A», «Dobbeltklikk», «Trykk under henting» og «Kjøring feiler» (403). «401» rendres med `AuthProvider` og `MemoryRouter`, og testen sjekker at brukeren havner på `/logg-inn`.
   - `PageTitle.test.tsx`: fokus ved sidebytte, ikke ved første lasting
   - `RequireAuth.test.tsx`: en dyp lenke med `?` og `#` huskes, og etter egen utlogging huskes ingen adresse
   - `AuthProvider.test.tsx`: 401 på utlogging gir ikke `expired`
-- [ ] `docs/testplan.md`, `README.md`, `deferred-work.md` -- testplanen og lenken. Punktene fra 1.5 og 1.6 oppdateres med det som nå testes automatisk, og det som fortsatt bare prøves manuelt -- SM-2.
+- [x] `docs/testplan.md`, `README.md`, `deferred-work.md` -- testplanen og lenken. Punktene fra 1.5 og 1.6 oppdateres med det som nå testes automatisk, og det som fortsatt bare prøves manuelt -- SM-2.
 
 **Acceptance Criteria:**
 - Gitt tastatur, når `/forslag` brukes og MRP kjøres, så nås knappen og hver varelenke med Tab med synlig fokus, fokus blir på knappen gjennom kjøringen, og dokumenttittelen er «Bestillingsforslag og meldinger – Red Ball Express».
 - Gitt hele suiten, når `npm test`, `npm run build` og `npx biome check` (frontend) og `uv run python -m pytest` og `ruff check` (backend) kjøres, så gir alle 0 feil og 0 skipped.
 
 ## Implementation Notes
+
+- **Implementert av en subagent med bare specen.** Commits: `a62f20b` (vedtak 1, backend) og `2e15f2c` (frontend, tester og testplan).
+- **Kontroll etter implementeringen:** hele diffen er lest opp mot specen, og hver rad i matrisen har en test som har kjørt og bestått. Raden «401» manglet test for `latest` og er lagt til i `ProposalsPage.test.tsx`. Merkelappen hadde `radius-md` og har nå `radius-full`, som DESIGN.md krever. Begge rettingene ligger i `2e15f2c`.
+- **Utover specen:** `.button-secondary` for «Prøv igjen», `HomePage.test.tsx`, og `min-height` på startsidens statuslinje, så siden ikke hopper mens den henter. README-setningen om at beregningstestene kommer i epic 2, var utdatert og er skrevet om.
+- **Testdata i frontend:** `frontend/src/mrp/scenarioA.testdata.ts` bygger svaret for scenario A fra `expected.json` og `input.json` i `testdata/`, så fasiten ikke kopieres (AD-4).
+- **Vaktprøver (subagenten):** vakten med `useRef`, forkastingen i `showRun`, `!loggingOutRef.current`, betingelsen i `PageTitle` og `search` i `RequireAuth` ble fjernet én om gangen. Hver gang feilet riktig test.
+- **401 på utlogging:** handleren og `catch` i `logout` kjører i samme oppgave, så en test av bare utloggingen består også uten vakten. Testen gir derfor et annet kall 401 mens utloggingen venter.
+- **Ikke prøvd mot ekte backend i nettleser ennå.** Det gjøres etter testplanen under Thobias sin gjennomgang.
+- Frontend: 58 tester, build og Biome uten feil. Backend: 715 tester, 0 skipped, `ruff check` og `ruff format --check` uten funn.
+- **Etter kodegjennomgangen:** 11 funn rettet i `7844237` (se Review Triage Log). Frontend: 61 tester. Backend: 715 tester.
+- **Thobias sin gjennomgang (`bmad-walkthrough`, PR #20):** Thobias gjennomførte alle 23 stegene i testplanen i ekte nettleser mot ekte backend, og alle virket. Claude startet og stoppet backend for feilstegene. Ett avvik lå i selve testplanen: steg 11 forutsatte at backend beholder sesjonen ved omstart, men uten `RBE_SESSION_SECRET` lages en ny nøkkel ved hver start. Ingen av de tre gjennomgangene fant det. Rettet i `a0296e9`. Observasjonen hans står i PR #20.
+- **Skjermbilde:** `docs/media/2026-12-01-forslag.png`, fra Thobias sitt skjermbilde i ekte nettleser. Nettleserrammen og rullefeltet er beskåret bort, og bildet er komprimert fra 187 kB til 52 kB.
 
 ## Spec Change Log
 
@@ -136,6 +148,30 @@ context:
 | 13 | Vedtak 1 er tynt testet, og ukjent `source` er ikke dekket | lav | Rettet |
 | 14 | Gjentakelser mot regelen i CLAUDE.md | lav | Rettet |
 | 15 | Skjermbilde og CSS-klasser mangler | lav | Delvis: skjermbildet tas i 3.2 etter Thobias sitt ønske, ikke i 3.3. Klassene er lagt til |
+
+**Kodegjennomgang (2026-12-01, tre lag: Blind Hunter (BH), Edge Case Hunter (EC) og Verification Gap (VG)):** 23 funn. Ingen gjaldt specen eller intensjonen, så alle rettinger er patcher i koden, testene eller dokumentene.
+
+| # | Lag | Funn | Vurdering | Utfall |
+|---|---|---|---|---|
+| 1 | EC, EC (påstand) | `latest` feiler, så feiler «Kjør MRP» også: «Prøv igjen» forsvinner, og innholdet er tomt | lav | patch: «Prøv igjen» vises så lenge `latest` har feilet, med test. «Kjør MRP» og F5 virket fortsatt |
+| 2 | VG | Ingen test viser at en vellykket kjøring etter feilet `latest` fjerner feillinjen. Uten `setError(null)` i `showRun` består alt | middels | patch: ny test |
+| 3 | BH | Ingen komponenttest for en `POST` som feiler med standardteksten (502). Steg 9 i testplanen viser til 403-testen | lav | patch: ny test, og steg 9 viser til den |
+| 4 | BH | «ved feil: ingenting» på startsiden kan bestå før 502 er håndtert | lav | patch: venter på kallet |
+| 5 | BH | `ProposalRow.source` er `unknown` og skjuler typefeil | lav | patch: `Source \| undefined` |
+| 6 | BH | Testplanen: steg 4 nevner ikke mottaksuke, og steg 5 under innlogging sier ikke at `.env` legges tilbake | lav | patch |
+| 7 | BH | `epic-3-context.md` har ikke de tre feltene fra vedtak 1, og sier at 3.1 er «i review» | lav | patch |
+| 8 | BH | Punktet om Vite-proxyen i `deferred-work.md` er ikke merket løst | lav | patch. Punktet i `issues.md` lukkes i dokumentasjonscommiten |
+| 9 | EC | 422 med valideringsliste viser JSON i feillinjen | false | `POST /api/mrp-runs` har ingen body eller parametre, så FastAPI gir aldri en valideringsliste. 422 kommer bare fra `MrpInputError` med tekst |
+| 10 | EC | Kaster `onSuccess` etter `showRun`, vises tabellen sammen med feillinjen | false | `clockTime` kaster ikke, og ugyldig dato gir «NaN:NaN», ikke unntak. Ingen annen kode i `onSuccess` kan kaste |
+| 11 | EC, BH | En side som står åpen over midnatt, viser fortsatt «i dag» | lav | avvist: krever tidtaker eller lytter, og siden tegnes på nytt ved neste handling |
+| 12 | VG | Under kjøring etter feilet `latest` står den gamle feillinjen ved «Kjører …» | lav | avvist: forsvinner når kjøringen er ferdig, og retting krever ny funksjon i `useLatestRun` |
+| 13 | BH | Bekreftelsen står etter «Prøv igjen» | false | «Prøv igjen» vises bare når `latest` har feilet, og en vellykket kjøring fjerner den feilen. De to vises aldri samtidig |
+| 14 | BH | Ingen manuelt steg viser 403 gjennom proxyen i nettleseren | false | Appens egne kall er alltid `same-origin` og kan ikke gi 403. 403 fra en annen side ble prøvd i 3.1 (skjema på `localhost:5500`). Visningen testes automatisk |
+| 15 | BH | Påminnelsen om skjermbilde er ikke fulgt opp i diffen | false | Skjermbildet tas fra ekte nettleser under Thobias sin gjennomgang. Påminnelsen gis i oppsummeringen |
+| 16 | BH | `ruff`-kommandoen står på tre måter | lav | avvist: retting krever endring i specen |
+| 17 | BH | `evidence` for 1.6 i `deferred-work.md` er utdatert | lav | avvist: `evidence` beskriver funnet slik det var, og `summary` er oppdatert |
+| 18 | BH | `aria-disabled="false"` står på den aktive knappen | false | `false` er en gyldig ARIA-verdi og betyr det samme som at attributtet mangler |
+| 19 | VG | Kontrakten mellom backend og frontend | false | VG fant ingen avvik: de nye feltene når fram uendret gjennom `MrpRunOut.result` |
 
 ## Verification
 
