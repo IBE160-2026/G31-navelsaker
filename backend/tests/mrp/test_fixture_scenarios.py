@@ -68,3 +68,38 @@ def test_fasit_exceptions(
     missing = fasit - actual
     extra = actual - fasit
     assert not missing and not extra, f"mangler: {dict(missing)}, for mye: {dict(extra)}"
+
+
+@pytest.mark.parametrize(
+    ("item", "requirements"),
+    [
+        (
+            "PLT-900",
+            [
+                {"parent": "DEK-300", "quantity": 8},
+                {"parent": "SEK-110", "quantity": 18},
+                {"parent": "STY-310", "quantity": 4},
+            ],
+        ),
+        ("PRF-910", [{"parent": "SEK-110", "quantity": 30}]),
+        ("MOT-210", [{"parent": "MAS-200", "quantity": 1}]),
+    ],
+    ids=["D-FR-15-PLT-900", "D-FR-15-PRF-910", "D-FR-15-MOT-210"],
+)
+def test_fr15_d_past_due_requirements(
+    item: str, requirements: list[dict[str, Any]], result_for: ResultFor
+) -> None:
+    """Vedtak 1 i story 3.4: hele lista over forfalte bidrag i uke 1 per vare i scenario D.
+
+    MOT-210 får bidraget fra MAS-200 sitt forslag med frigivelsesuke 0."""
+    result = result_for("D")["items"]
+    assert result[item]["past_due_requirements"] == requirements
+    assert sum(r["quantity"] for r in requirements) <= result[item]["gross_requirements"][0]
+
+
+def test_fr15_a_no_past_due_requirements(result_for: ResultFor) -> None:
+    """Scenario A har ingen forfalte forslag hos noen forelder, så lista er tom for alle varer."""
+    items = result_for("A")["items"]
+    assert {item: values["past_due_requirements"] for item, values in items.items()} == {
+        item: [] for item in items
+    }
