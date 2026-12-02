@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import type { MrpRun } from "../api/mrp";
 import { PageTitle } from "../components/PageTitle";
+import { MessagesSection } from "../mrp/MessagesSection";
 import {
   clockTime,
   formatRunTime,
@@ -19,7 +20,7 @@ const TITLE = "Bestillingsforslag og meldinger";
 
 /**
  * Bestillingsforslag og meldinger, `/forslag` (FR-16, UX-DR6, UX-DR8, UX-DR20).
- * Meldingene kommer i story 3.3, og endringskolonnen fylles i epic 5.
+ * Meldingene (FR-13, FR-14) står over forslagene. Endringskolonnen fylles i epic 5.
  */
 export function ProposalsPage() {
   const latest = useLatestRun();
@@ -109,6 +110,15 @@ function ProposalsContent({
     );
   }
   const rows = proposalRows(run.result);
+  return (
+    <>
+      <MessagesSection result={run.result} />
+      <ProposalsSection rows={rows} />
+    </>
+  );
+}
+
+function ProposalsSection({ rows }: { rows: ProposalRow[] }) {
   return (
     <section aria-labelledby="proposals-heading">
       <h2 id="proposals-heading" className="section-title">

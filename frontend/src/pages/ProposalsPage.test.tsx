@@ -12,7 +12,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { MrpRun } from "../api/mrp";
 import { AuthProvider, RequireAuth } from "../auth/AuthProvider";
 import { SERVER_ERROR_TEXT } from "../mrp/proposals";
-import { scenarioARun } from "../mrp/scenarioA.testdata";
+import { scenarioARun, scenarioCRun } from "../mrp/scenarioA.testdata";
 import { LoginPage } from "./LoginPage";
 import { ProposalsPage } from "./ProposalsPage";
 
@@ -63,6 +63,12 @@ function runButton(): HTMLButtonElement {
   return screen.getByRole("button", { name: /Kjør MRP|Kjører/ });
 }
 
+/** Meldingsseksjonen finnes ikke (ingen kjøring, henter eller latest feiler). */
+function expectNoMessages() {
+  expect(screen.queryByRole("heading", { name: /^Meldinger/ })).toBeNull();
+  expect(document.getElementById("messages-list")).toBeNull();
+}
+
 function emptyRun(id: number): MrpRun {
   return {
     id,
@@ -85,6 +91,7 @@ describe("FR-16, FR-9: /forslag", () => {
     stubApi({ [LATEST]: () => latest.promise });
     renderPage();
     expect(screen.getByText("Henter …")).toBeTruthy();
+    expectNoMessages();
     await act(async () => latest.resolve(json(200, null)));
     expect(screen.queryByText("Henter …")).toBeNull();
   });
@@ -97,6 +104,7 @@ describe("FR-16, FR-9: /forslag", () => {
       "Ingen MRP-kjøring ennå. Trykk Kjør MRP for å beregne.",
     );
     expect(runButton().textContent).toBe("Kjør MRP");
+    expectNoMessages();
     expect(document.title).toBe(
       "Bestillingsforslag og meldinger – Red Ball Express",
     );
@@ -315,6 +323,7 @@ describe("FR-16, FR-9: /forslag", () => {
       ),
     ).toBeTruthy();
     expect(screen.queryByText("Henter …")).toBeNull();
+    expectNoMessages();
 
     fireEvent.click(screen.getByRole("button", { name: "Prøv igjen" }));
     await screen.findByText(/Ingen MRP-kjøring ennå\./);
@@ -355,6 +364,151 @@ describe("FR-16, FR-9: /forslag", () => {
     await waitFor(() =>
       expect(document.title).toBe("Logg inn – Red Ball Express"),
     );
+  });
+});
+
+function messageCardsOnPage(): HTMLElement[] {
+  const list = document.getElementById("messages-list");
+  return list ? Array.from(list.querySelectorAll<HTMLElement>("li")) : [];
+}
+
+function toggleButton(): HTMLButtonElement {
+  return screen.getByRole("button", { name: /^(Skjul|Vis) meldinger$/ });
+}
+
+describe("FR-13, FR-14: meldinger på /forslag", () => {
+  it("scenario A: «Meldinger (3)» over forslagene, med merkelapp og varelenke per kort", async () => {
+    stubApi({ [LATEST]: () => json(200, scenarioARun(1)) });
+    renderPage();
+    const heading = await screen.findByRole("heading", {
+      name: "Meldinger (3)",
+    });
+    const proposals = screen.getByRole("heading", {
+      name: "Bestillingsforslag (19)",
+    });
+    expect(
+      heading.compareDocumentPosition(proposals) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+    const cards = messageCardsOnPage();
+    expect(cards).toHaveLength(3);
+    const tags = cards.map((card) => card.querySelector(".tag"));
+    expect(tags.map((tag) => tag?.textContent)).toEqual([
+      "Forfalt",
+      "Forfalt",
+      "Obs",
+    ]);
+    expect(tags[0]?.classList.contains("tag--danger")).toBe(true);
+    expect(tags[2]?.classList.contains("tag--warning")).toBe(true);
+    expect(cards[0].classList.contains("card--danger")).toBe(true);
+    expect(cards[2].classList.contains("card--warning")).toBe(true);
+
+    const links = cards.map((card) => card.querySelector("a"));
+    expect(links.map((link) => link?.getAttribute("href"))).toEqual([
+      "/mrp/MOT-210",
+      "/mrp/VIN-920",
+      "/mrp/MOT-210",
+    ]);
+    expect(links[0]?.textContent).toBe("Hovedmotor (import) (MOT-210)");
+    expect(cards[0].textContent).toContain("9 uker");
+    expect(cards[0].textContent).toContain("uke 21");
+    expect(cards[1].textContent).toContain("1 uke ");
+    expect(cards[2].textContent).toContain("20 uker");
+    expect(cards[2].textContent).toContain("16 uker");
+
+    expect(toggleButton().getAttribute("aria-expanded")).toBe("true");
+    expect(document.getElementById("messages-list")?.hidden).toBe(false);
+  });
+
+  it("scenario C: «Meldinger (4)» med GIR-220 først, fra fasitens rekkefølge", async () => {
+    stubApi({ [LATEST]: () => json(200, scenarioCRun(1)) });
+    renderPage();
+    await screen.findByRole("heading", { name: "Meldinger (4)" });
+    const cards = messageCardsOnPage();
+    expect(
+      cards.map((card) => card.querySelector("a")?.getAttribute("href")),
+    ).toEqual(["/mrp/GIR-220", "/mrp/MOT-210", "/mrp/VIN-920", "/mrp/MOT-210"]);
+    expect(
+      cards.map((card) => card.querySelector(".tag")?.textContent),
+    ).toEqual(["Forfalt", "Forfalt", "Forfalt", "Obs"]);
+    expect(cards[0].textContent).toContain("1 uke ");
+    expect(cards[0].textContent).toContain("uke 9");
+  });
+
+  it("skjul og vis: kortene skjules og vises, overskriften står, aria-expanded følger, fokus blir på knappen", async () => {
+    stubApi({ [LATEST]: () => json(200, scenarioARun(1)) });
+    renderPage();
+    await screen.findByRole("heading", { name: "Meldinger (3)" });
+
+    const toggle = toggleButton();
+    const controlled = document.getElementById(
+      toggle.getAttribute("aria-controls") ?? "",
+    );
+    expect(controlled?.id).toBe("messages-list");
+
+    toggle.focus();
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.getByRole("button", { name: "Vis meldinger" })).toBe(toggle);
+    expect(document.getElementById("messages-list")).toBe(controlled);
+    expect(controlled?.hidden).toBe(true);
+    expect(screen.getByRole("heading", { name: "Meldinger (3)" })).toBeTruthy();
+    expect(document.activeElement).toBe(toggle);
+
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByRole("button", { name: "Skjul meldinger" })).toBe(
+      toggle,
+    );
+    expect(controlled?.hidden).toBe(false);
+    expect(document.activeElement).toBe(toggle);
+  });
+
+  it("ingen meldinger: «Meldinger (0)» og tom tilstand, uten «Skjul»/«Vis»", async () => {
+    stubApi({ [LATEST]: () => json(200, emptyRun(1)) });
+    renderPage();
+    await screen.findByRole("heading", { name: "Meldinger (0)" });
+    const empty = screen.getByText("Ingen meldinger fra siste kjøring.");
+    expect(empty.closest(".empty-state")).not.toBeNull();
+    expect(
+      screen.queryByRole("button", { name: /^(Skjul|Vis) meldinger$/ }),
+    ).toBeNull();
+    expect(messageCardsOnPage()).toHaveLength(0);
+  });
+
+  it("ny kjøring lykkes: meldingene byttes ut, og skjult seksjon forblir skjult", async () => {
+    stubApi({
+      [LATEST]: () => json(200, scenarioARun(1)),
+      [RUNS]: () => json(201, scenarioCRun(2)),
+    });
+    renderPage();
+    await screen.findByRole("heading", { name: "Meldinger (3)" });
+    fireEvent.click(toggleButton());
+
+    fireEvent.click(runButton());
+
+    await screen.findByRole("heading", { name: "Meldinger (4)" });
+    expect(toggleButton().getAttribute("aria-expanded")).toBe("false");
+    expect(document.getElementById("messages-list")?.hidden).toBe(true);
+    expect(
+      messageCardsOnPage()[0].querySelector("a")?.getAttribute("href"),
+    ).toBe("/mrp/GIR-220");
+  });
+
+  it("ny kjøring feiler: forrige meldinger står", async () => {
+    stubApi({
+      [LATEST]: () => json(200, scenarioARun(1)),
+      [RUNS]: () => new Response("", { status: 502 }),
+    });
+    renderPage();
+    await screen.findByRole("heading", { name: "Meldinger (3)" });
+
+    fireEvent.click(runButton());
+
+    expect(await screen.findByText(SERVER_ERROR_TEXT)).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Meldinger (3)" })).toBeTruthy();
+    expect(messageCardsOnPage()).toHaveLength(3);
   });
 });
 

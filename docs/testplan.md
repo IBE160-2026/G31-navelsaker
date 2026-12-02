@@ -28,6 +28,22 @@ Story 3.2. FR-9, FR-16, NFR-6.
 
 Ikke prøvd manuelt, bare automatisk: at et sent svar fra `latest` ikke overskriver kjøringen fra 201-svaret («trykk under henting»), og «Ingen bestillingsforslag fra siste kjøring.» («ingen forslag»), som scenario A ikke kan gi.
 
+### Meldinger, scenario A og C
+
+Story 3.3. FR-13, FR-14, FR-16, NFR-6. Start med scenario A og minst én kjøring, som etter stegene over.
+
+| Steg | FR | Forventet | Resultat |
+| --- | --- | --- | --- |
+| 1. Åpne `/forslag` med en kjøring på scenario A. | FR-13, FR-14 | «Meldinger (3)» står over «Bestillingsforslag (19)», og seksjonen er åpen. Tre kort i rad: rød «Forfalt» for Hovedmotor (import) (MOT-210), 9 uker siden, tidligst uke 21. Rød «Forfalt» for Vinduspakke (VIN-920), 1 uke siden, tidligst uke 7. Rav «Obs» for MOT-210, ledetid 20 uker, horisont 16 uker. Kortene har farget kant til venstre, og merkelappen står i tekst. (`ProposalsPage.test.tsx`: «scenario A») | |
+| 2. Trykk «Skjul», så «Vis». | FR-13, FR-14 | Kortene forsvinner og kommer tilbake. Overskriften «Meldinger (3)» står hele tiden, og fokus blir på knappen. Last siden på nytt: seksjonen er åpen igjen. (`ProposalsPage.test.tsx`: «skjul og vis») | |
+| 3. Bruk bare tastaturet: Tab fra «Kjør MRP» og videre. | NFR-6 | «Skjul meldinger» (skjermleserens navn, synlig tekst «Skjul») og hver varelenke i kortene får synlig fokusramme, før lenkene i forslagstabellen. | |
+| 4. Trykk på varelenken i et kort, for eksempel VIN-920. | FR-16 | Adressen blir `/mrp/VIN-920`. Siden er fortsatt en plassholder til story 3.4. | |
+| 5. Scenario C: la backend kjøre, og kjør fra prosjektroten:<br>`uv run --no-project python -c "import sqlite3; c=sqlite3.connect('backend/data/rbe.db'); n=c.execute('UPDATE items SET on_hand=0 WHERE id=?', ('GIR-220',)).rowcount; c.commit(); print(n)"` | – | Utskriften er `1`. | |
+| 6. Trykk «Skjul», så «Kjør MRP» på `/forslag`. | FR-13, FR-14 | Seksjonen forblir skjult med «Meldinger (4)». Trykk «Vis»: Gir og propellanlegg (GIR-220), «Forfalt», 1 uke siden, tidligst uke 9, står først. Så MOT-210 og VIN-920 (Forfalt) og MOT-210 (Obs). (`ProposalsPage.test.tsx`: «scenario C», «ny kjøring lykkes») | |
+| 7. Tilbake til A: samme kommando som i steg 5 med `on_hand=1`, og trykk «Kjør MRP». | FR-13, FR-14 | Utskriften er `1`, og siden viser «Meldinger (3)» som i steg 1. | |
+
+Ikke prøvd manuelt, bare automatisk: «Ingen meldinger fra siste kjøring.» uten «Skjul»/«Vis» («ingen meldinger»), som scenario A–E ikke kan gi, og avvik i data som vare som mangler og ukjent meldingstype (`messages.test.ts`).
+
 ## Innlogging (`/logg-inn`)
 
 Story 1.5. FR-1, NFR-6. Punktet fra 1.5 i [utsatt arbeid](../_bmad-output/implementation-artifacts/deferred-work.md).
