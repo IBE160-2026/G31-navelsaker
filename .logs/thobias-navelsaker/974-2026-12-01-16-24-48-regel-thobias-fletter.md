@@ -15,5 +15,7 @@ Etter flettingen av PR #20 spurte Thobias om han egentlig burde flette PR-ene se
 - Claude tok bort en første formulering om at Claude ikke skal flette «heller ikke når det blir bedt om i forbifarten», fordi den bandt Thobias for hardt.
 - Dokumentasjonscommiten tar også med oppdateringen av sesjonslogg 975 og `issues.md` etter flettingen av PR #20 (`3d1561a`).
 
+- **Etter dokumentasjonscommiten:** Thobias flettet PR #21 selv med merge-commit `194006b`, som første PR etter den nye regelen. Claude sjekket at det er en ekte merge-commit med begge commitene.
+
 ### Åpne punkter
-- Thobias fletter PR-en for denne regelen selv, med «Create a merge commit».
+Ingen.

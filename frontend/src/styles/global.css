@@ -142,6 +142,31 @@ a {
   line-height: var(--line-height-small);
 }
 
+/* card--danger / card--warning: kant til venstre i meldingens farge (E2 rød, E1 rav). */
+.card--danger {
+  border-left: 4px solid var(--color-danger);
+}
+
+.card--warning {
+  border-left: 4px solid var(--color-warning);
+}
+
+/* button-text: knapp som ser ut som tekst, f.eks. «Skjul»/«Vis» ved en seksjonsoverskrift. */
+.button-text {
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--color-accent);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-body-strong);
+  line-height: var(--line-height-small);
+  cursor: pointer;
+}
+
+.button-text:hover {
+  text-decoration: underline;
+}
+
 /* empty-state: tom tilstand, f.eks. før første kjøring. */
 .empty-state {
   padding: var(--space-6);

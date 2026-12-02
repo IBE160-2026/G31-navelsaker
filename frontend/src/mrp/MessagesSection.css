@@ -1,0 +1,34 @@
+/* Meldingsseksjonen på /forslag (UX-DR7). Forbildet er mockups/key-screens.html:92-95. */
+.messages {
+  margin-bottom: var(--space-6);
+}
+
+.messages__header {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+/* Ett kort per melding, tre kolonner på bred skjerm. */
+.messages__cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.messages__cards[hidden] {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .messages__cards {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.messages__cards p {
+  margin: var(--space-2) 0 0;
+}

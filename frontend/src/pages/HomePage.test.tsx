@@ -2,7 +2,7 @@
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { scenarioARun } from "../mrp/scenarioA.testdata";
+import { scenarioARun } from "../mrp/scenarios.testdata";
 import { HomePage } from "./HomePage";
 
 function json(status: number, body: unknown): Response {
