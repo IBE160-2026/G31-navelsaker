@@ -113,3 +113,9 @@ KI-en er god til å jobbe selvstendig og finne feil i koden, men jeg har lært a
 ## 2026-12-01 — Story 3.2: kjør MRP og bestillingsforslag ([sesjonslogg](../.logs/thobias-navelsaker/975-2026-12-01-16-19-48-story-3-2-kjor-mrp-og-bestillingsforslag.md))
 
 Det som overrasket meg mest, var at steg 11 i testplanen var feil, og at ingen av de tre gjennomgangene fant det. Feilen kom først fram da testplanen skulle gjennomføres mot ekte backend: uten fast sesjonsnøkkel ble jeg logget ut ved hver omstart, blant annet etter steg D, så vi kjørte resten med fast nøkkel. Gjennomgangene før koden fant likevel alvorlige feil, som at sene svar kunne overskrive nye kjøringer og at dobbeltklikk ga to like kjøringer, så KI er nyttig til å gå gjennom spec og kode, men jeg må fortsatt teste i praksis selv.
+
+## 2026-12-02 — Story 3.3: meldinger med norsk tekst ([sesjonslogg](../.logs/thobias-navelsaker/973-2026-12-02-10-31-35-story-3-3-meldinger-med-norsk-tekst.md))
+
+Jeg styrte arbeidet gjennom vedtak og valg mens KI-en skrev koden. Jeg tok tre vedtak før godkjenning og lot specen gå gjennom en egen gjennomgang før jeg godkjente den. Det viktigste funnet kom likevel fra min egen test i nettleseren: nye meldinger bak en skjult seksjon er lette å overse, og det hadde ingen av de automatiske gjennomgangene pekt på, så jeg førte det opp for epic 5. Det som var tungvint, var at jeg måtte be om at stegene skulle gjøres i nettleseren før backend og frontend ble startet.
+
+*(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*

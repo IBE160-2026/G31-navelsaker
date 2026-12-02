@@ -33,7 +33,7 @@ Starte story 3.3 (FR-13, FR-14, FR-16) med `bmad-build`, etter å ha lest CLAUDE
 - **Skjermbilde:** `docs/media/2026-12-02-forslag-og-meldinger.png`. De fire øverste pikselradene fra nettleserrammen er beskåret bort, og bildet er komprimert fra 160 kB til 54 kB.
 - **Lukket i `issues.md`:** «sett 3.2 til done i spec-commiten for 3.3».
 
+- **Etter dokumentasjonscommiten:** Thobias flettet PR #22 selv med merge-commit `0c129ec`. Claude sjekket at det er en ekte merge-commit med `194006b` og `df434a3` som foreldre. Refleksjonsnotatet er ført ordrett i `docs/refleksjonsnotater.md`.
+
 ### Åpne punkter
-- Thobias fletter PR #22 med «Create a merge commit». Claude fører flettehashen her etterpå.
 - Story 5.2 må gjøre nye meldinger synlige også når meldingsseksjonen er skjult (`deferred-work.md`).
-- Refleksjonsnotat for økten om story 3.3 venter på Thobias sine egne ord.
