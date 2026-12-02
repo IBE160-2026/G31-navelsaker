@@ -2,7 +2,7 @@
 title: 'Story 3.3: Meldinger med norsk tekst'
 type: 'feature'
 created: '2026-12-02'
-status: 'in-progress'
+status: 'done'
 baseline_commit: '194006b3e76d9c0924173467c007faa1b0250a96'
 route: 'dispatch'
 review_loop_iteration: 0
@@ -70,17 +70,27 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `frontend/src/mrp/messages.ts` + `.test.ts` -- rene funksjoner: rekkefølge, tekst for E1 og E2 med 1 i hvert ukefelt, og raden «Avvik i data». Tester for A og C fra fasiten -- FR-13, FR-14.
-- [ ] `frontend/src/mrp/MessagesSection.tsx` (+ `.css` ved behov), `global.css` -- seksjonen, kortene og «Skjul»/«Vis» -- UX-DR7, UX-DR19.
-- [ ] `frontend/src/pages/ProposalsPage.tsx` -- seksjonen over forslagene -- FR-16.
-- [ ] `frontend/src/mrp/scenarioA.testdata.ts`, `ProposalsPage.test.tsx` -- matriseradene:
+- [x] `frontend/src/mrp/messages.ts` + `.test.ts` -- rene funksjoner: rekkefølge, tekst for E1 og E2 med 1 i hvert ukefelt, og raden «Avvik i data». Tester for A og C fra fasiten -- FR-13, FR-14.
+- [x] `frontend/src/mrp/MessagesSection.tsx` (+ `.css` ved behov), `global.css` -- seksjonen, kortene og «Skjul»/«Vis» -- UX-DR7, UX-DR19.
+- [x] `frontend/src/pages/ProposalsPage.tsx` -- seksjonen over forslagene -- FR-16.
+- [x] `frontend/src/mrp/scenarioA.testdata.ts`, `ProposalsPage.test.tsx` -- matriseradene:
   - «Scenario A»: merkelappen per kort og `href` for varelenken
   - «Scenario C», «Skjul og vis» (med at `aria-controls` peker på et element som finnes) og «Ingen meldinger»
   - «Ny kjøring», både når kjøringen lykkes og når den feiler
   - de eksisterende testene «ingen kjøring», «henter» og «latest feiler» utvides med at meldingsseksjonen mangler
-- [ ] `docs/testplan.md`, `deferred-work.md` -- stegene etter reglene over, og punktet fra 2.4 merket løst med vedtak 1 -- SM-2.
+- [x] `docs/testplan.md`, `deferred-work.md` -- stegene etter reglene over, og punktet fra 2.4 merket løst med vedtak 1 -- SM-2.
 
 ## Implementation Notes
+
+- **Implementert av en subagent med bare specen.** Commit `db38c90` (kode, tester, testplan og `deferred-work.md`).
+- **Kontroll etter implementeringen:** hele diffen er lest opp mot specen, og hver rad i matrisen har en test som har kjørt og bestått.
+- **Utover specen:** klassen `.button-text` i `global.css` for «Skjul»/«Vis» (aksentfarge `#3F4A5A` på hvitt, god kontrast). Tabellen er flyttet ut i `ProposalsSection` i `ProposalsPage.tsx`. Kortene står i tre kolonner fra 900 px bredde. React-nøklene har indeksen lagt til, så to like meldinger ikke kolliderer.
+- **jsdom og skjult tekst:** mellomrommet må stå som `{" "}` før `<span class="visually-hidden">`, ellers leser jsdom navnet som «Skjulmeldinger».
+- **Steget for C** er prøvd mot en kopi av `rbe.db` og ga `1`. Den ekte databasen er ikke rørt.
+- Frontend: 81 tester, build og Biome uten feil. Backend: 715 tester, 0 skipped.
+- **Etter kodegjennomgangen:** 8 funn rettet i `7ae546a` (se Review Triage Log), blant annet nytt navn `scenarios.testdata.ts`. Frontend: 84 tester. Backend: 715 tester.
+- **Thobias sin gjennomgang (`bmad-walkthrough`, PR #22):** Thobias gjennomførte de sju stegene for meldingene i testplanen i ekte nettleser mot ekte backend 2026-12-02, og alle virket. Claude kjørte kommandoene for scenario C og tilbake til A. Observasjonen hans står i PR #22: nye meldinger bak en skjult seksjon er lette å overse. Thobias valgte å føre det for story 5.2 i `deferred-work.md` og beholde vedtaket i matrisen. Ingen retting i koden.
+- **Skjermbilde:** `docs/media/2026-12-02-forslag-og-meldinger.png`, fra Thobias sitt skjermbilde i ekte nettleser med scenario A. De fire øverste pikselradene fra nettleserrammen er beskåret bort, og bildet er komprimert fra 160 kB til 54 kB.
 
 ## Spec Change Log
 
@@ -106,6 +116,29 @@ context:
 | 12 | Merkelapp og lenke ikke testet på sidenivå | lav | Rettet |
 | 13 | Gjentakelser og krav i Code Map (CLAUDE.md) | lav | Rettet: rutenettet flyttet til «Kortet», gjentakelser og AC om suiten strøket |
 | 14 | Lukket union i `MrpException` kan ikke uttrykke avvikene | lav | Rettet: defensiv sjekk og cast i testene |
+
+**Kodegjennomgang (2026-12-02, tre lag: Blind Hunter (BH), Edge Case Hunter (EC) og Verification Gap (VG)):** 22 funn, og ett fra Claude sin egen lesing (C). Ingen gjaldt specen eller intensjonen, så alle rettinger er patcher.
+
+| # | Lag | Funn | Vurdering | Utfall |
+|---|---|---|---|---|
+| 1 | VG | Mottaksuka som siste sorteringsnøkkel testes ikke. Å fjerne eller snu den består | middels | patch: testen sjekker rekkefølgen innenfor hver vare |
+| 2 | EC, BH | Oppslaget i `items` finner arvede egenskaper («constructor») | lav | patch: `Object.hasOwn` |
+| 3 | BH | «Fortsatt som lenke» for vare som mangler, er ikke testet på sidenivå | lav | patch: sidetest |
+| 4 | BH | «Huskes ikke mellom sidebesøk» er ikke testet automatisk | lav | patch: sidetest med ny rendering |
+| 5 | BH | Sidetesten for C sjekker ikke lenketeksten for GIR-220 | lav | patch |
+| 6 | BH | `toContain("1 uke ")` er skjørt | lav | patch: regulært uttrykk |
+| 7 | BH | `scenarioA.testdata.ts` har også C | lav | patch: nytt navn `scenarios.testdata.ts` |
+| 8 | BH, C | Steg 7 i testplanen skriver ikke ut kommandoen, og steg 1 kaller VIN-920 «Vinduspakke» | lav | patch |
+| 9 | EC, BH | Manglende `item` gir tom lenke til `/mrp/` | lav | avvist: kjernen gir alltid `item`, og rettingen krever en ny sperre |
+| 10 | EC, EC, BH | Manglende eller ikke-numeriske tallfelt gir «NaN uker» og usikker sortering | lav | avvist: kjernen gir alltid tallene (AD-2), og rettingen krever nye sperrer. Specen ber bare om sjekk for ukjent `type` og manglende `exceptions` |
+| 11 | EC | Fokus forsvinner når en ny kjøring gir 0 meldinger mens fokus står på «Skjul» | false | Fokus står på «Kjør MRP» når kjøringen startes, ikke på «Skjul» |
+| 12 | EC | Skjult seksjon forblir skjult gjennom en kjøring med 0 meldinger | false | Det er oppførselen matrisen krever («Ny kjøring») |
+| 13 | EC | `#messages-list` står ikke i DOM ved 0 meldinger | lav | avvist: ved 0 er det ingen knapp og ingen `aria-controls` som peker dit, og rettingen ville være å endre specen |
+| 14 | BH | Sesjonslogg 974 hører ikke til story 3.3 | false | Thobias ba om at den skulle med i spec-commiten |
+| 15 | BH | `.button-text` står ikke i specen, og kontrasten er usjekket | lav | avvist: rettingen er å endre specen. Står nå i Implementation Notes, og `#3F4A5A` på hvitt har god kontrast |
+| 16 | BH | Implementation Notes er tom, og statusen avviker fra sprintstatus | lav | avvist: rettingen er å endre specen. Notatene er fylt ut, og sprintstatus settes til `review` i dokumentasjonscommiten |
+| 17 | BH | Indeksen i React-nøkkelen bygger alle kort på nytt når rekkefølgen endres | lav | avvist: ubetydelig med noen få kort, og rettingen gjør koden mer kompleks |
+| 18 | BH | Like E2 for samme vare og mottaksuke har ingen bestemt rekkefølge | false | Kjernen gir ett forslag per vare og mottaksuke, så to slike E2 kan ikke oppstå |
 
 ## Verification
 

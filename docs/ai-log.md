@@ -703,3 +703,39 @@ Legg til én ny oppføring under **Logg** etter en KI-sesjon som endrer kode, te
 - **Verifisering**: Manuell gjennomlesning mot de andre reglene i «Commits». Regelen endrer ikke rekkefølgen med kode, gjennomgang og dokumentasjon, bare hvem som fletter.
 - **Brukerens styring**: Claude svarte at det teknisk er likt, siden `gh` bruker kontoen til Thobias, men anbefalte at han fletter selv, så den siste beslutningen synes som hans. Claude foreslo en egen PR og at commiten ellers kunne tas med i 3.3. Thobias valgte egen PR. Claude tok selv bort en formulering om at Claude ikke skulle flette «heller ikke når det blir bedt om i forbifarten», fordi den bandt Thobias.
 - **Commit**: `035fc08` (regelen), pluss dokumentasjonscommiten som inneholder denne oppføringen.
+
+## 2026-12-02 — Story 3.3: meldinger med norsk tekst
+
+- **Hvorfor**: Kjernen ga E1 og E2 (FR-13, FR-14), og API-et sendte dem, men `/forslag` viste bare forslagstabellen. `deferred-work.md` hadde et punkt fra 2.4 om å avgjøre gruppering av meldinger, og 3.3 skulle gjenbruke knappen, hentingen og de felles klassene fra 3.2.
+- **Prompt(er)**:
+  - «Start story 3.3 (meldinger med norsk tekst) med bmad-build. Les først CLAUDE.md, issues.md, de åpne tiltakene i sprint-status.yaml og deferred-work.md.» Spec-commiten skulle sette 3.2 til `done` og 3.3 til `in-progress` og ta med sesjonslogg 974. Specen skulle ha punktet om gruppering fra 2.4, gjenbruk fra 3.2 og stegene for A og C i testplanen. Påminnelse om skjermbilde av hele `/forslag`.
+  - Underveis: «1a, 2a, 3a, behold samlet», «Gå gjennom specen», «Godkjenn og fortsett».
+  - I gjennomgangen: «bmad-walkthrough for PR #22», «Skal jeg gjøre det i nettleser?», «Steg 1–4 OK, kjør kommandoen for scenario C», «Gi meg det som er relevant for å skrive observasjonen», «Fjern det i hakeparantes», «a, før det som punkt for epic 5».
+- **Verktøy/modell**: Claude Code (Opus 5.5) med `bmad-build`, `bmad-walkthrough` og `sesjonslogg`. Subagenter:
+  - én gikk gjennom specen før godkjenning;
+  - én implementerte specen, med bare specen som grunnlag, og rettet funnene fra kodegjennomgangen;
+  - tre gikk gjennom koden (blind-hunter, edge-case-hunter og verification-gap).
+- **Endringer**:
+  - Frontend:
+    - `mrp/messages.ts` med tekst, entall/flertall og egen rekkefølge (E2 før E1, så vare og mottaksuke);
+    - `mrp/MessagesSection.tsx` og `.css` med «Meldinger (N)», «Skjul»/«Vis» og meldingskort;
+    - `ProposalsPage.tsx` med seksjonen over tabellen;
+    - `card--danger`, `card--warning` og `button-text` i `global.css`.
+  - Tester: `messages.test.ts` og seks nye sidetester i `ProposalsPage.test.tsx`, pluss tre etter gjennomgangen. Testdataene har fått scenario C og heter nå `scenarios.testdata.ts`.
+  - `docs/testplan.md`: sju steg for meldingene i A og C, med resultater. `docs/media/2026-12-02-forslag-og-meldinger.png`.
+  - `deferred-work.md`: punktet fra 2.4 er løst med vedtak 1, og et nytt punkt for 5.2 kom fra Thobias sin observasjon.
+  - `sprint-status.yaml`: 3.2 `done` og 3.3 `in-progress` (i spec-commiten), og 3.3 `review`.
+  - Ingen endring i kjernen, API-et eller `testdata/`.
+- **Verifisering**:
+  - Frontend: 84 tester, `npm run build` og Biome uten feil (61 før). Backend: 715 tester og 0 skipped, uendret.
+  - Claude leste hele diffen opp mot specen og sjekket at hver rad i matrisen hadde en test som hadde kjørt og bestått.
+  - Gjennomgangen av specen fant 14 funn før koden. Det alvorligste var at `expected.json` har E2 i en annen rekkefølge enn kjernen (MOT-210 før GIR-220 i C). Testdata bygd fra fasiten ville da gitt feil rekkefølge, så frontend sorterer nå selv. Python-steget for C manglet `commit()`, og endringen ville blitt rullet tilbake.
+  - Kodegjennomgangen ga 22 funn, og Claude fant ett til selv (feil varenavn i testplanen). 8 er rettet, 6 avvist og 4 usanne. Det viktigste var at mottaksuka som sorteringsnøkkel ikke var testet: å fjerne den besto.
+  - Kommandoen for C ble først prøvd mot en kopi av `rbe.db`. Thobias gjennomførte så de sju stegene i ekte nettleser mot ekte backend, og alle virket.
+- **Brukerens styring**:
+  - Thobias svarte på tre spørsmål før godkjenning. Valget ble ingen gruppering, altså ett kort per melding (vedtak 1), «navn (varenummer)» også med dobbel parentes (vedtak 2) og en Python-kommando for scenario C i testplanen framfor en ny innstilling i backend (vedtak 3). Specen ble holdt samlet på om lag 1 900 tokens.
+  - Thobias valgte å la specen gå gjennom en egen gjennomgang før godkjenning. Det ga funnet om rekkefølgen i fasiten. Claude justerte vedtak 3, slik at A gjenopprettes med `on_hand=1` i stedet for å slette databasen, og la justeringen fram for Thobias.
+  - Thobias spurte om stegene skulle gjøres i nettleseren. Claude startet backend og frontend, etter at det samme hadde manglet i 3.2. Claude ville også slette den gamle `rbe.db`, slik «Før du starter» sier, men tillatelsene stoppet slettingen. Claude sjekket i stedet med en spørring som bare leste at databasen allerede var i scenario A uten kjøringer.
+  - Thobias spurte hva som var relevant for observasjonen. Claude samlet det Thobias hadde sett og noen spørsmål å tenke på, men skrev ikke teksten. Thobias skrev observasjonen selv og ba Claude fjerne en setning i hakeparentes etter at den var lagt inn.
+  - Observasjonen til Thobias var at nye meldinger bak en skjult seksjon er lette å overse. Thobias valgte å føre det for 5.2 framfor å rette det i 3.3.
+- **Commit**: `9f18cbc` (spec), `db38c90` (kode, tester og testplan), `7ae546a` (retting etter gjennomgangen), pluss dokumentasjonscommiten som inneholder denne oppføringen.
