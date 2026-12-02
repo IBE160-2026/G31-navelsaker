@@ -12,7 +12,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { MrpRun } from "../api/mrp";
 import { AuthProvider, RequireAuth } from "../auth/AuthProvider";
 import { SERVER_ERROR_TEXT } from "../mrp/proposals";
-import { scenarioARun, scenarioCRun } from "../mrp/scenarioA.testdata";
+import { scenarioARun, scenarioCRun } from "../mrp/scenarios.testdata";
 import { LoginPage } from "./LoginPage";
 import { ProposalsPage } from "./ProposalsPage";
 
@@ -413,7 +413,7 @@ describe("FR-13, FR-14: meldinger på /forslag", () => {
     expect(links[0]?.textContent).toBe("Hovedmotor (import) (MOT-210)");
     expect(cards[0].textContent).toContain("9 uker");
     expect(cards[0].textContent).toContain("uke 21");
-    expect(cards[1].textContent).toContain("1 uke ");
+    expect(cards[1].textContent).toMatch(/\b1 uke\b(?!r)/);
     expect(cards[2].textContent).toContain("20 uker");
     expect(cards[2].textContent).toContain("16 uker");
 
@@ -432,8 +432,46 @@ describe("FR-13, FR-14: meldinger på /forslag", () => {
     expect(
       cards.map((card) => card.querySelector(".tag")?.textContent),
     ).toEqual(["Forfalt", "Forfalt", "Forfalt", "Obs"]);
-    expect(cards[0].textContent).toContain("1 uke ");
+    expect(cards[0].querySelector("a")?.textContent).toBe(
+      "Gir og propellanlegg (GIR-220)",
+    );
+    expect(cards[0].textContent).toMatch(/\b1 uke\b(?!r)/);
     expect(cards[0].textContent).toContain("uke 9");
+  });
+
+  it("avvik i data: vare som mangler i items er fortsatt en lenke, med varenummeret som tekst", async () => {
+    const run = emptyRun(1);
+    run.result.exceptions = [
+      {
+        type: "PAST_DUE_RELEASE",
+        item: "UKJ-1",
+        quantity: 1,
+        receipt_week: 3,
+        release_week: 0,
+        weeks_past_due: 1,
+        earliest_receipt_week: 4,
+      },
+    ];
+    stubApi({ [LATEST]: () => json(200, run) });
+    renderPage();
+    await screen.findByRole("heading", { name: "Meldinger (1)" });
+    const link = messageCardsOnPage()[0].querySelector("a");
+    expect(link?.getAttribute("href")).toBe("/mrp/UKJ-1");
+    expect(link?.textContent).toBe("UKJ-1");
+  });
+
+  it("valget huskes ikke mellom sidebesøk: skjult seksjon er åpen igjen etter ny visning", async () => {
+    stubApi({ [LATEST]: () => json(200, scenarioARun(1)) });
+    renderPage();
+    await screen.findByRole("heading", { name: "Meldinger (3)" });
+    fireEvent.click(toggleButton());
+    expect(toggleButton().getAttribute("aria-expanded")).toBe("false");
+
+    cleanup();
+    renderPage();
+    await screen.findByRole("heading", { name: "Meldinger (3)" });
+    expect(toggleButton().getAttribute("aria-expanded")).toBe("true");
+    expect(document.getElementById("messages-list")?.hidden).toBe(false);
   });
 
   it("skjul og vis: kortene skjules og vises, overskriften står, aria-expanded følger, fokus blir på knappen", async () => {

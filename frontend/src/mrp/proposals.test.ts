@@ -11,7 +11,7 @@ import {
   sourceLabel,
   weekLabel,
 } from "./proposals";
-import { scenarioARun } from "./scenarioA.testdata";
+import { scenarioARun } from "./scenarios.testdata";
 
 function item(
   name: string,

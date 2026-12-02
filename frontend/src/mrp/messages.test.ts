@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { MrpResult } from "../api/mrp";
 import { messageCards, messageText, weeks } from "./messages";
-import { scenarioAResult, scenarioCResult } from "./scenarioA.testdata";
+import { scenarioAResult, scenarioCResult } from "./scenarios.testdata";
 
 function summary(result: MrpResult | null | undefined) {
   return messageCards(result).map((card) => [card.tag, card.itemId]);
@@ -69,11 +69,11 @@ describe("FR-13, FR-14: rekkefølgen på meldingene", () => {
     const cards = messageCards(
       result([
         leadTime("B-2"),
-        pastDue("B-2", 9),
+        pastDue("B-2", 9, 2, 19),
         leadTime("A-1"),
-        pastDue("A-1", 8),
-        pastDue("B-2", 4),
-        pastDue("A-1", 3),
+        pastDue("A-1", 8, 2, 18),
+        pastDue("B-2", 4, 2, 14),
+        pastDue("A-1", 3, 2, 13),
       ]),
     );
     expect(cards.map((card) => [card.tag, card.itemId])).toEqual([
@@ -84,6 +84,10 @@ describe("FR-13, FR-14: rekkefølgen på meldingene", () => {
       ["Obs", "A-1"],
       ["Obs", "B-2"],
     ]);
+    // Mottaksuke innenfor hver vare: A-1 uke 3 før 8, B-2 uke 4 før 9.
+    expect(
+      cards.slice(0, 4).map((card) => card.rest.match(/uke (\d+)\./)?.[1]),
+    ).toEqual(["13", "18", "14", "19"]);
     expect(cards.map((card) => card.key).length).toBe(
       new Set(cards.map((card) => card.key)).size,
     );
@@ -101,7 +105,7 @@ describe("FR-13, FR-14: teksten", () => {
 
     const windowsText = messageText(windows);
     expect(windowsText).toContain("(VIN-920)");
-    expect(windowsText).toContain("1 uke ");
+    expect(windowsText).toMatch(/\b1 uke\b(?!r)/);
     expect(windowsText).toContain("uke 7");
 
     const leadTimeText = messageText(leadTimeCard);
@@ -115,7 +119,7 @@ describe("FR-13, FR-14: teksten", () => {
     const [gear] = messageCards(scenarioCResult());
     const text = messageText(gear);
     expect(text).toContain("(GIR-220)");
-    expect(text).toContain("1 uke ");
+    expect(text).toMatch(/\b1 uke\b(?!r)/);
     expect(text).toContain("uke 9");
   });
 
@@ -150,6 +154,11 @@ describe("FR-13, FR-14: avvik i data", () => {
     const [card] = messageCards(result([pastDue("UKJ-1", 3)]));
     expect(card.itemLabel).toBe("UKJ-1");
     expect(card.itemId).toBe("UKJ-1");
+  });
+
+  it("arvede egenskaper regnes ikke som varer («constructor»)", () => {
+    const [card] = messageCards(result([pastDue("constructor", 3)]));
+    expect(card.itemLabel).toBe("constructor");
   });
 
   it("ukjent type utelates og telles ikke", () => {

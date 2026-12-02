@@ -46,7 +46,7 @@ export function messageCards(
     if (typeof raw !== "object" || raw === null) continue;
     const exception = raw as Record<string, unknown>;
     const itemId = String(exception.item ?? "");
-    const name = items[itemId]?.name;
+    const name = Object.hasOwn(items, itemId) ? items[itemId]?.name : undefined;
     const itemLabel = name ? `${name} (${itemId})` : itemId;
     if (exception.type === "PAST_DUE_RELEASE") {
       const receiptWeek = Number(exception.receipt_week);
