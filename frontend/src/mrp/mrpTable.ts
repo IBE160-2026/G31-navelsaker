@@ -1,0 +1,159 @@
+/**
+ * Rene funksjoner for MRP-tabellen per vare (FR-15, UX-DR9, UX-DR10).
+ *
+ * Frontend regner ikke MRP. Funksjonene grupperer, filtrerer og formaterer det backend har
+ * beregnet. Det eneste som summeres, er de forfalte forslagene i kolonnen «Før u1».
+ */
+import type {
+  ItemResult,
+  MrpResult,
+  PastDueRequirement,
+  WeekField,
+} from "../api/mrp";
+import { weeks } from "./messages";
+import { compareText, isPastDue, sourceLabel, weekLabel } from "./proposals";
+
+export type ListItem = { id: string; name: string };
+
+/** Adressen til MRP-tabellen for en vare. */
+export function itemPath(id: string): string {
+  return `/mrp/${encodeURIComponent(id)}`;
+}
+
+/** Én gruppe i varelista: «Nivå N» for lavnivåkode N. */
+export type ItemGroup = { level: number; label: string; items: ListItem[] };
+
+export type TableRow = {
+  label: string;
+  /** Cellen i «Før u1». Tom tekst når den ikke fylles. */
+  before: string;
+  /** Én celle per uke, indeks 0 er uke 1. Nuller er tom tekst, unntatt i beregnet lager. */
+  cells: string[];
+};
+
+const ROWS: { field: WeekField; label: string }[] = [
+  { field: "gross_requirements", label: "Bruttobehov" },
+  { field: "scheduled_receipts", label: "Åpne ordre" },
+  { field: "projected_on_hand", label: "Beregnet lager" },
+  { field: "net_requirements", label: "Nettobehov" },
+  { field: "planned_order_receipts", label: "Planlagt mottak" },
+  { field: "planned_order_releases", label: "Planlagt frigivelse" },
+];
+
+/**
+ * Varene i kjøringen, én gruppe per lavnivåkode stigende, sortert på varenummer i gruppen.
+ * `null` og `undefined` gir en tom liste.
+ */
+export function itemGroups(result: MrpResult | null | undefined): ItemGroup[] {
+  const byLevel = new Map<number, ListItem[]>();
+  for (const [id, item] of Object.entries(result?.items ?? {})) {
+    const level = item.low_level_code;
+    const group = byLevel.get(level) ?? [];
+    group.push({ id, name: item.name });
+    byLevel.set(level, group);
+  }
+  return [...byLevel.entries()]
+    .sort(([a], [b]) => a - b)
+    .map(([level, items]) => ({
+      level,
+      label: `Nivå ${level}`,
+      items: items.sort((a, b) => compareText(a.id, b.id)),
+    }));
+}
+
+/**
+ * Gruppene med bare varene der nummer eller navn inneholder `query`, uten hensyn til store og
+ * små bokstaver. Tomme grupper tas ikke med. Tomt søk gir alle.
+ */
+export function filterGroups(groups: ItemGroup[], query: string): ItemGroup[] {
+  const needle = query.trim().toLocaleLowerCase("nb");
+  if (needle === "") return groups;
+  return groups
+    .map((group) => ({
+      ...group,
+      items: group.items.filter(
+        (item) =>
+          item.id.toLocaleLowerCase("nb").includes(needle) ||
+          item.name.toLocaleLowerCase("nb").includes(needle),
+      ),
+    }))
+    .filter((group) => group.items.length > 0);
+}
+
+/** Overskriftslinja: «Innkjøp · Ledetid 3 uker · FOQ 25 · Lavnivåkode 3», «–» for det som mangler. */
+export function itemSummary(item: ItemResult): string {
+  const leadTime =
+    typeof item.lead_time_weeks === "number"
+      ? weeks(item.lead_time_weeks)
+      : "–";
+  return [
+    sourceLabel(item.source),
+    `Ledetid ${leadTime}`,
+    lotSizingLabel(item.lot_sizing),
+    `Lavnivåkode ${item.low_level_code}`,
+  ].join(" · ");
+}
+
+function lotSizingLabel(lotSizing: ItemResult["lot_sizing"]): string {
+  if (lotSizing?.rule === "L4L") return "L4L";
+  if (lotSizing?.rule === "FOQ") return `FOQ ${lotSizing.quantity}`;
+  return "–";
+}
+
+/**
+ * «Før u1» i planlagt frigivelse: summen av de forfalte forslagene, så frigivelsesukene
+ * stigende i parentes, for eksempel «2 (u−3, u0)». Tom tekst uten forfalte forslag.
+ */
+export function pastDueReleases(item: ItemResult): string {
+  const pastDue = (item.planned_orders ?? []).filter((order) =>
+    isPastDue(order.release_week),
+  );
+  if (pastDue.length === 0) return "";
+  const total = pastDue.reduce((sum, order) => sum + order.quantity, 0);
+  const releaseWeeks = [
+    ...new Set(pastDue.map((order) => order.release_week)),
+  ].sort((a, b) => a - b);
+  return `${total} (${releaseWeeks.map(weekLabel).join(", ")})`;
+}
+
+/** De seks radene i tabellen. Antall uker følger arraylengden. */
+export function tableRows(item: ItemResult): TableRow[] {
+  return ROWS.map(({ field, label }) => {
+    const keepZero = field === "projected_on_hand";
+    let before = "";
+    if (keepZero) before = String(item.on_hand);
+    if (field === "planned_order_releases") before = pastDueReleases(item);
+    return {
+      label,
+      before,
+      cells: (item[field] ?? []).map((value) =>
+        value === 0 && !keepZero ? "" : String(value),
+      ),
+    };
+  });
+}
+
+/** Antall ukekolonner: lengden på den lengste ukesarrayen. */
+export function weekCount(item: ItemResult): number {
+  return Math.max(0, ...ROWS.map(({ field }) => item[field]?.length ?? 0));
+}
+
+/** Merknaden under tabellen (R11): summen og bidraget per forelder. */
+export type PastDueNote = { total: number; parents: PastDueRequirement[] };
+
+/**
+ * Merknaden om bruttobehov i uke 1 fra forfalte forslag hos foreldrene (vedtak 1 i story 3.4).
+ * `null` når lista er tom eller mangler (eldre kjøring).
+ */
+export function pastDueNote(item: ItemResult): PastDueNote | null {
+  const parents = item.past_due_requirements ?? [];
+  if (parents.length === 0) return null;
+  const total = parents.reduce((sum, parent) => sum + parent.quantity, 0);
+  return { total, parents };
+}
+
+/** Skilletegnet foran element nummer `index` av `count`: «», «, » eller « og » foran det siste. */
+export function listSeparator(index: number, count: number): string {
+  if (index === 0) return "";
+  return index === count - 1 ? " og " : ", ";
+}

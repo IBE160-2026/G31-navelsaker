@@ -24,6 +24,7 @@ from rbe.mrp import (
     MrpInput,
     MrpInputError,
     PastDueRelease,
+    PastDueRequirement,
     PlannedOrder,
     ScheduledReceipt,
     run_mrp,
@@ -240,6 +241,31 @@ def test_fr12_r11_purchased_parent_past_due() -> None:
     by_id = _chain(items, (BomLine("P", "C", 2),), (MpsLine("P", 1, 1, 1),))
     assert by_id["P"].planned_orders == (PlannedOrder(1, 0, 1),)
     assert by_id["C"].gross_requirements == (2, 0, 0, 0, 0, 0)
+
+
+def test_fr12_fr15_past_due_requirements_summed_per_parent() -> None:
+    """Vedtak 1 i story 3.4: P har to forfalte forslag (u−1 og u0) og ett med frigivelse i
+    nøyaktig uke 1. C får én oppføring for P med summen av de forfalte × mengde per, og
+    forslaget i uke 1 telles ikke (grensen ``release_week < 1``), men er med i bruttobehovet."""
+    items = (_item("P", lead_time=2, source="make"), _item("C"))
+    mps = tuple(MpsLine("P", week, 1, n) for n, week in enumerate((1, 2, 3), 1))
+    by_id = _chain(items, (BomLine("P", "C", 3),), mps)
+    assert tuple(order.release_week for order in by_id["P"].planned_orders) == (-1, 0, 1)
+    assert by_id["C"].past_due_requirements == (PastDueRequirement(parent="P", quantity=6),)
+    assert by_id["C"].gross_requirements[0] == 9
+    assert by_id["P"].past_due_requirements == ()
+
+
+def test_fr12_fr15_past_due_requirements_sorted_on_parent() -> None:
+    """To foreldre med forfalte forslag gir én oppføring hver, sortert på forelder."""
+    items = (_item("B", lead_time=1), _item("A", lead_time=1), _item("C"))
+    bom = (BomLine("B", "C", 1), BomLine("A", "C", 2))
+    mps = (MpsLine("B", 1, 1, 1), MpsLine("A", 1, 1, 2))
+    by_id = _chain(items, bom, mps)
+    assert by_id["C"].past_due_requirements == (
+        PastDueRequirement(parent="A", quantity=2),
+        PastDueRequirement(parent="B", quantity=1),
+    )
 
 
 def test_fr14_release_in_week_1_is_not_past_due() -> None:

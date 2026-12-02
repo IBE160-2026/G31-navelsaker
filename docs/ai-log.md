@@ -739,3 +739,45 @@ Legg til én ny oppføring under **Logg** etter en KI-sesjon som endrer kode, te
   - Thobias spurte hva som var relevant for observasjonen. Claude samlet det Thobias hadde sett og noen spørsmål å tenke på, men skrev ikke teksten. Thobias skrev observasjonen selv og ba Claude fjerne en setning i hakeparentes etter at den var lagt inn.
   - Observasjonen til Thobias var at nye meldinger bak en skjult seksjon er lette å overse. Thobias valgte å føre det for 5.2 framfor å rette det i 3.3.
 - **Commit**: `9f18cbc` (spec), `db38c90` (kode, tester og testplan), `7ae546a` (retting etter gjennomgangen), pluss dokumentasjonscommiten som inneholder denne oppføringen.
+
+## 2026-12-02 — Story 3.4: MRP-tabell per vare, med tiltak 11 fra epic 2
+
+- **Hvorfor**: `/mrp` og `/mrp/:vare` var plassholdere, så varelenkene fra `/forslag` og meldingskortene førte ingen steder (FR-15). Tiltak 11 fra retrospektiven av epic 2 (R5) krevde at tabellen forklarer behov i uke 1 som kommer fra forfalte forslag hos forelderen (R11). 3.4 er siste story i epic 3.
+- **Prompt(er)**:
+  - «Start story 3.4 (MRP-tabell per vare) med bmad-build. Les først CLAUDE.md, issues.md, de åpne tiltakene i sprint-status.yaml og deferred-work.md.» Restene fra 3.3 skulle i en egen commit på den nye branchen. Spec-commiten skulle sette 3.3 til `done` og 3.4 til `in-progress`. Specen skulle ta med tiltak 11 (R5), gjenbruk fra 3.2 og 3.3, varelenkene og stegene for `/mrp` i testplanen. Påminnelse om skjermbilde og om retrospektiven av epic 3.
+  - Underveis: «A, og behold specen samlet», «Gå gjennom specen», «Godkjenn og fortsett».
+  - I gjennomgangen: «bmad-walkthrough av PR #23», «Jeg bør vel kjøre alle 12?», «Send meg tydelig instruksjoner for testene», «Jeg får ikke åpnet linken http://localhost:5173», «Gi meg informasjon som er relevant for observasjonen», «Hva med refleksjonsnotata?».
+- **Verktøy/modell**: Claude Code (Opus 5.5) med `bmad-build`, `bmad-walkthrough` og `sesjonslogg`. Subagenter:
+  - én gikk gjennom specen før godkjenning;
+  - én implementerte specen, med bare specen som grunnlag, og rettet funnene fra kodegjennomgangen;
+  - tre gikk gjennom koden (blind-hunter, edge-case-hunter og verification-gap).
+- **Endringer**:
+  - Kjernen: `PastDueRequirement` og `ItemResult.past_due_requirements` i `rbe.mrp`. Feltet registreres i R11-løkka i `plan.py` når `release_week < 1`, uten å endre beregningen, og føres inn i JSON-en i `run.py`. Feltet er ført inn i AD-2 som ekstrafelt, ikke identitetsnøkkel i AD-6. `testdata/` er uendret.
+  - Frontend:
+    - `pages/MrpPage.tsx` og `.css`
+    - `mrp/ItemList.tsx` med søk, grupper, ett Tab-stopp og piltaster
+    - `mrp/MrpItemTable.tsx` med rulleområde og merknaden fra R5
+    - rene funksjoner i `mrp/mrpTable.ts`
+    - `mrp/RunPanel.tsx`, trukket ut av `ProposalsPage.tsx`
+    - `PageTitle.tsx` med egen dokumenttittel og flagget `KEEP_FOCUS` (`navigation.ts`), som ikke gjelder ved Tilbake/Fram
+  - Tester:
+    - backend: hele lista for alle varer i D mot håndregnet forventning, tom i A, syntetiske tester for summering, sortering og grensen `< 1`, og API-feltet
+    - frontend: `MrpPage.test.tsx` med én test per matriserad, `mrpTable.test.ts` og `PageTitle.test.tsx`
+    - `scenarios.testdata.ts`: scenario D
+  - `docs/testplan.md`: 12 steg for `/mrp` i A og D, og tre omskrevne lenkesteg. Alle 15 har resultat.
+  - `docs/media/2026-12-02-mrp-tabell.png`.
+  - `sprint-status.yaml`: 3.3 `done` og 3.4 `in-progress` i spec-commiten. 3.4 `review`, og tiltak 11 `done` med `sprint_status.py`.
+- **Verifisering**:
+  - Frontend: 126 tester, `npm run build` og Biome uten feil (84 før). Backend: 720 tester og 0 skipped (715 før), ruff ren.
+  - Claude leste hele diffen opp mot specen og sjekket at hver av de 12 radene i matrisen hadde en test som hadde kjørt og bestått.
+  - Gjennomgangen av specen fant 19 funn før koden. Det viktigste: omdirigeringen fra `/mrp` ville flyttet fokus til H1 ved første lasting, kjernetesten sjekket bare summen, `_item_to_dict` lister feltene for hånd, og varenummeret ville blitt dekodet to ganger.
+  - Kodegjennomgangen ga 22 funn i 16 rader. 10 er rettet, 3 avvist og 3 usanne. Det viktigste: `KEEP_FOCUS` lå i `history.state`, så Tilbake til en vare valgt i lista flyttet ikke fokus til H1. Rettingen tok også med at første sidebytte ikke ble registrert, en manglende test for navigering til `/mrp` inne i appen, og at merknadsteksten ble bygd to steder.
+  - Thobias kjørte de 15 stegene i testplanen i ekte nettleser mot ekte backend, og alle var OK.
+- **Brukerens styring**:
+  - Thobias valgte alternativ A for R5 (vedtak 1). Kjernen gir forklaringen, i stedet for at frontend prøver å regne den ut uten BOM-en. Han valgte også å holde specen samlet (vedtak 2) i stedet for å dele storyen.
+  - Thobias valgte å la specen gå gjennom en egen gjennomgang før godkjenning. De 19 funnene ble rettet i specen før en underagent skrev koden.
+  - Thobias spurte om han burde kjøre alle 12 stegene. Claude anbefalte alle, fordi testplanen krever det før fletting, og la til de tre omskrevne lenkestegene.
+  - Lenken til `localhost:5173` virket ikke fordi serverne ikke kjørte, slik som i 3.3. Claude startet dem og flyttet den gamle `rbe.db` til `rbe.db.bak` i stedet for å slette den. På Lenovo-maskinen åpnet F12 Lenovo Vantage, og Claude viste Ctrl+Shift+I.
+  - Thobias spurte om to røde 401-feil i konsollen. Claude forklarte at de kommer fra sjekken av innlogging og er ventet, og førte dem ikke som avvik.
+  - Thobias ba om det som var relevant for observasjonen. Claude samlet fakta, men skrev ikke teksten. Thobias skrev observasjonen og refleksjonsnotatet selv, og begge er ført ordrett.
+- **Commit**: `5614969` (rester fra 3.3), `885fe20` (spec), `2ee6df2` (kjernen), `5afc2fe` (frontend, tester og testplan), `c18d9ca` (retting etter gjennomgangen), pluss dokumentasjonscommiten som inneholder denne oppføringen.

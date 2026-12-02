@@ -1,0 +1,4 @@
+/* Feillinjen og bekreftelsen under sidetoppen med «Kjør MRP» (UX-DR6). */
+.run-panel__live:not(:empty) {
+  margin-bottom: var(--space-4);
+}

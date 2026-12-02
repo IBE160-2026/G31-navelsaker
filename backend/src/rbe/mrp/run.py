@@ -56,6 +56,7 @@ def run_mrp(data: MrpInput) -> MrpResult:
                 planned_order_receipts=plan.planned_order_receipts,
                 planned_order_releases=plan.planned_order_releases,
                 planned_orders=plan.planned_orders,
+                past_due_requirements=plan.past_due_requirements,
             )
         )
     return _ordered(items, find_exceptions(data, plans))
@@ -119,6 +120,10 @@ def _item_to_dict(item: ItemResult) -> dict[str, Any]:
             "quantity": order.quantity,
         }
         for order in item.planned_orders
+    ]
+    out["past_due_requirements"] = [
+        {"parent": requirement.parent, "quantity": requirement.quantity}
+        for requirement in item.past_due_requirements
     ]
     return out
 

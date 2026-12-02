@@ -51,7 +51,8 @@ export function proposalRows(
   );
 }
 
-function compareText(a: string, b: string): number {
+/** Sammenligning på kodepunkter, som sorteringen i backend (AD-3). */
+export function compareText(a: string, b: string): number {
   if (a < b) return -1;
   return a > b ? 1 : 0;
 }

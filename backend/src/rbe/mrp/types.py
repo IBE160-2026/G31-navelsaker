@@ -80,6 +80,17 @@ class PlannedOrder:
 
 
 @dataclass(frozen=True, slots=True)
+class PastDueRequirement:
+    """Bidraget fra én forelders forfalte forslag til varens bruttobehov i uke 1 (R11).
+
+    ``quantity`` er summen av antall × mengde per over forelderens forslag med frigivelsesuke < 1.
+    """
+
+    parent: str
+    quantity: int
+
+
+@dataclass(frozen=True, slots=True)
 class LeadTimeExceedsHorizon:
     """E1 (FR-13): varen har bruttobehov i horisonten og ledetid lengre enn horisonten."""
 
@@ -110,7 +121,9 @@ class ItemResult:
     """Resultatet for én vare. Ukesarrayene har lengde = horisont, og indeks 0 er uke 1.
 
     ``name``, ``source``, ``unit``, ``lead_time_weeks``, ``on_hand`` og ``lot_sizing`` kopieres
-    fra inndataene, så visningen ikke trenger et eget oppslag (AD-2)."""
+    fra inndataene, så visningen ikke trenger et eget oppslag (AD-2). ``past_due_requirements``
+    forklarer hvor mye av bruttobehovet i uke 1 som kommer fra forfalte forslag hos hver forelder
+    (R11), sortert på forelder (vedtak 1 i story 3.4)."""
 
     id: str
     name: str
@@ -127,6 +140,7 @@ class ItemResult:
     planned_order_receipts: tuple[int, ...]
     planned_order_releases: tuple[int, ...]
     planned_orders: tuple[PlannedOrder, ...]
+    past_due_requirements: tuple[PastDueRequirement, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

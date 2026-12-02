@@ -45,7 +45,7 @@
 - [x] 2026-11-28 [story-2-5-skalatest](979-2026-11-28-19-27-47-story-2-5-skalatest.md) — kjør retrospektiven av epic 2 (bmad-retrospective) før epic 3 starter (løst 2026-11-28: epic-2-retro-2026-11-28.md, 88b6829)
 - [x] 2026-11-28 [story-2-5-skalatest](979-2026-11-28-19-27-47-story-2-5-skalatest.md) — refleksjonsnotat for økten om story 2.5 venter på Thobias sine egne ord (løst 2026-11-28)
 - [x] 2026-11-28 [retro-epic-2](978-2026-11-28-19-41-12-retro-epic-2.md) — tiltak 10: styrk skalatesten mot inndataene i en egen PR før epic 3 (løst 2026-11-30: PR #18, tiltaket satt til done)
-- [ ] 2026-11-28 [retro-epic-2](978-2026-11-28-19-41-12-retro-epic-2.md) — tiltak 11 og 12: R5 inn i specen for 3.4 og R6 inn i specen for 4.4
+- [x] 2026-11-28 [retro-epic-2](978-2026-11-28-19-41-12-retro-epic-2.md) — tiltak 11 og 12: R5 inn i specen for 3.4 og R6 inn i specen for 4.4 (løst 2026-12-02 for tiltak 11 i story 3.4; tiltak 12 er ført som eget punkt)
 - [x] 2026-11-28 [retro-epic-2](978-2026-11-28-19-41-12-retro-epic-2.md) — flett PR-en for retrospektiven av epic 2 (løst 2026-11-28: PR #16 flettet i ce8acd0)
 - [x] 2026-11-28 [retro-epic-2](978-2026-11-28-19-41-12-retro-epic-2.md) — refleksjonsnotat for retrospektiven av epic 2 venter på Thobias sine egne ord (løst 2026-11-28: samme notat som for 2.5)
 - [x] 2026-11-28 [tiltak-10-skalatest-mot-inndata](977-2026-11-28-20-00-30-tiltak-10-skalatest-mot-inndata.md) — Utkast til spec for tiltak 10 (skalatest mot inndataene) ligger ucommittet på den lokale branchen tiltak/epic-2-skalatest, status draft. Gjør det ferdig før story 3.1. (løst 2026-11-30: specen godkjent og committet i 5369f64)
@@ -58,6 +58,10 @@
 - [x] 2026-11-30 [story-3-1-kjor-mrp-og-lagre-kjoringen](976-2026-11-30-13-58-59-story-3-1-kjor-mrp-og-lagre-kjoringen.md) — skjermbilde når «Kjør MRP» og forslagstabellen virker i 3.2 (første brukerflyt i epic 3) (løst 2026-12-01: docs/media/2026-12-01-forslag.png)
 - [x] 2026-12-01 [story-3-2-kjor-mrp-og-bestillingsforslag](975-2026-12-01-16-19-48-story-3-2-kjor-mrp-og-bestillingsforslag.md) — sett 3.2 til done i spec-commiten for 3.3 (PR #20 er flettet i 3d1561a) (løst 2026-12-02 i 9f18cbc)
 - [ ] 2026-12-01 [story-3-2-kjor-mrp-og-bestillingsforslag](975-2026-12-01-16-19-48-story-3-2-kjor-mrp-og-bestillingsforslag.md) — andre med en backend/data/rbe.db med kjøringer fra før 3.2 må slette den, ellers vises «–» som type
-- [ ] 2026-12-02 [story-3-3-meldinger-med-norsk-tekst](973-2026-12-02-10-31-35-story-3-3-meldinger-med-norsk-tekst.md) — flett PR #22 med merge-commit, og sett 3.3 til done i spec-commiten for 3.4
+- [x] 2026-12-02 [story-3-3-meldinger-med-norsk-tekst](973-2026-12-02-10-31-35-story-3-3-meldinger-med-norsk-tekst.md) — flett PR #22 med merge-commit, og sett 3.3 til done i spec-commiten for 3.4 (PR #22 flettet 2026-12-02 i 0c129ec; 3.3 settes til done i spec-commiten for 3.4)
 - [ ] 2026-12-02 [story-3-3-meldinger-med-norsk-tekst](973-2026-12-02-10-31-35-story-3-3-meldinger-med-norsk-tekst.md) — story 5.2 må gjøre nye meldinger synlige også når meldingsseksjonen er skjult (Thobias sin observasjon i PR #22, deferred-work.md)
-- [ ] 2026-12-02 [story-3-3-meldinger-med-norsk-tekst](973-2026-12-02-10-31-35-story-3-3-meldinger-med-norsk-tekst.md) — refleksjonsnotat for økten om story 3.3 venter på Thobias sine egne ord
+- [x] 2026-12-02 [story-3-3-meldinger-med-norsk-tekst](973-2026-12-02-10-31-35-story-3-3-meldinger-med-norsk-tekst.md) — refleksjonsnotat for økten om story 3.3 venter på Thobias sine egne ord (løst 2026-12-02)
+- [ ] 2026-12-02 [story-3-4-mrp-tabell-per-vare](972-2026-12-02-16-37-26-story-3-4-mrp-tabell-per-vare.md) — tiltak 12 fra retrospektiven av epic 2: R6 inn i specen for 4.4
+- [ ] 2026-12-02 [story-3-4-mrp-tabell-per-vare](972-2026-12-02-16-37-26-story-3-4-mrp-tabell-per-vare.md) — flett PR #23 med merge-commit, og sett 3.4 til done i neste spec- eller retro-commit
+- [ ] 2026-12-02 [story-3-4-mrp-tabell-per-vare](972-2026-12-02-16-37-26-story-3-4-mrp-tabell-per-vare.md) — kjør retrospektiven av epic 3 (bmad-retrospective) etter flettingen, før epic 4
+- [ ] 2026-12-02 [story-3-4-mrp-tabell-per-vare](972-2026-12-02-16-37-26-story-3-4-mrp-tabell-per-vare.md) — kjøring uten varer gir tom /mrp; ta det opp igjen hvis epic 4 lar planleggeren slette varer

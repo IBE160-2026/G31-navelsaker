@@ -92,6 +92,23 @@ def test_fr16_stored_result_has_item_fields_from_input(logged_in_client: TestCli
     }
 
 
+def test_fr15_api_result_has_past_due_requirements(
+    logged_in_client: TestClient, input_path: Path
+) -> None:
+    """Vedtak 1 i story 3.4: API-svaret og lagret kjøring har ``past_due_requirements`` per vare,
+    tom i A og fylt for PLT-900 i D."""
+    first = logged_in_client.post(RUNS).json()["result"]
+    assert first["items"]["PLT-900"]["past_due_requirements"] == []
+    _load_scenario(logged_in_client, input_path, "D")
+    result = logged_in_client.post(RUNS).json()["result"]
+    assert result["items"]["PLT-900"]["past_due_requirements"] == [
+        {"parent": "DEK-300", "quantity": 8},
+        {"parent": "SEK-110", "quantity": 18},
+        {"parent": "STY-310", "quantity": 4},
+    ]
+    assert json.loads(_runs(logged_in_client)[-1].result_json) == result
+
+
 def test_fr9_same_input_gives_identical_result_json(logged_in_client: TestClient) -> None:
     """To kjøringer på samme inndata gir to rader med tegn for tegn lik ``result_json``."""
     first = logged_in_client.post(RUNS)

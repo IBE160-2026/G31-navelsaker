@@ -1,0 +1,124 @@
+/* MRP-tabell (UX-DR9, UX-DR10). Forbildet er MRP-tabellen i mockups/key-screens.html:104. */
+.mrp__split {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.mrp__content {
+  min-width: 0;
+}
+
+/* Varelista */
+.item-list {
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-small);
+}
+
+.item-list__label {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-label);
+  line-height: var(--line-height-label);
+  color: var(--color-text-muted);
+}
+
+.item-list__search {
+  width: 100%;
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.item-list__empty {
+  margin: var(--space-3) 0 0;
+}
+
+.item-list__level {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-label);
+  line-height: var(--line-height-label);
+  color: var(--color-text-muted);
+}
+
+.item-list__group ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item-list__item {
+  display: block;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.item-list__item:hover {
+  background: var(--color-surface-muted);
+}
+
+.item-list__item[aria-current="page"] {
+  background: var(--color-accent-subtle);
+}
+
+.item-list__name {
+  color: var(--color-text-muted);
+}
+
+/* Tabellen for valgt vare */
+.mrp-item__header {
+  margin-bottom: var(--space-3);
+}
+
+.mrp-item__title {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.mrp-item__summary {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-small);
+}
+
+/* Rulleområdet ruller sideveis når tabellen er bredere enn plassen (ned til 1024 px). */
+.mrp-item__scroll {
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+}
+
+.mrp-table th,
+.mrp-table td {
+  padding: var(--space-1) var(--space-2);
+  white-space: nowrap;
+}
+
+.mrp-table thead th.numeric {
+  text-align: right;
+}
+
+.mrp-table tbody th {
+  font-weight: var(--font-weight-body-strong);
+}
+
+.mrp-table .mrp-table__before {
+  background: var(--color-surface-muted);
+  text-align: right;
+}
+
+.mrp-item__note {
+  margin: var(--space-3) 0 0;
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-small);
+}

@@ -28,7 +28,8 @@ from rbe.mrp import (
 )
 from rbe.mrp.run import WEEK_FIELDS, _ordered
 
-EXTRA_KEYS = {"name", "source", "unit", "lead_time_weeks", "on_hand", "lot_sizing"}
+INPUT_KEYS = {"name", "source", "unit", "lead_time_weeks", "on_hand", "lot_sizing"}
+EXTRA_KEYS = INPUT_KEYS | {"past_due_requirements"}
 
 
 def _item(item_id: str) -> Item:
@@ -71,7 +72,7 @@ def test_ad2_json_shape_matches_fasit(scenario_a: MrpInput, expected: dict[str, 
     for item_id, values in d["items"].items():
         assert set(values) == set(expected["A"]["items"][item_id]) | EXTRA_KEYS, item_id
         for field, value in values.items():
-            if isinstance(value, list) and field != "planned_orders":
+            if field in WEEK_FIELDS:
                 assert len(value) == weeks, (item_id, field)
     assert d == json.loads(json.dumps(d))
 
@@ -106,7 +107,7 @@ def test_fr16_ad2_extra_fields_come_from_input(scenario_a: MrpInput, input_path:
     assert set(d["items"]) == {raw["id"] for raw in raw_items}
     for raw in raw_items:
         values = d["items"][raw["id"]]
-        assert {key: values[key] for key in EXTRA_KEYS} == {key: raw[key] for key in EXTRA_KEYS}
+        assert {key: values[key] for key in INPUT_KEYS} == {key: raw[key] for key in INPUT_KEYS}
     assert d["items"]["PLT-900"]["lot_sizing"] == {"rule": "FOQ", "quantity": 25}
     assert d["items"]["RBE-000"]["lot_sizing"] == {"rule": "L4L"}
 

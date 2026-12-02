@@ -1,18 +1,13 @@
-import { useState } from "react";
 import { Link } from "react-router";
-import type { MrpRun } from "../api/mrp";
-import { PageTitle } from "../components/PageTitle";
 import { MessagesSection } from "../mrp/MessagesSection";
 import {
-  clockTime,
-  formatRunTime,
   isPastDue,
   type ProposalRow,
   proposalRows,
   sourceLabel,
   weekLabel,
 } from "../mrp/proposals";
-import { RunMrpButton } from "../mrp/RunMrpButton";
+import { RunContent, RunPanel } from "../mrp/RunPanel";
 import { useLatestRun } from "../mrp/useLatestRun";
 import "./ProposalsPage.css";
 
@@ -24,97 +19,18 @@ const TITLE = "Bestillingsforslag og meldinger";
  */
 export function ProposalsPage() {
   const latest = useLatestRun();
-  const [runError, setRunError] = useState<string | null>(null);
-  const [confirmation, setConfirmation] = useState<string | null>(null);
-
-  function handleStart() {
-    setRunError(null);
-    setConfirmation(null);
-  }
-
-  function handleSuccess(run: MrpRun) {
-    latest.showRun(run);
-    setConfirmation(`MRP er kjørt kl. ${clockTime(run.created_at)}.`);
-  }
-
-  function handleError(message: string | null) {
-    setConfirmation(null);
-    setRunError(message);
-  }
-
-  const { run } = latest;
-  const showRetry = latest.error !== null;
-  const error = runError ?? latest.error;
-
   return (
     <div className="page proposals">
-      <div className="page-header">
-        <div>
-          <PageTitle title={TITLE} />
-          {run && (
-            <p className="page-header__status">
-              Siste kjøring: {formatRunTime(run.created_at, new Date())}
-            </p>
-          )}
-        </div>
-        <RunMrpButton
-          onStart={handleStart}
-          onSuccess={handleSuccess}
-          onError={handleError}
-        />
-      </div>
-
-      <div className="proposals__live" aria-live="assertive">
-        {error && (
-          <div className="error-banner error-banner--with-action">
-            <p>{error}</p>
-            {showRetry && (
-              <button
-                className="button-secondary"
-                type="button"
-                onClick={latest.reload}
-              >
-                Prøv igjen
-              </button>
-            )}
-          </div>
+      <RunPanel title={TITLE} latest={latest} />
+      <RunContent latest={latest}>
+        {(run) => (
+          <>
+            <MessagesSection result={run.result} />
+            <ProposalsSection rows={proposalRows(run.result)} />
+          </>
         )}
-      </div>
-
-      <div className="proposals__live" aria-live="polite">
-        {confirmation && <p className="card">{confirmation}</p>}
-      </div>
-
-      <ProposalsContent run={run} failed={latest.error !== null} />
+      </RunContent>
     </div>
-  );
-}
-
-function ProposalsContent({
-  run,
-  failed,
-}: {
-  run: MrpRun | null | undefined;
-  failed: boolean;
-}) {
-  if (run === undefined) {
-    return failed ? null : <p className="muted">Henter …</p>;
-  }
-  if (run == null) {
-    return (
-      <div className="empty-state">
-        <p>
-          <strong>Ingen MRP-kjøring ennå.</strong> Trykk Kjør MRP for å beregne.
-        </p>
-      </div>
-    );
-  }
-  const rows = proposalRows(run.result);
-  return (
-    <>
-      <MessagesSection result={run.result} />
-      <ProposalsSection rows={rows} />
-    </>
   );
 }
 

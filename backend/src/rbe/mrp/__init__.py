@@ -18,6 +18,7 @@ from .types import (
     MrpInput,
     MrpResult,
     PastDueRelease,
+    PastDueRequirement,
     PlannedOrder,
     ScheduledReceipt,
 )
@@ -35,6 +36,7 @@ __all__ = [
     "MrpInputError",
     "MrpResult",
     "PastDueRelease",
+    "PastDueRequirement",
     "PlannedOrder",
     "ScheduledReceipt",
     "low_level_codes",
