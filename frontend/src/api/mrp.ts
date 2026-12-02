@@ -17,9 +17,24 @@ export type PlannedOrder = {
   quantity: number;
 };
 
+/** Bidraget fra én forelders forfalte forslag til bruttobehovet i uke 1 (R11). */
+export type PastDueRequirement = {
+  parent: string;
+  quantity: number;
+};
+
+/** Ukesarrayene, med indeks 0 = uke 1. */
+export type WeekField =
+  | "gross_requirements"
+  | "scheduled_receipts"
+  | "projected_on_hand"
+  | "net_requirements"
+  | "planned_order_receipts"
+  | "planned_order_releases";
+
 /**
- * Resultatet for én vare. `source`, `lead_time_weeks` og `lot_sizing` kom i story 3.2, så en
- * kjøring lagret før det mangler dem.
+ * Resultatet for én vare. `source`, `lead_time_weeks` og `lot_sizing` kom i story 3.2 og
+ * `past_due_requirements` i story 3.4, så en kjøring lagret før det mangler dem.
  */
 export type ItemResult = {
   name: string;
@@ -36,6 +51,7 @@ export type ItemResult = {
   planned_order_receipts: number[];
   planned_order_releases: number[];
   planned_orders: PlannedOrder[];
+  past_due_requirements?: PastDueRequirement[];
 };
 
 export type LeadTimeExceedsHorizon = {

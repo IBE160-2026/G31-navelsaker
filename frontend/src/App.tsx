@@ -4,6 +4,7 @@ import { AppLayout } from "./components/AppLayout";
 import { rememberInitialLocation } from "./components/navigation";
 import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
+import { MrpPage } from "./pages/MrpPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
 import { ProposalsPage } from "./pages/ProposalsPage";
@@ -18,11 +19,8 @@ export function App() {
         <Route element={<AppLayout />}>
           <Route index element={<HomePage />} />
           <Route path="forslag" element={<ProposalsPage />} />
-          <Route path="mrp" element={<PlaceholderPage title="MRP-tabell" />} />
-          <Route
-            path="mrp/:vare"
-            element={<PlaceholderPage title="MRP-tabell" />}
-          />
+          <Route path="mrp" element={<MrpPage />} />
+          <Route path="mrp/:vare" element={<MrpPage />} />
           <Route path="bom" element={<PlaceholderPage title="BOM-tre" />} />
           <Route
             path="plan"

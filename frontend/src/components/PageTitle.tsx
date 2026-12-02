@@ -1,26 +1,33 @@
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router";
-import { isInAppNavigation } from "./navigation";
+import { isInAppNavigation, keepsFocus } from "./navigation";
 
 type PageTitleProps = {
-  /** Sidens H1. Dokumenttittelen blir «{title} – Red Ball Express». */
+  /** Sidens H1. */
   title: string;
+  /** Dokumenttittelen. Standard er «{title} – Red Ball Express». */
+  documentTitle?: string;
   className?: string;
 };
 
 /**
  * Sidens H1 (UX-DR21): setter dokumenttittelen og tar fokus ved hvert sidebytte i appen,
- * men ikke ved første lasting av dokumentet.
+ * men ikke ved første lasting av dokumentet, og ikke når `location.state` er `KEEP_FOCUS`
+ * (valg innenfor samme side).
  */
-export function PageTitle({ title, className }: PageTitleProps) {
+export function PageTitle({ title, documentTitle, className }: PageTitleProps) {
   const ref = useRef<HTMLHeadingElement>(null);
-  const { key } = useLocation();
+  const { key, state } = useLocation();
+  const keepFocus = keepsFocus(state);
+  const fullTitle = documentTitle ?? `${title} – Red Ball Express`;
 
   useEffect(() => {
-    document.title = `${title} – Red Ball Express`;
-  }, [title]);
+    document.title = fullTitle;
+  }, [fullTitle]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: skal bare kjøre ved nytt sidebytte (`key`).
   useEffect(() => {
+    if (keepFocus) return;
     if (isInAppNavigation(key)) {
       ref.current?.focus();
     }

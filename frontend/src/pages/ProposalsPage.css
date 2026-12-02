@@ -1,7 +1,4 @@
 /* Bestillingsforslag og meldinger (UX-DR6). Forbildet er forslagssiden i mockups/key-screens.html. */
-.proposals__live:not(:empty) {
-  margin-bottom: var(--space-4);
-}
 
 /* Endringskolonnen er tom til epic 5. */
 .proposals__change {
