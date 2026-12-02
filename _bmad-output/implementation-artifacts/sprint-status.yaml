@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-24-2026 15:36
-last_updated: 12-02-2026 11:25
+last_updated: 12-02-2026 16:36
 project: Red Ball Express
 project_key: NOKEY
 tracking_system: file-system
@@ -57,7 +57,7 @@ development_status:
   3-1-kjør-mrp-og-lagre-kjøringen: done
   3-2-kjør-mrp-og-bestillingsforslag: done
   3-3-meldinger-med-norsk-tekst: done
-  3-4-mrp-tabell-per-vare: in-progress
+  3-4-mrp-tabell-per-vare: review
   epic-3-retrospective: optional
 
   epic-4: backlog
@@ -153,7 +153,7 @@ action_items:
     action: "Ta inn i specen for 3.4 at MRP-tabellen forklarer behov i uke 1 fra forfalte
       forslag hos forelderen (R5)"
     owner: "Claude"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-2-retro-2026-11-28.md"
   - id: "epic-2-retro-item-12-ta-inn-i-specen-for-4-4-at-sjekkene-for"
     epic: 2

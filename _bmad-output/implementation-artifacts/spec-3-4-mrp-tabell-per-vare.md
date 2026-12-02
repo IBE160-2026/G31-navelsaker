@@ -2,7 +2,7 @@
 title: 'Story 3.4: MRP-tabell per vare'
 type: 'feature'
 created: '2026-12-02'
-status: 'in-progress'
+status: 'done'
 baseline_commit: '56149691cae726562f52f862463c30b3782b34a7'
 route: 'dispatch'
 review_loop_iteration: 0
@@ -74,14 +74,14 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `backend/src/rbe/mrp/plan.py`, `types.py`, `run.py` + `tests/mrp/test_plan.py`, `test_fixture_scenarios.py`, `tests/api/test_mrp_run.py` -- feltet etter vedtak 1. Hele lista sjekkes for PLT-900, PRF-910 og MOT-210 i D, tom liste for alle varer i A, syntetisk test med én forelder med to forfalte forslag (summert til én oppføring), og feltet i API-svaret -- FR-12, FR-15.
-- [ ] `ARCHITECTURE-SPINE.md` (AD-2) -- feltet etter vedtak 1.
-- [ ] `frontend/src/api/mrp.ts` -- valgfritt `past_due_requirements?` på `ItemResult`.
-- [ ] `frontend/src/mrp/mrpTable.ts` + `.test.ts` -- rene funksjoner for vareliste, filter, tabellrader, «Før u1», overskriftslinje og merknad. Syntetiske tester for flere forfalte uker med u0, og for én, to og tre foreldre -- FR-15.
-- [ ] `frontend/src/mrp/RunPanel.tsx` (navn fritt), `ProposalsPage.tsx`, `PageTitle.tsx` + test -- felles del, dokumenttittel og valg uten fokusflytting -- UX-DR6, UX-DR21.
-- [ ] `frontend/src/pages/MrpPage.tsx` (+ `.css`), `ItemList.tsx`, `MrpTable.tsx`, `App.tsx` -- siden -- FR-15, UX-DR9, UX-DR10, UX-DR22.
-- [ ] `frontend/src/pages/MrpPage.test.tsx` -- én test per matriserad, og at varelenkene fra `/forslag` og meldingskortene åpner tabellen -- FR-15.
-- [ ] `docs/testplan.md` -- stegene etter regelen over -- SM-2. Tiltak 11 i `sprint-status.yaml` settes til `done` i dokumentasjonscommiten.
+- [x] `backend/src/rbe/mrp/plan.py`, `types.py`, `run.py` + `tests/mrp/test_plan.py`, `test_fixture_scenarios.py`, `tests/api/test_mrp_run.py` -- feltet etter vedtak 1. Hele lista sjekkes for PLT-900, PRF-910 og MOT-210 i D, tom liste for alle varer i A, syntetisk test med én forelder med to forfalte forslag (summert til én oppføring), og feltet i API-svaret -- FR-12, FR-15.
+- [x] `ARCHITECTURE-SPINE.md` (AD-2) -- feltet etter vedtak 1.
+- [x] `frontend/src/api/mrp.ts` -- valgfritt `past_due_requirements?` på `ItemResult`.
+- [x] `frontend/src/mrp/mrpTable.ts` + `.test.ts` -- rene funksjoner for vareliste, filter, tabellrader, «Før u1», overskriftslinje og merknad. Syntetiske tester for flere forfalte uker med u0, og for én, to og tre foreldre -- FR-15.
+- [x] `frontend/src/mrp/RunPanel.tsx` (navn fritt), `ProposalsPage.tsx`, `PageTitle.tsx` + test -- felles del, dokumenttittel og valg uten fokusflytting -- UX-DR6, UX-DR21.
+- [x] `frontend/src/pages/MrpPage.tsx` (+ `.css`), `ItemList.tsx`, `MrpTable.tsx`, `App.tsx` -- siden -- FR-15, UX-DR9, UX-DR10, UX-DR22.
+- [x] `frontend/src/pages/MrpPage.test.tsx` -- én test per matriserad, og at varelenkene fra `/forslag` og meldingskortene åpner tabellen -- FR-15.
+- [x] `docs/testplan.md` -- stegene etter regelen over -- SM-2. Tiltak 11 i `sprint-status.yaml` settes til `done` i dokumentasjonscommiten.
 
 **Acceptance Criteria:**
 - Given tabellen for en vare, when den leses med skjermleser, then hver celle har rad- og kolonneoverskrift, og rulleområdet har navnet «MRP-tabell for» varen.
@@ -94,6 +94,17 @@ context:
 
 **Manual checks:**
 - Stegene for `/mrp` i testplanen i ekte nettleser på `localhost:5173`.
+
+## Implementation Notes
+
+- **Implementert av en subagent med bare specen.** Commits `2ee6df2` (kjernen, API og AD-2) og `5afc2fe` (frontend, tester og testplan).
+- **Kontroll etter implementeringen:** hele diffen er lest opp mot specen, og hver av de 12 radene i matrisen har en test som har kjørt og bestått.
+- **Avvik fra Code Map:** komponenten heter `MrpItemTable.tsx`, fordi `MrpTable.tsx` og `mrpTable.ts` kolliderer på Windows, der filnavn ikke skiller store og små bokstaver. `ItemList.tsx` og `MrpItemTable.tsx` ligger i `frontend/src/mrp/` sammen med de andre MRP-komponentene.
+- **Biome:** `tabIndex` på rulleområdet og `role="region"` har hver sin `biome-ignore` med begrunnelse, fordi et rullbart område må kunne nås med tastatur og ha et navn (UX-DR10).
+- **Felles topp:** `RunPanel` og `RunContent` er trukket ut av `ProposalsPage.tsx`. Testene for `/forslag` er uendret og består.
+- **Etter kodegjennomgangen:** 10 funn rettet i `c18d9ca` (se Review Triage Log), blant annet at `KEEP_FOCUS` ikke gjelder ved Tilbake/Fram. Frontend: 126 tester, build og Biome uten feil (84 før storyen). Backend: 720 tester, 0 skipped (715 før), `ruff check` og `ruff format --check` rene.
+- **Thobias sin gjennomgang (`bmad-walkthrough`, PR #23):** Thobias kjørte de 15 stegene for `/mrp` og lenkene dit i testplanen i ekte nettleser mot ekte backend 2026-12-02, og alle var OK. Claude startet backend og frontend og kjørte kommandoene for scenario D og tilbake til A. Den gamle `rbe.db` ble flyttet til `rbe.db.bak` i stedet for å slettes. Observasjonen hans står i PR #23. Ingen retting i koden.
+- **Skjermbilde:** `docs/media/2026-12-02-mrp-tabell.png`, fra Thobias sitt skjermbilde i ekte nettleser i full skjerm med scenario D (PLT-900 med merknaden). Uten nettleserramme og musepeker. Komprimert fra 113 kB til 40 kB.
 
 ## Spec Change Log
 
@@ -125,3 +136,24 @@ context:
 | 17 | MPS-override er unødvendig i testdataene, og tallene for D er håndskrevne | lav | Rettet: `scenarioResult("D")`, samme tall som backendtesten |
 | 18 | `compareText` er ikke eksportert, og `PageTitle` trenger egen dokumenttittel | lav | Rettet |
 | 19 | Tall og eksempler sto både i reglene og matrisen | lav | Rettet: eksemplene står bare i matrisen |
+
+**Kodegjennomgang (2026-12-02, tre lag: Blind Hunter (BH), Edge Case Hunter (EC) og Verification Gap (VG)):** 22 funn. Ingen gjaldt specen eller intensjonen, så alle rettinger er patcher.
+
+| # | Lag | Funn | Vurdering | Utfall |
+|---|---|---|---|---|
+| 1 | EC, BH | `KEEP_FOCUS` ligger i `history.state`, så Tilbake/Frem til en oppføring fra varelista eller omdirigeringen flytter ikke fokus til H1 | middels | patch: flagget gjelder ikke ved `POP`, med test |
+| 2 | EC, BH | Tidlig retur for `keepFocus` hopper over `isInAppNavigation`, så `hasNavigated` settes ikke (F5, valg i lista, Tilbake) | middels | patch: `isInAppNavigation` kalles først, med test |
+| 3 | VG, BH | Ingen test går fra en annen side til `/mrp`, mens steg 3 under startsiden viser til `MrpPage.test.tsx` | middels | patch: test for omdirigering med `replace` og fokus til H1 |
+| 4 | BH | Merknadsteksten bygges både i `pastDueNoteText` og i JSX, så enhetstestene kan være grønne mens siden viser noe annet | lav | patch: én kilde til teksten |
+| 5 | BH, VG | `D_PAST_DUE` sier at alle sju tallene er de samme som i backendtesten, men fire er ikke sjekket der | lav | patch: backendtesten sjekker hele lista for D (alle sju stemmer i dag) |
+| 6 | BH | Grensen `release_week < 1` testes ikke | lav | patch: forslag med frigivelse i uke 1 telles ikke |
+| 7 | BH | «Ny kjøring lykkes» viser ikke at lista bygges på nytt | lav | patch: testen utvides |
+| 8 | EC, BH | `id="mrp-item-${id}"` i `aria-labelledby` brytes av mellomrom i varenummeret | lav | patch: `useId()` |
+| 9 | EC, BH | Piltastene kaller `preventDefault` også med Alt/Ctrl/Meta/Shift | lav | patch: modifikatortaster slippes gjennom |
+| 10 | BH | `itemPath` eksporteres fra en komponentfil | lav | patch: flyttet til `mrpTable.ts` |
+| 11 | EC, BH | `/mrp` med en kjøring uten varer gir tomt innhold | lav | avvist: kjernen avviser ikke tomme varelister, men seed og epic 4 kan ikke gi en kjøring uten varer, og rettingen er en ny gren |
+| 12 | EC | Tom kjøring gir «Ingen varer passer søket.» uten søk | lav | avvist: samme tilstand som 11 |
+| 13 | EC, BH | Lenkene i merknaden flytter fokus til H1 | false | Å følge en lenke til en annen vare er et sidebytte, og fokus til H1 er oppførselen UX-DR21 krever. Bare valg i lista er unntatt |
+| 14 | BH | Code Map nevner `MrpTable.tsx` og `pages/ItemList.tsx`, mens filene er `mrp/MrpItemTable.tsx` og `mrp/ItemList.tsx` | lav | avvist: rettingen er å endre specen. Avviket står i Implementation Notes |
+| 15 | BH | Standardverdien `()` på `past_due_requirements` kan skjule at feltet ikke er ført videre | false | Testene for D går gjennom `run_mrp` og `result_to_dict` og ville feilet med tom liste |
+| 16 | VG | `sum(...) <= gross_requirements[0]` er en svak sjekk | false | Sammenligningen av hele lista på linja før låser oppførselen (VG sa det selv) |

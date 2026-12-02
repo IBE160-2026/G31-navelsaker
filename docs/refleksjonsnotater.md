@@ -119,3 +119,7 @@ Det som overrasket meg mest, var at steg 11 i testplanen var feil, og at ingen a
 Jeg styrte arbeidet gjennom vedtak og valg mens KI-en skrev koden. Jeg tok tre vedtak før godkjenning og lot specen gå gjennom en egen gjennomgang før jeg godkjente den. Det viktigste funnet kom likevel fra min egen test i nettleseren: nye meldinger bak en skjult seksjon er lette å overse, og det hadde ingen av de automatiske gjennomgangene pekt på, så jeg førte det opp for epic 5. Det som var tungvint, var at jeg måtte be om at stegene skulle gjøres i nettleseren før backend og frontend ble startet.
 
 *(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*
+
+## 2026-12-02 — Story 3.4: MRP-tabell per vare ([sesjonslogg](../.logs/thobias-navelsaker/972-2026-12-02-16-37-26-story-3-4-mrp-tabell-per-vare.md))
+
+Spec-gjennomgangen fant 19 funn før en underagent skrev koden ut fra specen alene, og kodegjennomgangen fant 16 nye funn etterpå, blant annet at KEEP_FOCUS ble liggende igjen i historikken. Det lærte meg at specen må være komplett når en underagent skal kode ut fra den, og at begge gjennomgangene trengs fordi de finner ulike feil.
