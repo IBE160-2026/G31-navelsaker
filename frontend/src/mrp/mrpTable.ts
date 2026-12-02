@@ -15,6 +15,11 @@ import { compareText, isPastDue, sourceLabel, weekLabel } from "./proposals";
 
 export type ListItem = { id: string; name: string };
 
+/** Adressen til MRP-tabellen for en vare. */
+export function itemPath(id: string): string {
+  return `/mrp/${encodeURIComponent(id)}`;
+}
+
 /** Én gruppe i varelista: «Nivå N» for lavnivåkode N. */
 export type ItemGroup = { level: number; label: string; items: ListItem[] };
 
@@ -151,15 +156,4 @@ export function pastDueNote(item: ItemResult): PastDueNote | null {
 export function listSeparator(index: number, count: number): string {
   if (index === 0) return "";
   return index === count - 1 ? " og " : ", ";
-}
-
-/** Hele merknaden som tekst, for eksempel «… 30 fra forfalte forslag hos SEK-110 (30).». */
-export function pastDueNoteText(note: PastDueNote): string {
-  const parents = note.parents
-    .map(
-      (parent, index) =>
-        `${listSeparator(index, note.parents.length)}${parent.parent} (${parent.quantity})`,
-    )
-    .join("");
-  return `Bruttobehovet i uke 1 omfatter ${note.total} fra forfalte forslag hos ${parents}.`;
 }

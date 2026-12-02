@@ -1,8 +1,8 @@
-import { Fragment } from "react";
+import { Fragment, useId } from "react";
 import { Link } from "react-router";
 import type { ItemResult } from "../api/mrp";
-import { itemPath } from "./ItemList";
 import {
+  itemPath,
   itemSummary,
   listSeparator,
   pastDueNote,
@@ -18,7 +18,7 @@ export function MrpItemTable({ id, item }: { id: string; item: ItemResult }) {
   const rows = tableRows(item);
   const count = weekCount(item);
   const note = pastDueNote(item);
-  const headingId = `mrp-item-${id}`;
+  const headingId = useId();
 
   return (
     <section className="mrp-item" aria-labelledby={headingId}>

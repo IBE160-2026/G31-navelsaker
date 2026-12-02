@@ -5,7 +5,6 @@ import {
   itemGroups,
   itemSummary,
   pastDueNote,
-  pastDueNoteText,
   pastDueReleases,
   tableRows,
 } from "./mrpTable";
@@ -156,22 +155,6 @@ describe("FR-15, R11: merknad om forfalte forslag hos foreldrene", () => {
         quantity,
       })),
     });
-
-  it("én, to og tre foreldre", () => {
-    const text = (item: ItemResult) => {
-      const note = pastDueNote(item);
-      return note ? pastDueNoteText(note) : null;
-    };
-    expect(text(withParents(30))).toBe(
-      "Bruttobehovet i uke 1 omfatter 30 fra forfalte forslag hos P-1 (30).",
-    );
-    expect(text(withParents(1, 2))).toBe(
-      "Bruttobehovet i uke 1 omfatter 3 fra forfalte forslag hos P-1 (1) og P-2 (2).",
-    );
-    expect(text(withParents(8, 18, 4))).toBe(
-      "Bruttobehovet i uke 1 omfatter 30 fra forfalte forslag hos P-1 (8), P-2 (18) og P-3 (4).",
-    );
-  });
 
   it("tom eller manglende liste gir ingen merknad", () => {
     expect(pastDueNote(withParents())).toBeNull();

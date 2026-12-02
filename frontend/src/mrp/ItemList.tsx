@@ -1,17 +1,13 @@
 import { type KeyboardEvent, useId, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { KEEP_FOCUS } from "../components/navigation";
-import { filterGroups, type ItemGroup } from "./mrpTable";
+import { filterGroups, type ItemGroup, itemPath } from "./mrpTable";
 
 type ItemListProps = {
   groups: ItemGroup[];
   /** Valgt vare, eller `undefined` når adressen ikke viser en vare i kjøringen. */
   selected: string | undefined;
 };
-
-export function itemPath(id: string): string {
-  return `/mrp/${encodeURIComponent(id)}`;
-}
 
 /**
  * Varelista på MRP-tabellen (FR-15, UX-DR9, UX-DR22): søkefelt og én gruppe per lavnivåkode.
@@ -33,6 +29,9 @@ export function ItemList({ groups, selected }: ItemListProps) {
 
   function handleKeyDown(event: KeyboardEvent<HTMLAnchorElement>, id: string) {
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    // Med Alt, Ctrl, Meta eller Shift er det snarveier i nettleser og skjermleser.
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
+      return;
     event.preventDefault();
     const index = order.indexOf(id);
     const next = order[index + (event.key === "ArrowDown" ? 1 : -1)];

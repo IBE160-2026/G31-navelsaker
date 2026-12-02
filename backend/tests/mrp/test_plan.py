@@ -244,14 +244,15 @@ def test_fr12_r11_purchased_parent_past_due() -> None:
 
 
 def test_fr12_fr15_past_due_requirements_summed_per_parent() -> None:
-    """Vedtak 1 i story 3.4: P har to forfalte forslag (u−1 og u0) og ett gyldig. C får én
-    oppføring for P med summen av de forfalte × mengde per, og det gyldige telles ikke."""
+    """Vedtak 1 i story 3.4: P har to forfalte forslag (u−1 og u0) og ett med frigivelse i
+    nøyaktig uke 1. C får én oppføring for P med summen av de forfalte × mengde per, og
+    forslaget i uke 1 telles ikke (grensen ``release_week < 1``), men er med i bruttobehovet."""
     items = (_item("P", lead_time=2, source="make"), _item("C"))
-    mps = tuple(MpsLine("P", week, 1, n) for n, week in enumerate((1, 2, 4), 1))
+    mps = tuple(MpsLine("P", week, 1, n) for n, week in enumerate((1, 2, 3), 1))
     by_id = _chain(items, (BomLine("P", "C", 3),), mps)
-    assert tuple(order.release_week for order in by_id["P"].planned_orders) == (-1, 0, 2)
+    assert tuple(order.release_week for order in by_id["P"].planned_orders) == (-1, 0, 1)
     assert by_id["C"].past_due_requirements == (PastDueRequirement(parent="P", quantity=6),)
-    assert by_id["C"].gross_requirements[0] == 6
+    assert by_id["C"].gross_requirements[0] == 9
     assert by_id["P"].past_due_requirements == ()
 
 

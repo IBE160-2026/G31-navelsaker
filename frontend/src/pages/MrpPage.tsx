@@ -1,9 +1,9 @@
 import { Navigate, useParams } from "react-router";
 import type { MrpRun } from "../api/mrp";
 import { KEEP_FOCUS } from "../components/navigation";
-import { ItemList, itemPath } from "../mrp/ItemList";
+import { ItemList } from "../mrp/ItemList";
 import { MrpItemTable } from "../mrp/MrpItemTable";
-import { itemGroups } from "../mrp/mrpTable";
+import { itemGroups, itemPath } from "../mrp/mrpTable";
 import { RunContent, RunPanel } from "../mrp/RunPanel";
 import { useLatestRun } from "../mrp/useLatestRun";
 import "./MrpPage.css";

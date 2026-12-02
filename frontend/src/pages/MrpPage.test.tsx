@@ -9,10 +9,12 @@ import {
   within,
 } from "@testing-library/react";
 import {
+  Link,
   MemoryRouter,
   Route,
   Routes,
   useLocation,
+  useNavigate,
   useNavigationType,
 } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -81,11 +83,20 @@ function LocationProbe() {
   return <output data-testid="location">{`${pathname}|${type}`}</output>;
 }
 
-/** Som `App`: melder fra om første adresse, med rutene som angår MRP-tabellen. */
+/**
+ * Som `App`: melder fra om første adresse, med rutene som angår MRP-tabellen, lenker som
+ * menyen og en knapp for nettleserens Tilbake.
+ */
 function TestApp() {
   rememberInitialLocation(useLocation().key);
+  const navigate = useNavigate();
   return (
     <>
+      <Link to="/forslag">Til forslag</Link>
+      <Link to="/mrp">Til MRP</Link>
+      <button type="button" onClick={() => navigate(-1)}>
+        Tilbake
+      </button>
       <Routes>
         <Route path="/forslag" element={<ProposalsPage />} />
         <Route path="/mrp" element={<MrpPage />} />
@@ -268,6 +279,23 @@ describe("FR-15, R11: scenario D, forfalte forslag hos forelderen", () => {
     expect(location()).toBe("/mrp/DEK-300|PUSH");
   });
 
+  it("to foreldre: «… hos {A} og {B}.»", async () => {
+    const run = scenarioARun(1);
+    run.result.items["PLT-900"].past_due_requirements = [
+      { parent: "DEK-300", quantity: 8 },
+      { parent: "STY-310", quantity: 4 },
+    ];
+    stubApi({ [LATEST]: () => json(200, run) });
+    renderAt("/mrp/PLT-900");
+    await screen.findByRole("region", { name: "MRP-tabell for PLT-900" });
+    expect(note()?.textContent).toBe(
+      "Bruttobehovet i uke 1 omfatter 12 fra forfalte forslag hos DEK-300 (8) og STY-310 (4).",
+    );
+    expect(
+      Array.from(note()?.querySelectorAll("a") ?? []).map((a) => a.textContent),
+    ).toEqual(["DEK-300", "STY-310"]);
+  });
+
   it("PRF-910 og MOT-210: én forelder, MOT-210 fra frigivelsesuke 0 hos MAS-200", async () => {
     stubApi({ [LATEST]: () => json(200, scenarioDRun(1)) });
     renderAt("/mrp/PRF-910");
@@ -284,6 +312,19 @@ describe("FR-15, R11: scenario D, forfalte forslag hos forelderen", () => {
 });
 
 describe("FR-15, UX-DR21: /mrp uten vare", () => {
+  it("fra en annen side (menyen): til RBE-000 med replace, og fokus til H1", async () => {
+    stubApi({ [LATEST]: () => json(200, scenarioARun(1)) });
+    renderAt("/forslag");
+    await screen.findByRole("heading", { name: /^Bestillingsforslag \(/ });
+    fireEvent.click(screen.getByRole("link", { name: "Til MRP" }));
+    await screen.findByRole("region", { name: "MRP-tabell for RBE-000" });
+    expect(location()).toBe("/mrp/RBE-000|REPLACE");
+    await waitFor(() =>
+      expect(document.title).toBe("MRP-tabell: RBE-000 – Red Ball Express"),
+    );
+    expect(document.activeElement).toBe(heading());
+  });
+
   it("første lasting: sender til RBE-000 med replace, og fokus flyttes ikke", async () => {
     stubApi({ [LATEST]: () => json(200, scenarioARun(1)) });
     renderAt("/mrp");
@@ -422,6 +463,35 @@ describe("FR-15, UX-DR9, UX-DR22: varelista", () => {
   });
 });
 
+describe("UX-DR21: Tilbake til et valg fra lista er et sidebytte", () => {
+  it("valg i lista, annen side, Tilbake (POP): fokus til H1", async () => {
+    stubApi({ [LATEST]: () => json(200, scenarioARun(1)) });
+    renderAt("/mrp/RBE-000");
+    await screen.findByRole("region", { name: "MRP-tabell for RBE-000" });
+    fireEvent.click(itemLink("GIR-220"));
+    await screen.findByRole("region", { name: "MRP-tabell for GIR-220" });
+    fireEvent.click(screen.getByRole("link", { name: "Til forslag" }));
+    await screen.findByRole("heading", { name: /^Bestillingsforslag \(/ });
+    fireEvent.click(screen.getByRole("button", { name: "Tilbake" }));
+    await screen.findByRole("region", { name: "MRP-tabell for GIR-220" });
+    expect(location()).toBe("/mrp/GIR-220|POP");
+    await waitFor(() => expect(document.activeElement).toBe(heading()));
+  });
+
+  it("første lasting, valg i lista, Tilbake (POP) til første adresse: fokus til H1", async () => {
+    stubApi({ [LATEST]: () => json(200, scenarioARun(1)) });
+    renderAt("/mrp/RBE-000");
+    await screen.findByRole("region", { name: "MRP-tabell for RBE-000" });
+    fireEvent.click(itemLink("GIR-220"));
+    await screen.findByRole("region", { name: "MRP-tabell for GIR-220" });
+    expect(document.activeElement).not.toBe(heading());
+    fireEvent.click(screen.getByRole("button", { name: "Tilbake" }));
+    await screen.findByRole("region", { name: "MRP-tabell for RBE-000" });
+    expect(location()).toBe("/mrp/RBE-000|POP");
+    await waitFor(() => expect(document.activeElement).toBe(heading()));
+  });
+});
+
 describe("FR-15: ukjent vare og tilstander uten kjøring", () => {
   it.each([
     ["/mrp/XYZ", "Fant ikke varen XYZ."],
@@ -492,19 +562,26 @@ describe("FR-15: ukjent vare og tilstander uten kjøring", () => {
 
 describe("FR-15, FR-9: ny kjøring", () => {
   it("lykkes: tabellen og lista oppdateres, og valgt vare beholdes", async () => {
+    const next = scenarioDRun(2);
+    next.result.items["ZZZ-999"] = {
+      ...next.result.items["VIN-920"],
+      name: "Ny vare",
+    };
     stubApi({
       [LATEST]: () => json(200, scenarioARun(1)),
-      [RUNS]: () => json(201, scenarioDRun(2)),
+      [RUNS]: () => json(201, next),
     });
     renderAt("/mrp/PLT-900");
     await screen.findByRole("region", { name: "MRP-tabell for PLT-900" });
     expect(note()).toBeNull();
+    expect(visibleIds()).not.toContain("ZZZ-999");
     fireEvent.click(screen.getByRole("button", { name: "Kjør MRP" }));
     await screen.findByText(/^MRP er kjørt kl\. \d\d:\d\d\.$/);
     expect(location()).toBe("/mrp/PLT-900|POP");
     expect(tableText("PLT-900")[0][2]).toBe("30");
     expect(note()).not.toBeNull();
     expect(itemLink("PLT-900").getAttribute("aria-current")).toBe("page");
+    expect(visibleIds()).toContain("ZZZ-999");
   });
 
   it("feiler: feillinja, og forrige tabell står", async () => {

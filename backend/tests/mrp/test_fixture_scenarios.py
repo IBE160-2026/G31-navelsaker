@@ -70,31 +70,34 @@ def test_fasit_exceptions(
     assert not missing and not extra, f"mangler: {dict(missing)}, for mye: {dict(extra)}"
 
 
-@pytest.mark.parametrize(
-    ("item", "requirements"),
-    [
-        (
-            "PLT-900",
-            [
-                {"parent": "DEK-300", "quantity": 8},
-                {"parent": "SEK-110", "quantity": 18},
-                {"parent": "STY-310", "quantity": 4},
-            ],
-        ),
-        ("PRF-910", [{"parent": "SEK-110", "quantity": 30}]),
-        ("MOT-210", [{"parent": "MAS-200", "quantity": 1}]),
+D_PAST_DUE = {
+    "GIR-220": [{"parent": "MAS-200", "quantity": 1}],
+    "MOT-210": [{"parent": "MAS-200", "quantity": 1}],
+    "SEK-110": [{"parent": "SKR-100", "quantity": 4}],
+    "STY-310": [{"parent": "DEK-300", "quantity": 1}],
+    "PLT-900": [
+        {"parent": "DEK-300", "quantity": 8},
+        {"parent": "SEK-110", "quantity": 18},
+        {"parent": "STY-310", "quantity": 4},
     ],
-    ids=["D-FR-15-PLT-900", "D-FR-15-PRF-910", "D-FR-15-MOT-210"],
-)
-def test_fr15_d_past_due_requirements(
-    item: str, requirements: list[dict[str, Any]], result_for: ResultFor
-) -> None:
-    """Vedtak 1 i story 3.4: hele lista over forfalte bidrag i uke 1 per vare i scenario D.
+    "PRF-910": [{"parent": "SEK-110", "quantity": 30}],
+    "VIN-920": [{"parent": "STY-310", "quantity": 1}],
+}
+"""Forfalte bidrag i uke 1 per vare i scenario D. Samme tall som ``D_PAST_DUE`` i
+``frontend/src/mrp/scenarios.testdata.ts``. Varene som ikke står her, har tom liste."""
+
+
+def test_fr15_d_past_due_requirements(result_for: ResultFor) -> None:
+    """Vedtak 1 i story 3.4: hele lista over forfalte bidrag i uke 1 for alle varer i D.
 
     MOT-210 får bidraget fra MAS-200 sitt forslag med frigivelsesuke 0."""
-    result = result_for("D")["items"]
-    assert result[item]["past_due_requirements"] == requirements
-    assert sum(r["quantity"] for r in requirements) <= result[item]["gross_requirements"][0]
+    items = result_for("D")["items"]
+    assert {item: values["past_due_requirements"] for item, values in items.items()} == {
+        item: D_PAST_DUE.get(item, []) for item in items
+    }
+    for item, requirements in D_PAST_DUE.items():
+        total = sum(r["quantity"] for r in requirements)
+        assert total <= items[item]["gross_requirements"][0], item
 
 
 def test_fr15_a_no_past_due_requirements(result_for: ResultFor) -> None:
