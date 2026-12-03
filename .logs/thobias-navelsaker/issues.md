@@ -62,6 +62,11 @@
 - [ ] 2026-12-02 [story-3-3-meldinger-med-norsk-tekst](973-2026-12-02-10-31-35-story-3-3-meldinger-med-norsk-tekst.md) — story 5.2 må gjøre nye meldinger synlige også når meldingsseksjonen er skjult (Thobias sin observasjon i PR #22, deferred-work.md)
 - [x] 2026-12-02 [story-3-3-meldinger-med-norsk-tekst](973-2026-12-02-10-31-35-story-3-3-meldinger-med-norsk-tekst.md) — refleksjonsnotat for økten om story 3.3 venter på Thobias sine egne ord (løst 2026-12-02)
 - [ ] 2026-12-02 [story-3-4-mrp-tabell-per-vare](972-2026-12-02-16-37-26-story-3-4-mrp-tabell-per-vare.md) — tiltak 12 fra retrospektiven av epic 2: R6 inn i specen for 4.4
-- [ ] 2026-12-02 [story-3-4-mrp-tabell-per-vare](972-2026-12-02-16-37-26-story-3-4-mrp-tabell-per-vare.md) — flett PR #23 med merge-commit, og sett 3.4 til done i neste spec- eller retro-commit
-- [ ] 2026-12-02 [story-3-4-mrp-tabell-per-vare](972-2026-12-02-16-37-26-story-3-4-mrp-tabell-per-vare.md) — kjør retrospektiven av epic 3 (bmad-retrospective) etter flettingen, før epic 4
+- [x] 2026-12-02 [story-3-4-mrp-tabell-per-vare](972-2026-12-02-16-37-26-story-3-4-mrp-tabell-per-vare.md) — flett PR #23 med merge-commit, og sett 3.4 til done i neste spec- eller retro-commit (PR #23 flettet 2026-12-02 i e251616; 3.4 settes til done i neste spec- eller retro-commit)
+- [x] 2026-12-02 [story-3-4-mrp-tabell-per-vare](972-2026-12-02-16-37-26-story-3-4-mrp-tabell-per-vare.md) — kjør retrospektiven av epic 3 (bmad-retrospective) etter flettingen, før epic 4 (løst 2026-12-03: epic-3-retro-2026-12-03.md, 9757c0a, PR #24)
 - [ ] 2026-12-02 [story-3-4-mrp-tabell-per-vare](972-2026-12-02-16-37-26-story-3-4-mrp-tabell-per-vare.md) — kjøring uten varer gir tom /mrp; ta det opp igjen hvis epic 4 lar planleggeren slette varer
+- [ ] 2026-12-02 [story-3-4-mrp-tabell-per-vare](972-2026-12-02-16-37-26-story-3-4-mrp-tabell-per-vare.md) — video av kjerneflyten i /mrp (Kjør MRP, piltaster, merknaden i scenario D) til docs/media/2026-12-02-mrp-tabell.mp4, under 2 min og komprimert; Thobias tar den
+- [ ] 2026-12-03 [retro-epic-3](971-2026-12-03-10-48-10-retro-epic-3.md) — flett PR #24 med merge-commit (gjennomgang og observasjon er ferdig, dokumentasjonscommiten er laget)
+- [ ] 2026-12-03 [retro-epic-3](971-2026-12-03-10-48-10-retro-epic-3.md) — tiltak 14 og 15 fra retrospektiven av epic 3: test av kontrakten mellom backend og frontend og opprydding etter grensene mellom storiene, egen PR før epic 4
+- [ ] 2026-12-03 [retro-epic-3](971-2026-12-03-10-48-10-retro-epic-3.md) — tiltak 16 fra retrospektiven av epic 3: kjørestatusen over rutene inn i specen for 5.2
+- [ ] 2026-12-03 [retro-epic-3](971-2026-12-03-10-48-10-retro-epic-3.md) — refleksjonsnotat for retrospektiven av epic 3 venter på Thobias sine egne ord

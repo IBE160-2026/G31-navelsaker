@@ -63,7 +63,10 @@ Claude skulle følge rekkefølgen i CLAUDE.md og stoppe etter PR-en, så Thobias
 
 **Lukket i `issues.md`:** tiltak 11 (R5). Tiltak 12 (R6 for 4.4) er ført som eget åpent punkt.
 
+**Etter dokumentasjonscommiten:** Thobias flettet PR #23 selv med merge-commit `e251616`. Claude sjekket at det er en ekte merge-commit med `0c129ec` og `eb39662` som foreldre.
+
 ### Åpne punkter
-- Flett PR #23 med merge-commit, og sett 3.4 til `done` i neste spec- eller retro-commit.
+- Sett 3.4 til `done` i neste spec- eller retro-commit (PR #23 er flettet i `e251616`).
 - Kjør retrospektiven av epic 3 (`bmad-retrospective`) etter flettingen, før epic 4 starter.
 - Kjøringer uten varer gir tom `/mrp`. Det må tas opp igjen hvis epic 4 lar planleggeren slette varer (rad 11 i triageloggen).
+- Video av kjerneflyten i `/mrp` (under 2 minutter, komprimert): «Kjør MRP», valg av vare med piltastene og merknaden i scenario D, til `docs/media/2026-12-02-mrp-tabell.mp4`. Thobias tar videoen.

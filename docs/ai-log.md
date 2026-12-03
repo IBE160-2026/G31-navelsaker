@@ -781,3 +781,25 @@ Legg til én ny oppføring under **Logg** etter en KI-sesjon som endrer kode, te
   - Thobias spurte om to røde 401-feil i konsollen. Claude forklarte at de kommer fra sjekken av innlogging og er ventet, og førte dem ikke som avvik.
   - Thobias ba om det som var relevant for observasjonen. Claude samlet fakta, men skrev ikke teksten. Thobias skrev observasjonen og refleksjonsnotatet selv, og begge er ført ordrett.
 - **Commit**: `5614969` (rester fra 3.3), `885fe20` (spec), `2ee6df2` (kjernen), `5afc2fe` (frontend, tester og testplan), `c18d9ca` (retting etter gjennomgangen), pluss dokumentasjonscommiten som inneholder denne oppføringen.
+
+## 2026-12-03 — Retrospektiv av epic 3
+
+- **Hvorfor**: Story 3.4 var siste story i epic 3, og CLAUDE.md krever en retrospektiv før neste epic starter.
+- **Prompt(er)**: «Kjør retrospektiven av epic 3 med bmad-retrospective.» Thobias ba Claude lese CLAUDE.md, `issues.md`, de åpne tiltakene og `deferred-work.md` først, committe loggendringene på `main` for seg, lage en egen branch, sjekke tiltakene fra epic 2 og stoppe etter PR-en.
+- **Verktøy/modell**: Claude Code (Opus 5.5) med `bmad-retrospective`, `bmad-review` og `sesjonslogg`. Tre underagenter gikk gjennom hele kodediffen for epic 3, én per linse (adversarial, edge-case, verification-gap).
+- **Endringer**:
+  - `97f7138` på den lokale `main`: flettehashen for PR #23 og punktet om video i sesjonslogg 972 og `issues.md`.
+  - `_bmad-output/implementation-artifacts/epic-3-retro-2026-12-03.md` (ny).
+  - `sprint-status.yaml`: 3.4 og epic 3 satt til `done` for hånd, som i retrospektiven av epic 2. Med `sprint_status.py` er retrospektiven satt til `done`, tiltak 14–18 lagt til og tiltak 8 fra epic 1 satt til `done`.
+- **Verifisering**:
+  - `detect-epic --epic 3` ga 3.4 som uferdig før statusen ble rettet, og ingen etterpå. PR #23 er flettet i `e251616`.
+  - Backend: 720 tester består og 0 skipped, og ruff er ren. Frontend: 126 tester, og build og Biome er rene.
+  - Uvicorn mot en database i scratchpad: 201 på kjøringen (0,25 s), 403 med `Sec-Fetch-Site: cross-site`, og `latest` lik svaret på `POST`.
+  - Funnene fra linsene ble sjekket mot koden før de ble tatt med, for eksempel `EXTRA_KEYS` i `test_llc.py` mot `scenarioResult` i frontend, lenkene bygd for hånd i `ProposalsPage.tsx:76` og `MessagesSection.tsx:47`, og `sleep(0.3)` i test (e). Adversarial-funnet om eldre kjøringer uten merknad ble utelatt, fordi Thobias allerede har godtatt det i PR #23.
+- **Brukerens styring**:
+  - Thobias valgte accepted-with-open-items og egen PR for tiltak 14 og 15 før epic 4, som Claude anbefalte.
+  - Claude foreslo å sette både tiltak 8 fra epic 1 og tiltak 13 fra epic 2 til `done`. Thobias valgte bare tiltak 8, så tiltak 13 står fortsatt `open`.
+  - Claude skrev først i PR-beskrivelsen at `97f7138` lå direkte på `main`. Den var bare committet lokalt og kommer inn med PR-en, og beskrivelsen ble rettet før Thobias leste den.
+  - Thobias gikk gjennom PR #24 med `bmad-walkthrough` («Kjør bmad-walkthrough for PR #24», «neste», «Hva skal jeg gjøre nå?», «Hva anbefaler du for PR 24?», «Godkjenn PR»). Under risikopunktene foreslo Claude at tiltak 16 kanskje hørte hjemme i specen for 5.1. Da Thobias ba om en anbefaling, gikk Claude tilbake på det: 5.1 er sammenligningen i den rene kjernen, mens vakten og bekreftelsen ligger i frontend, som 5.2 endrer. Thobias godkjente PR-en uten endringer.
+  - Thobias ba om relevant informasjon til observasjonen. Claude samlet fakta og spørsmål, men skrev ikke teksten. Thobias skrev observasjonen selv, og den er lagt inn ordrett i PR #24.
+- **Commit**: `97f7138` (logg på `main`), `9757c0a` (retrospektiv og sprintstatus), pluss dokumentasjonscommiten som inneholder denne oppføringen, etter Thobias sin gjennomgang av PR #24.
