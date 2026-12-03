@@ -89,12 +89,48 @@ export type MrpRun = {
   result: MrpResult;
 };
 
-/** Siste kjøring, eller `null` når det ikke finnes noen. */
-export function getLatestRun(): Promise<MrpRun | null> {
-  return apiFetch<MrpRun | null>("/api/mrp-runs/latest");
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/** Kjører MRP på inndataene slik de er lagret nå, og gir den lagrede kjøringen (201). */
-export function createRun(): Promise<MrpRun> {
-  return apiFetch<MrpRun>("/api/mrp-runs", { method: "POST" });
+/**
+ * Om et svar ser ut som en kjøring: tall `id`, tekst `created_at`, og `result` med objektet
+ * `items` og lista `exceptions`. Varene sjekkes ikke enkeltvis, det gjør kontraktstesten.
+ */
+export function isMrpRun(value: unknown): value is MrpRun {
+  return (
+    isObject(value) &&
+    typeof value.id === "number" &&
+    typeof value.created_at === "string" &&
+    isObject(value.result) &&
+    isObject(value.result.items) &&
+    Array.isArray(value.result.exceptions)
+  );
+}
+
+/**
+ * Feilen når API-et svarer uten feil, men ikke med en kjøring, for eksempel `index.html` når
+ * proxyen er feil satt opp. `errorText` gir den vanlige teksten om at serveren ikke svarte.
+ */
+function notARun(path: string): Error {
+  return new Error(`${path} svarte ikke med en kjøring`);
+}
+
+/** Siste kjøring, eller `null` når det ikke finnes noen. Kaster hvis svaret er noe annet. */
+export async function getLatestRun(): Promise<MrpRun | null> {
+  const path = "/api/mrp-runs/latest";
+  const latest = await apiFetch<unknown>(path);
+  if (latest === null || isMrpRun(latest)) return latest;
+  throw notARun(path);
+}
+
+/**
+ * Kjører MRP på inndataene slik de er lagret nå, og gir den lagrede kjøringen (201). Kaster
+ * hvis svaret ikke er en kjøring.
+ */
+export async function createRun(): Promise<MrpRun> {
+  const path = "/api/mrp-runs";
+  const run = await apiFetch<unknown>(path, { method: "POST" });
+  if (isMrpRun(run)) return run;
+  throw notARun(path);
 }

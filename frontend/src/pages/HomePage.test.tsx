@@ -67,4 +67,14 @@ describe("FR-16, UX-DR4: statuslinjen på startsiden", () => {
     await act(async () => {});
     expect(statusLine().textContent).toBe("");
   });
+
+  it("latest gir 200 med index.html: ingenting, som ved feil (R3)", async () => {
+    stubLatest(
+      async () => new Response("<!doctype html><html></html>", { status: 200 }),
+    );
+    renderHome();
+    await waitFor(() => expect(fetch).toHaveBeenCalled());
+    await act(async () => {});
+    expect(statusLine().textContent).toBe("");
+  });
 });

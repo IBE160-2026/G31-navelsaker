@@ -331,6 +331,44 @@ describe("FR-16, FR-9: /forslag", () => {
     expect(screen.queryByText(/Fikk ikke kontakt/)).toBeNull();
   });
 
+  it.each([
+    [
+      "index.html",
+      () => new Response("<!doctype html><html></html>", { status: 200 }),
+    ],
+    ["{}", () => json(200, {})],
+    ["[]", () => json(200, [])],
+  ])(
+    "latest gir 200 med %s: feillinjen med «Prøv igjen», ikke «Henter …» (R3)",
+    async (_, body) => {
+      stubApi({ [LATEST]: body });
+      renderPage();
+      expect(await screen.findByText(SERVER_ERROR_TEXT)).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Prøv igjen" })).toBeTruthy();
+      expect(screen.queryByText("Henter …")).toBeNull();
+      expectNoMessages();
+    },
+  );
+
+  it("POST gir 201 med index.html: feillinjen, ingen bekreftelse, forrige tabell står (R3)", async () => {
+    stubApi({
+      [LATEST]: () => json(200, scenarioARun(1)),
+      [RUNS]: () =>
+        new Response("<!doctype html><html></html>", { status: 201 }),
+    });
+    renderPage();
+    await screen.findByRole("heading", { name: "Bestillingsforslag (19)" });
+
+    fireEvent.click(runButton());
+
+    expect(await screen.findByText(SERVER_ERROR_TEXT)).toBeTruthy();
+    expect(screen.queryByText(/^MRP er kjørt/)).toBeNull();
+    expect(screen.queryByText("Henter …")).toBeNull();
+    expect(
+      screen.getByRole("heading", { name: "Bestillingsforslag (19)" }),
+    ).toBeTruthy();
+  });
+
   it("401 på latest: til /logg-inn med meldingen om utløpt sesjon, uten feillinje", async () => {
     stubApi({
       "/api/auth/me": () => json(200, { username: "demo" }),
