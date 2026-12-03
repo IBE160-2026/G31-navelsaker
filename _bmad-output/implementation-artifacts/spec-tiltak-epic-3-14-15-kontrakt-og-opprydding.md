@@ -2,7 +2,7 @@
 title: 'Tiltak 14 og 15 fra retrospektiven av epic 3: kontrakten mellom backend og frontend, og opprydding etter grensene mellom storiene'
 type: 'chore'
 created: '2026-12-03'
-status: 'in-progress'
+status: 'done'
 baseline_commit: '5122051fec8cdabc0edef3dc4e1d85cde6bfd853'
 route: 'dispatch'
 review_loop_iteration: 0
@@ -98,6 +98,26 @@ Claude pusher, oppretter PR-en og stopper til Thobias har gått gjennom den.
 **Acceptance Criteria:**
 - Given `rg "encodeURIComponent|function compareText|function weeks|EXTRA_KEYS|time\.sleep" frontend/src backend/tests`, when det kjøres, then gir det bare `itemPath` i `mrpTable.ts` og `compareText` og `weeks` i `proposals.ts`.
 
+## Implementation Notes
+
+- Commits: `6c8e833` (tiltak 14), `14fe2be` (hjelpere, lenker og kommentar), `baff88e` (formsjekken), `2dbaed3` (testen (e)), `d8bfcae` (retting etter gjennomgangen).
+- Backend: 725 tester består (720 før, +5 for `{s}-FR-9-kontrakt`), 0 skipped. `ruff check` og `ruff format --check` gir 0 funn. Frontend: 137 tester består (126 før), og 151 etter rettingen. `npm run build` og `npm run check` består. `rg`-kriteriet gir bare `itemPath` i `mrpTable.ts` og `compareText` og `weeks` i `proposals.ts`.
+- Kontraktsfila ble lest med fixturen `run_keys` i `tests/conftest.py`, som både `test_mrp_run.py` og `test_llc.py` bruker.
+- **Avvik fra specen (godkjent av Thobias 2026-12-03):** raden «`latest` gir 200 uten kjøring etter en gyldig kjøring» kan ikke nås på `/forslag`, fordi «Prøv igjen» bare vises når `latest` har feilet, og da vises ingen kjøring. Den er testet på hooken i ny fil `mrp/useLatestRun.test.tsx` (`renderHook`). Raden for statuslinja er testet i `HomePage.test.tsx`.
+- Vaktprøvene (2026-12-03, midlertidig mutert og tilbakestilt, `git status` rent i `src/` etterpå):
+
+  | Rad | Mutasjon | Resultat |
+  |---|---|---|
+  | 2 | `lot_sizing` → `lot_rule` i `_item_to_dict` | 8 feiler: de 5 kontraktstestene, `test_ad2_json_shape_matches_fasit` og testene for tilleggsfeltene |
+  | 3 | nytt felt `ekstra` i `_item_to_dict` | de 5 kontraktstestene feiler |
+  | 4 | `lead_time_weeks` → `leadTime` i `scenarios.testdata.ts` | 3 frontendtester feiler, og `tsc -b` feiler |
+  | 5 | `ekstra?: number` i `ItemResult` | `tsc -b` feiler med TS2741 i `mrp.contract.test.ts` |
+  | 6 | `scenarioDRun` setter ikke `past_due_requirements` | «scenario D har minst én oppføring» feiler |
+  | R3 | `api/mrp.ts` fra før formsjekken | de 5 nye R3-testene feiler, testen for statuslinja består (uendret atferd) |
+  | siste | `"BEGIN IMMEDIATE"` → `"BEGIN"` | testen (e) feiler 20 av 20, og består 20 av 20 uten mutasjon |
+  | etter rettingen | `create_engine(url, connect_args={"timeout": 0})` i `make_engine` | testen (e) feiler (`busy_timeout` er 0) |
+  | etter rettingen | sjekkene av `items` og `exceptions` i `isMrpRun` byttet med `true` | 4 av testene for `isMrpRun` feiler |
+
 ## Spec Change Log
 
 - 2026-12-03, gjennomgang av specen før godkjenning (underagent, 15 funn). Funn 1–14 er tatt inn etter Thobias sitt ja. Funn 15 er avvist, fordi `INPUT_KEYS` brukes i `test_llc.py:110`.
@@ -108,6 +128,31 @@ Claude pusher, oppretter PR-en og stopper til Thobias har gått gjennom den.
   - `ItemResult` bindes til fila med `satisfies`, og nøkler som holdes utenfor fila, er begrunnet;
   - statuslinja og testfila for R3 er nevnt, `rg`-kriteriet bruker `time\.sleep`, og løkka for 20 kjøringer og id-ene for backendtesten er angitt;
   - gjentakelser mellom regler, matrise, akseptansekriterier og Verification er fjernet.
+- 2026-12-03, kodegjennomgangen (funn 3): Thobias godkjente at raden «`latest` gir 200 uten kjøring etter en gyldig kjøring» testes på hooken i `mrp/useLatestRun.test.tsx`, ikke i `ProposalsPage.test.tsx` som den låste matrisen sier, fordi raden ikke kan nås på `/forslag`.
+
+## Review Triage Log
+
+Gjennomgang 2026-12-03 (blind-hunter, edge-case-hunter, verification-gap, acceptance-auditor), løkke 0, diff `268ebfb..2dbaed3`.
+
+| # | Lag | Funn | Vurdering | Rute |
+|---|-----|------|-----------|------|
+| 1 | verification-gap, blind, edge-case | Testen (e) sjekker ikke lenger at app-engine-en venter: med `timeout=0` i `make_engine` ville den bestått, mens to samtidige skrivinger ga 500. Navn og docstring lover venting | medium: halve løftet i AD-6 er ikke festet (`PRAGMA busy_timeout` er 5000 i dag, ingen test sjekker det) | rettet i `d8bfcae`: sjekk at `busy_timeout` > 0 på app-engine-en, og sjekk låsen rett etter første lesing, før skrivingen, så testen viser at låsen tas ved start |
+| 2 | verification-gap, blind | `isMrpRun` er bare testet med svar som stopper på de første sjekkene. Sjekkene av `result`, `items` og `exceptions` kan fjernes uten at noen test feiler, og `createRun` med `{}` er ikke testet | medium: vakten specen beskriver, er ikke festet | rettet i `d8bfcae`: tabelltest for `isMrpRun` med én ugyldig form per sjekk, og `POST` med `{}` |
+| 3 | acceptance-auditor | Raden «`latest` gir 200 uten kjøring etter en gyldig kjøring» er testet på hooken, ikke i `ProposalsPage.test.tsx` som den låste delen sier | avvik fra den låste delen, med begrunnelse i Implementation Notes | decision-needed: godkjent av Thobias, ført i Spec Change Log |
+| 4 | blind | Kommentaren til `isMrpRun` sier at kontraktstesten sjekker varene, men den sjekker bare testdata, ikke svar i kjøretid | low: kommentaren lover mer enn koden | rettet i `d8bfcae`: rett kommentaren |
+| 5 | edge-case, blind | Frontendtesten sorterer bare de faktiske nøklene, ikke dem i fila, så ei fil i annen rekkefølge gir rød frontend og grønn backend | low: direkte retting | rettet i `d8bfcae`: sorter begge sider |
+| 6 | edge-case, blind, acceptance-auditor | Feilmeldingen i frontendtesten viser bare nøklene som finnes, ikke hva som mangler eller er ekstra, som backend gjør | low: direkte retting | rettet i `d8bfcae`: «mangler …, ekstra …» som i backend |
+| 7 | edge-case, blind | Fila sier ikke at kjøringer fra før 3.2 og 3.4 mangler felt, mens `ItemResult` har dem valgfrie av den grunnen | low: direkte retting i `description` | rettet i `d8bfcae` |
+| 8 | blind | `description` nevner `_item_to_dict`, men ikke kildene til `run` (`MrpRunOut`) og `result` (`result_to_dict`) eller typene `MrpRun` og `MrpResult` | low: direkte retting i `description` | rettet i `d8bfcae` |
+| 9 | blind | Kommentaren om `satisfies` sier «kompileringen», men `npm test` typesjekker ikke. Det gjør `npm run build` | low: direkte retting | rettet i `d8bfcae`: nevn `npm run build` |
+| 10 | blind | `describe` for `weeks` har «FR-13, FR-15», men `weeks` brukes også i E2-teksten (FR-14) | low: sporbarhet | rettet i `d8bfcae`: «FR-13, FR-14, FR-15» |
+| 11 | edge-case | Commit-meldingen sier `/forslag` og `/mrp`, men bare `/forslag` er testet | low: samme `RunPanel`, men påstanden er ikke testet | rettet i `d8bfcae`: én R3-test i `MrpPage.test.tsx` |
+| 12 | acceptance-auditor | Kravet om minst én oppføring i D sjekkes bare i svaret fra `POST`, ikke i svaret fra `latest` | low: direkte retting | rettet i `d8bfcae` |
+| 13 | blind | Testen (e) består selv om den første transaksjonen ikke bruker `BEGIN IMMEDIATE` | false: begge engine-ene lages med `make_engine`, og vaktprøven med `"BEGIN"` feilet 20 av 20 | avvist |
+| 14 | edge-case | `_contract_deviations` krasjer med `TypeError` hvis `past_due_requirements` er `null` | false: testen feiler da høylytt, som er riktig, og backend gir alltid en liste | avvist |
+| 15 | edge-case | En tom body med 200 fra `latest` blir feil i stedet for «ingen kjøring» | false: backend gir alltid JSON `null` uten kjøring (`test_fr9_latest_without_runs_gives_null`), så en tom body er en feil | avvist |
+| 16 | edge-case | Docstringen sier «ved første lesing», men feilen kommer fra `BEGIN IMMEDIATE` | false: `BEGIN IMMEDIATE` sendes når første lesing henter forbindelsen, og docstringen sier at låsen tas ved start | avvist |
+| 17 | blind | Fixturen `run_keys` gjør alle toppnøkler unntatt `description` til mengder, og er sårbar for nye metadata | low: lite sannsynlig, og rettingen legger til filtrering | avvist |
 
 ## Verification
 
