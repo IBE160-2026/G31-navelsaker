@@ -127,3 +127,7 @@ Spec-gjennomgangen fant 19 funn før en underagent skrev koden ut fra specen ale
 ## 2026-12-03 — Retrospektiv av epic 3 ([sesjonslogg](../.logs/thobias-navelsaker/971-2026-12-03-10-48-10-retro-epic-3.md))
 
 Retroen fant den viktigste risikoen mellom storiene (R1), noe ingen gjennomgang av én enkelt story kunne se. KI-en tok også feil og endret anbefalingen om tiltak 16 først da jeg spurte direkte, så jeg lærte at jeg må be om en tydelig anbefaling og vurdere forslagene selv. Testen min i nettleseren fant dessuten ting som tre lag kodegjennomgang ikke fant.
+
+## 2026-12-03 — Tiltak 14 og 15 fra retrospektiven av epic 3 ([sesjonslogg](../.logs/thobias-navelsaker/970-2026-12-03-19-21-30-tiltak-14-15-kontrakt-og-opprydding.md))
+
+Jeg lærte at en test ikke er til å stole på før jeg har sett den feile når koden er feil. Flere gjennomganger finner ulike feil, også feil i løsninger som KI-en selv har foreslått, og derfor bør jeg ikke stole på at én gjennomgang er nok. Jeg lærte også å spørre om en manuell test faktisk trengs før jeg bruker tid på den.

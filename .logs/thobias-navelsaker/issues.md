@@ -72,4 +72,4 @@
 - [x] 2026-12-03 [retro-epic-3](971-2026-12-03-10-48-10-retro-epic-3.md) — refleksjonsnotat for retrospektiven av epic 3 venter på Thobias sine egne ord (løst 2026-12-03)
 - [ ] 2026-12-03 [tiltak-14-15-kontrakt-og-opprydding](970-2026-12-03-19-21-30-tiltak-14-15-kontrakt-og-opprydding.md) — flett PR #25 med merge-commit (gjennomgang og observasjon er ferdig, dokumentasjonscommiten er laget)
 - [ ] 2026-12-03 [tiltak-14-15-kontrakt-og-opprydding](970-2026-12-03-19-21-30-tiltak-14-15-kontrakt-og-opprydding.md) — satisfies-sjekken i mrp.contract.test.ts kjøres bare av npm run build, ikke av npm test, og prosjektet har ingen CI (Thobias sin observasjon i PR #25); vurder før epic 4 eller i testplanen i 6.1
-- [ ] 2026-12-03 [tiltak-14-15-kontrakt-og-opprydding](970-2026-12-03-19-21-30-tiltak-14-15-kontrakt-og-opprydding.md) — refleksjonsnotat for økten om tiltak 14 og 15 venter på Thobias sine egne ord
+- [x ] 2026-12-03 [tiltak-14-15-kontrakt-og-opprydding](970-2026-12-03-19-21-30-tiltak-14-15-kontrakt-og-opprydding.md) — refleksjonsnotat for økten om tiltak 14 og 15 venter på Thobias sine egne ord (løst 2026-12-03)
