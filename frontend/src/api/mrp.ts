@@ -73,7 +73,10 @@ export type PastDueRelease = {
 
 export type MrpException = LeadTimeExceedsHorizon | PastDueRelease;
 
-/** Varene står i rekkefølgen fra AD-3 (`low_level_code`, `id`). */
+/**
+ * `items` er et objekt, så rekkefølgen backend sender varene i (AD-3), holder ikke: nøkler
+ * som ser ut som heltall, kommer først. Visningene sorterer selv.
+ */
 export type MrpResult = {
   items: Record<string, ItemResult>;
   exceptions: MrpException[];

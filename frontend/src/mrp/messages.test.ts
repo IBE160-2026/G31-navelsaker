@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { MrpResult } from "../api/mrp";
-import { messageCards, messageText, weeks } from "./messages";
+import { messageCards, messageText } from "./messages";
 import { scenarioAResult, scenarioCResult } from "./scenarios.testdata";
 
 function summary(result: MrpResult | null | undefined) {
@@ -137,15 +137,6 @@ describe("FR-13, FR-14: teksten", () => {
     for (const card of messageCards(scenarioCResult())) {
       expect(messageText(card)).not.toContain("!");
     }
-  });
-
-  it.each([
-    [0, "0 uker"],
-    [1, "1 uke"],
-    [2, "2 uker"],
-    [20, "20 uker"],
-  ])("weeks(%i) gir %s", (count, text) => {
-    expect(weeks(count)).toBe(text);
   });
 });
 

@@ -7,6 +7,7 @@
  * `exceptions` gir en tom liste.
  */
 import type { MrpResult } from "../api/mrp";
+import { compareText, weeks } from "./proposals";
 
 export type MessageTone = "danger" | "warning";
 
@@ -23,11 +24,6 @@ export type MessageCard = {
 };
 
 type Sortable = { card: MessageCard; rank: number; receiptWeek: number };
-
-/** Ukeantall med riktig tall: «1 uke», «9 uker». */
-export function weeks(count: number): string {
-  return count === 1 ? "1 uke" : `${count} uker`;
-}
 
 /** Hele setningen, varen og resten. */
 export function messageText(card: MessageCard): string {
@@ -92,9 +88,4 @@ export function messageCards(
     ...card,
     key: `${card.key}|${index}`,
   }));
-}
-
-function compareText(a: string, b: string): number {
-  if (a < b) return -1;
-  return a > b ? 1 : 0;
 }

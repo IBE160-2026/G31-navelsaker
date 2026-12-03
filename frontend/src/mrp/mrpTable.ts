@@ -10,8 +10,13 @@ import type {
   PastDueRequirement,
   WeekField,
 } from "../api/mrp";
-import { weeks } from "./messages";
-import { compareText, isPastDue, sourceLabel, weekLabel } from "./proposals";
+import {
+  compareText,
+  isPastDue,
+  sourceLabel,
+  weekLabel,
+  weeks,
+} from "./proposals";
 
 export type ListItem = { id: string; name: string };
 

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import type { MrpResult } from "../api/mrp";
 import { messageCards } from "./messages";
+import { itemPath } from "./mrpTable";
 import "./MessagesSection.css";
 
 const LIST_ID = "messages-list";
@@ -44,7 +45,7 @@ export function MessagesSection({ result }: { result: MrpResult }) {
             <li key={card.key} className={`card card--${card.tone}`}>
               <span className={`tag tag--${card.tone}`}>{card.tag}</span>
               <p>
-                <Link to={`/mrp/${encodeURIComponent(card.itemId)}`}>
+                <Link to={itemPath(card.itemId)}>
                   <strong>{card.itemLabel}</strong>
                 </Link>{" "}
                 {card.rest}

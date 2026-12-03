@@ -62,6 +62,11 @@ export function weekLabel(week: number): string {
   return week < 0 ? `u${MINUS}${-week}` : `u${week}`;
 }
 
+/** Ukeantall med riktig tall: «1 uke», «9 uker». */
+export function weeks(count: number): string {
+  return count === 1 ? "1 uke" : `${count} uker`;
+}
+
 /** Et forslag er forfalt når frigivelsesuka er før første planuke (≤ 0). */
 export function isPastDue(releaseWeek: number): boolean {
   return releaseWeek <= 0;
