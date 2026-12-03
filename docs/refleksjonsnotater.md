@@ -123,3 +123,7 @@ Jeg styrte arbeidet gjennom vedtak og valg mens KI-en skrev koden. Jeg tok tre v
 ## 2026-12-02 — Story 3.4: MRP-tabell per vare ([sesjonslogg](../.logs/thobias-navelsaker/972-2026-12-02-16-37-26-story-3-4-mrp-tabell-per-vare.md))
 
 Spec-gjennomgangen fant 19 funn før en underagent skrev koden ut fra specen alene, og kodegjennomgangen fant 16 nye funn etterpå, blant annet at KEEP_FOCUS ble liggende igjen i historikken. Det lærte meg at specen må være komplett når en underagent skal kode ut fra den, og at begge gjennomgangene trengs fordi de finner ulike feil.
+
+## 2026-12-03 — Retrospektiv av epic 3 ([sesjonslogg](../.logs/thobias-navelsaker/971-2026-12-03-10-48-10-retro-epic-3.md))
+
+Retroen fant den viktigste risikoen mellom storiene (R1), noe ingen gjennomgang av én enkelt story kunne se. KI-en tok også feil og endret anbefalingen om tiltak 16 først da jeg spurte direkte, så jeg lærte at jeg må be om en tydelig anbefaling og vurdere forslagene selv. Testen min i nettleseren fant dessuten ting som tre lag kodegjennomgang ikke fant.
