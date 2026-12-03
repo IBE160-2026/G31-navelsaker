@@ -10,11 +10,12 @@ import {
   scenarioCRun,
   scenarioDRun,
 } from "../mrp/scenarios.testdata";
-import type { ItemResult, MrpRun } from "./mrp";
+import { type ItemResult, isMrpRun, type MrpRun } from "./mrp";
 
 /**
- * Alle nøklene i `ItemResult`. `satisfies` gjør at kompileringen feiler hvis typen får et felt
- * som mangler her, eller omvendt. Testen under binder lista til fila.
+ * Alle nøklene i `ItemResult`. `satisfies` gjør at typesjekken i `npm run build` (`tsc -b`)
+ * feiler hvis typen får et felt som mangler her, eller omvendt. `npm test` typesjekker ikke.
+ * Testen under binder lista til fila.
  */
 const ITEM_KEYS = {
   name: true,
@@ -53,14 +54,18 @@ function deviations(run: MrpRun): string[] {
       ]);
     }
   }
-  return found
-    .filter(([, actual, expected]) => actual.join() !== expected.join())
-    .map(([where, actual]) => `${where}: ${actual.join(", ")}`);
+  return found.flatMap(([where, actual, expected]) => {
+    const missing = expected.filter((key) => !actual.includes(key));
+    const extra = actual.filter((key) => !expected.includes(key));
+    return missing.length || extra.length
+      ? [`${where}: mangler [${missing}], ekstra [${extra}]`]
+      : [];
+  });
 }
 
 describe("FR-9: kontrakten for en lagret kjøring (testdata/mrp-run-keys.json)", () => {
   it("typen ItemResult har nøklene i fila", () => {
-    expect(keys(ITEM_KEYS)).toEqual(contract.item);
+    expect(keys(ITEM_KEYS)).toEqual([...contract.item].sort());
   });
 
   it.each([
@@ -76,5 +81,38 @@ describe("FR-9: kontrakten for en lagret kjøring (testdata/mrp-run-keys.json)",
     expect(
       items.some((item) => (item.past_due_requirements ?? []).length > 0),
     ).toBe(true);
+  });
+});
+
+describe("FR-9: isMrpRun (R3)", () => {
+  const valid = () => scenarioARun(1);
+  const without = (field: string) => {
+    const run: Record<string, unknown> = { ...valid() };
+    delete run[field];
+    return run;
+  };
+  const withResult = (result: Record<string, unknown>) => ({
+    ...valid(),
+    result: { ...valid().result, ...result },
+  });
+
+  it("godtar en kjøring", () => {
+    expect(isMrpRun(valid())).toBe(true);
+  });
+
+  it.each([
+    ["null", null],
+    ["en liste", []],
+    ["en tekst", "<!doctype html>"],
+    ["id som tekst", { ...valid(), id: "1" }],
+    ["uten created_at", without("created_at")],
+    ["uten result", without("result")],
+    ["result som liste", { ...valid(), result: [] }],
+    ["items som liste", withResult({ items: [] })],
+    ["items som null", withResult({ items: null })],
+    ["uten exceptions", withResult({ exceptions: undefined })],
+    ["exceptions som objekt", withResult({ exceptions: {} })],
+  ])("avviser %s", (_, value) => {
+    expect(isMrpRun(value)).toBe(false);
   });
 });

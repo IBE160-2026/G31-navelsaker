@@ -102,24 +102,30 @@ def test_tiltak3_reads_are_in_one_transaction(app_client: TestClient) -> None:
 def test_tiltak3_concurrent_writers_wait_instead_of_failing(app_client: TestClient) -> None:
     """To transaksjoner som begge leser og så skriver, gir ikke «database is locked» (AD-6).
 
-    Med ``BEGIN IMMEDIATE`` tar hver transaksjon skrivelåsen ved start, så den andre venter til
-    den første er committet, i stedet for å feile når den skal skrive. Ventingen gjøres synlig
-    uten tråder og tidsbruk (tiltak 15 fra retrospektiven av epic 3, R4): en ekstra engine mot
-    samme fil med ``timeout=0`` får «database is locked» allerede ved første lesing mens den
-    første holder låsen. Med vanlig ``BEGIN`` ville den lesingen gått gjennom.
+    Med ``BEGIN IMMEDIATE`` tar hver transaksjon skrivelåsen ved start, og app-engine-en har en
+    ventetid (``busy_timeout``), så den andre venter til den første er committet, i stedet for
+    å feile når den skal skrive. Testen bruker ingen tråder eller tidsbruk (tiltak 15 fra
+    retrospektiven av epic 3, R4):
+
+    - app-engine-en venter: ``PRAGMA busy_timeout`` er større enn 0;
+    - låsen tas ved start: mens den første har lest, men ennå ikke skrevet, får en ekstra engine
+      mot samme fil med ``timeout=0`` «database is locked» ved første lesing. Med vanlig
+      ``BEGIN`` ville den lesingen gått gjennom;
+    - etter commit kan den andre lese det den første skrev, og skrive selv.
     """
     engine = app_client.app.state.engine
+    with engine.connect() as connection:
+        assert connection.exec_driver_sql("PRAGMA busy_timeout").scalar() > 0
     url = engine.url.update_query_dict({"timeout": "0"})
     other = make_engine(url.render_as_string(hide_password=False))
     try:
         other_sessions = make_sessionmaker(other)
         with app_client.app.state.sessionmaker.begin() as session:
             session.scalars(select(UserRow)).all()
-            session.add(UserRow(username="første", password_hash="x"))
-            session.flush()
             with pytest.raises(OperationalError, match="database is locked"):
                 with other_sessions.begin() as waiting:
                     waiting.scalars(select(UserRow)).all()
+            session.add(UserRow(username="første", password_hash="x"))
         with other_sessions.begin() as session:
             assert "første" in set(session.scalars(select(UserRow.username)))
             session.add(UserRow(username="andre", password_hash="x"))

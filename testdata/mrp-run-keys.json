@@ -1,7 +1,14 @@
 {
-  "description": "Kontrakten mellom backend og frontend for en lagret MRP-kjøring (tiltak 14 fra retrospektiven av epic 3, R1): nøkkelsettet for kjøringen, resultatet, hver vare og hver oppføring i past_due_requirements. Backendtesten sjekker ekte svar fra POST og GET /api/mrp-runs/latest mot fila, og frontendtesten sjekker testdataene og typen ItemResult. Endres bare i samme commit som _item_to_dict, ItemResult og scenarios.testdata.ts. Nøklene i planned_orders, exceptions og lot_sizing er med vilje ikke med: de er festet av fasittestene.",
-  "run": ["created_at", "id", "result"],
-  "result": ["exceptions", "items"],
+  "description": "Kontrakten mellom backend og frontend for en lagret MRP-kjøring (tiltak 14 fra retrospektiven av epic 3, R1): nøkkelsettet for kjøringen, resultatet, hver vare og hver oppføring i past_due_requirements, slik backend gir dem i dag. Kildene er MrpRunOut i api/mrp_runs.py (run), result_to_dict og _item_to_dict i mrp/run.py (result, item, past_due_requirement) i backend, og typene MrpRun, MrpResult og ItemResult i api/mrp.ts og testdataene i scenarios.testdata.ts i frontend. Fila endres bare i samme commit som disse. Backendtesten sjekker ekte svar fra POST og GET /api/mrp-runs/latest mot fila, og frontendtesten sjekker testdataene og typen ItemResult. Kjøringer lagret før story 3.2 mangler source, lead_time_weeks og lot_sizing, og kjøringer fra før 3.4 mangler past_due_requirements. Derfor er de feltene valgfrie i ItemResult. Nøklene i planned_orders, exceptions og lot_sizing er med vilje ikke med: de er festet av fasittestene.",
+  "run": [
+    "created_at",
+    "id",
+    "result"
+  ],
+  "result": [
+    "exceptions",
+    "items"
+  ],
   "item": [
     "gross_requirements",
     "lead_time_weeks",
@@ -19,5 +26,8 @@
     "source",
     "unit"
   ],
-  "past_due_requirement": ["parent", "quantity"]
+  "past_due_requirement": [
+    "parent",
+    "quantity"
+  ]
 }

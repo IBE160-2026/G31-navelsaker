@@ -350,24 +350,32 @@ describe("FR-16, FR-9: /forslag", () => {
     },
   );
 
-  it("POST gir 201 med index.html: feillinjen, ingen bekreftelse, forrige tabell står (R3)", async () => {
-    stubApi({
-      [LATEST]: () => json(200, scenarioARun(1)),
-      [RUNS]: () =>
-        new Response("<!doctype html><html></html>", { status: 201 }),
-    });
-    renderPage();
-    await screen.findByRole("heading", { name: "Bestillingsforslag (19)" });
+  it.each([
+    [
+      "index.html",
+      () => new Response("<!doctype html><html></html>", { status: 201 }),
+    ],
+    ["{}", () => json(201, {})],
+  ])(
+    "POST gir 201 med %s: feillinjen, ingen bekreftelse, forrige tabell står (R3)",
+    async (_, body) => {
+      stubApi({
+        [LATEST]: () => json(200, scenarioARun(1)),
+        [RUNS]: body,
+      });
+      renderPage();
+      await screen.findByRole("heading", { name: "Bestillingsforslag (19)" });
 
-    fireEvent.click(runButton());
+      fireEvent.click(runButton());
 
-    expect(await screen.findByText(SERVER_ERROR_TEXT)).toBeTruthy();
-    expect(screen.queryByText(/^MRP er kjørt/)).toBeNull();
-    expect(screen.queryByText("Henter …")).toBeNull();
-    expect(
-      screen.getByRole("heading", { name: "Bestillingsforslag (19)" }),
-    ).toBeTruthy();
-  });
+      expect(await screen.findByText(SERVER_ERROR_TEXT)).toBeTruthy();
+      expect(screen.queryByText(/^MRP er kjørt/)).toBeNull();
+      expect(screen.queryByText("Henter …")).toBeNull();
+      expect(
+        screen.getByRole("heading", { name: "Bestillingsforslag (19)" }),
+      ).toBeTruthy();
+    },
+  );
 
   it("401 på latest: til /logg-inn med meldingen om utløpt sesjon, uten feillinje", async () => {
     stubApi({

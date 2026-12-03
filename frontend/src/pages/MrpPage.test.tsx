@@ -558,6 +558,17 @@ describe("FR-15: ukjent vare og tilstander uten kjøring", () => {
     await screen.findByRole("region", { name: "MRP-tabell for PLT-900" });
     expect(screen.queryByText(SERVER_ERROR_TEXT)).toBeNull();
   });
+
+  it("latest gir 200 med index.html: feillinja med «Prøv igjen», ikke «Henter …» (R3)", async () => {
+    stubApi({
+      [LATEST]: () =>
+        new Response("<!doctype html><html></html>", { status: 200 }),
+    });
+    renderAt("/mrp/PLT-900");
+    expect(await screen.findByText(SERVER_ERROR_TEXT)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Prøv igjen" })).toBeTruthy();
+    expect(screen.queryByText("Henter …")).toBeNull();
+  });
 });
 
 describe("FR-15, FR-9: ny kjøring", () => {

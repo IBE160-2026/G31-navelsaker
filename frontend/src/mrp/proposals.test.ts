@@ -125,7 +125,7 @@ describe("FR-16: ukeetikett og forfalte forslag", () => {
   });
 });
 
-describe("FR-13, FR-15: ukeantall", () => {
+describe("FR-13, FR-14, FR-15: ukeantall", () => {
   it.each([
     [0, "0 uker"],
     [1, "1 uke"],

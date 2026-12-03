@@ -146,9 +146,9 @@ def test_fr9_api_keys_match_contract(
     assert latest.status_code == 200, latest.text
     for run in (created.json(), latest.json()):
         assert _contract_deviations(run, run_keys) == []
-    if scenario == "D":
-        items = created.json()["result"]["items"].values()
-        assert any(item["past_due_requirements"] for item in items)
+        if scenario == "D":
+            items = run["result"]["items"].values()
+            assert any(item["past_due_requirements"] for item in items)
 
 
 def test_fr9_same_input_gives_identical_result_json(logged_in_client: TestClient) -> None:

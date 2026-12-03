@@ -95,7 +95,9 @@ function isObject(value: unknown): value is Record<string, unknown> {
 
 /**
  * Om et svar ser ut som en kjøring: tall `id`, tekst `created_at`, og `result` med objektet
- * `items` og lista `exceptions`. Varene sjekkes ikke enkeltvis, det gjør kontraktstesten.
+ * `items` og lista `exceptions`. Hver vare sjekkes ikke: backend gir alltid hele varer, og
+ * kontraktstesten i backend sjekker det. Sjekken fanger bare svar som ikke er en kjøring i det
+ * hele tatt, som `index.html` fra en feil satt opp proxy.
  */
 export function isMrpRun(value: unknown): value is MrpRun {
   return (
