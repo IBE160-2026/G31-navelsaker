@@ -29,7 +29,6 @@ from rbe.mrp import (
 from rbe.mrp.run import WEEK_FIELDS, _ordered
 
 INPUT_KEYS = {"name", "source", "unit", "lead_time_weeks", "on_hand", "lot_sizing"}
-EXTRA_KEYS = INPUT_KEYS | {"past_due_requirements"}
 
 
 def _item(item_id: str) -> Item:
@@ -65,12 +64,17 @@ def test_fr10_scenario_a_item_order(scenario_a: MrpInput) -> None:
     ]
 
 
-def test_ad2_json_shape_matches_fasit(scenario_a: MrpInput, expected: dict[str, Any]) -> None:
+def test_ad2_json_shape_matches_fasit(
+    scenario_a: MrpInput, expected: dict[str, Any], run_keys: dict[str, set[str]]
+) -> None:
+    """Nøklene per vare er de samme som i kontraktsfila ``testdata/mrp-run-keys.json``, og
+    fasitfeltene er med (tiltak 14 fra retrospektiven av epic 3)."""
     d = result_to_dict(run_mrp(scenario_a))
-    assert set(d) == {"items", "exceptions"}
+    assert set(d) == run_keys["result"]
     weeks = scenario_a.horizon.weeks
     for item_id, values in d["items"].items():
-        assert set(values) == set(expected["A"]["items"][item_id]) | EXTRA_KEYS, item_id
+        assert set(values) == run_keys["item"], item_id
+        assert set(expected["A"]["items"][item_id]) <= run_keys["item"], item_id
         for field, value in values.items():
             if field in WEEK_FIELDS:
                 assert len(value) == weeks, (item_id, field)

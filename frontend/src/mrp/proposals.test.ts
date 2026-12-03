@@ -10,6 +10,7 @@ import {
   SERVER_ERROR_TEXT,
   sourceLabel,
   weekLabel,
+  weeks,
 } from "./proposals";
 import { scenarioARun } from "./scenarios.testdata";
 
@@ -121,6 +122,17 @@ describe("FR-16: ukeetikett og forfalte forslag", () => {
     [1, false],
   ])("frigivelse i uke %i er forfalt: %s", (week, pastDue) => {
     expect(isPastDue(week)).toBe(pastDue);
+  });
+});
+
+describe("FR-13, FR-14, FR-15: ukeantall", () => {
+  it.each([
+    [0, "0 uker"],
+    [1, "1 uke"],
+    [2, "2 uker"],
+    [20, "20 uker"],
+  ])("weeks(%i) gir %s", (count, text) => {
+    expect(weeks(count)).toBe(text);
   });
 });
 

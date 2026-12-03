@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-24-2026 15:36
-last_updated: 12-03-2026 10:46
+last_updated: 12-03-2026 19:20
 project: Red Ball Express
 project_key: NOKEY
 tracking_system: file-system
@@ -175,7 +175,7 @@ action_items:
       et ekte POST /api/mrp-runs-svar mot en felles fil som også frontendtestene sjekker
       (R1)"
     owner: "Claude"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-3-retro-2026-12-03.md"
   - id: "epic-3-retro-item-15-rydd-opp-etter-grensene-mellom-storiene"
     epic: 3
@@ -183,7 +183,7 @@ action_items:
       weeks sammen med de andre hjelperne, kommentaren i api/mrp.ts, feillinje i useLatestRun
       og hendelse i stedet for sleep i test (e) (V3, V5, R3, R4)"
     owner: "Claude"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-3-retro-2026-12-03.md"
   - id: "epic-3-retro-item-16-ta-inn-i-specen-for-5-2-at-kjørestatusen"
     epic: 3

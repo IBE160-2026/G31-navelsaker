@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { MessagesSection } from "../mrp/MessagesSection";
+import { itemPath } from "../mrp/mrpTable";
 import {
   isPastDue,
   type ProposalRow,
@@ -73,7 +74,7 @@ function ProposalsTable({ rows }: { rows: ProposalRow[] }) {
           <tr key={`${row.itemId}|${row.receiptWeek}|${row.releaseWeek}`}>
             <td className="proposals__change" />
             <td>
-              <Link to={`/mrp/${encodeURIComponent(row.itemId)}`}>
+              <Link to={itemPath(row.itemId)}>
                 <strong>{row.itemId}</strong> {row.name}
               </Link>
             </td>

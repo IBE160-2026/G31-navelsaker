@@ -12,6 +12,8 @@ type Scenario = keyof typeof expected.scenarios;
 /**
  * Kjøringen for et scenario. `onHand` overstyrer lageret for varene som scenarioet endrer
  * (C: GIR-220 = 0). `exceptions` står i fasitens rekkefølge, som ikke er kjernens.
+ * `past_due_requirements` er tom, som i backend når ingen forelder har forfalte forslag. D
+ * overstyrer den. Nøklene sjekkes mot `testdata/mrp-run-keys.json` (`mrp.contract.test.ts`).
  */
 function scenarioResult(
   scenario: Scenario,
@@ -29,6 +31,7 @@ function scenarioResult(
       lead_time_weeks: raw.lead_time_weeks,
       on_hand: onHand[id] ?? raw.on_hand,
       lot_sizing: raw.lot_sizing as ItemResult["lot_sizing"],
+      past_due_requirements: [],
       ...structuredClone(values),
     };
   }
