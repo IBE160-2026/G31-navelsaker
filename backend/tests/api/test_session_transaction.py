@@ -5,8 +5,6 @@ storyene. Rutene bruker ``DbSession`` som de virkelige rutene. Ingen innlogging 
 rutene tas med uten ``require_user`` på denne ene appen.
 """
 
-import threading
-import time
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -14,10 +12,12 @@ import pytest
 from fastapi import APIRouter, HTTPException
 from fastapi.testclient import TestClient
 from sqlalchemy import select, text
+from sqlalchemy.exc import OperationalError
 
 from rbe.api.deps import DbSession
 from rbe.config import Settings, get_settings
 from rbe.db.models import MpsLineRow, UserRow
+from rbe.db.session import make_engine, make_sessionmaker
 from rbe.main import create_app
 
 router = APIRouter(prefix="/api/test")
@@ -100,33 +100,29 @@ def test_tiltak3_reads_are_in_one_transaction(app_client: TestClient) -> None:
 
 
 def test_tiltak3_concurrent_writers_wait_instead_of_failing(app_client: TestClient) -> None:
-    """To transaksjoner som begge leser og så skriver, gir ikke «database is locked».
+    """To transaksjoner som begge leser og så skriver, gir ikke «database is locked» (AD-6).
 
-    Den andre starter mens den første holder transaksjonen åpen, og venter til den er committet
-    (``BEGIN IMMEDIATE``). Med en vanlig ``BEGIN`` ville den andre feilet med en gang.
+    Med ``BEGIN IMMEDIATE`` tar hver transaksjon skrivelåsen ved start, så den andre venter til
+    den første er committet, i stedet for å feile når den skal skrive. Ventingen gjøres synlig
+    uten tråder og tidsbruk (tiltak 15 fra retrospektiven av epic 3, R4): en ekstra engine mot
+    samme fil med ``timeout=0`` får «database is locked» allerede ved første lesing mens den
+    første holder låsen. Med vanlig ``BEGIN`` ville den lesingen gått gjennom.
     """
-    sessions = app_client.app.state.sessionmaker
-    first_has_written = threading.Event()
-    errors: list[BaseException] = []
-
-    def second() -> None:
-        first_has_written.wait()
-        try:
-            with sessions.begin() as session:
-                session.scalars(select(UserRow)).all()
-                session.add(UserRow(username="andre", password_hash="x"))
-        except BaseException as error:  # Feilen sjekkes etter join.
-            errors.append(error)
-
-    thread = threading.Thread(target=second)
-    thread.start()
-    with sessions.begin() as session:
-        session.scalars(select(UserRow)).all()
-        session.add(UserRow(username="første", password_hash="x"))
-        session.flush()
-        first_has_written.set()
-        time.sleep(0.3)  # Den andre forsøker å starte mens denne er åpen.
-    thread.join(timeout=10)
-    assert not thread.is_alive()
-    assert errors == []
+    engine = app_client.app.state.engine
+    url = engine.url.update_query_dict({"timeout": "0"})
+    other = make_engine(url.render_as_string(hide_password=False))
+    try:
+        other_sessions = make_sessionmaker(other)
+        with app_client.app.state.sessionmaker.begin() as session:
+            session.scalars(select(UserRow)).all()
+            session.add(UserRow(username="første", password_hash="x"))
+            session.flush()
+            with pytest.raises(OperationalError, match="database is locked"):
+                with other_sessions.begin() as waiting:
+                    waiting.scalars(select(UserRow)).all()
+        with other_sessions.begin() as session:
+            assert "første" in set(session.scalars(select(UserRow.username)))
+            session.add(UserRow(username="andre", password_hash="x"))
+    finally:
+        other.dispose()
     assert {"første", "andre"} <= _usernames(app_client)
