@@ -109,6 +109,48 @@ def test_fr15_api_result_has_past_due_requirements(
     assert json.loads(_runs(logged_in_client)[-1].result_json) == result
 
 
+def _contract_deviations(run: dict[str, Any], run_keys: dict[str, set[str]]) -> list[str]:
+    """Nøkler i kjøringen som avviker fra kontraktsfila, som tekst per sted."""
+    found: list[tuple[str, set[str], set[str]]] = [
+        ("kjøring", set(run), run_keys["run"]),
+        ("resultat", set(run["result"]), run_keys["result"]),
+    ]
+    for item_id, item in run["result"]["items"].items():
+        found.append((item_id, set(item), run_keys["item"]))
+        where = f"{item_id}.past_due_requirements"
+        for requirement in item.get("past_due_requirements", []):
+            found.append((where, set(requirement), run_keys["past_due_requirement"]))
+    return [
+        f"{where}: mangler {sorted(expected - actual)}, ekstra {sorted(actual - expected)}"
+        for where, actual, expected in found
+        if actual != expected
+    ]
+
+
+@pytest.mark.parametrize("scenario", SCENARIOS, ids=[f"{s}-FR-9-kontrakt" for s in SCENARIOS])
+def test_fr9_api_keys_match_contract(
+    scenario: str,
+    logged_in_client: TestClient,
+    input_path: Path,
+    run_keys: dict[str, set[str]],
+) -> None:
+    """Tiltak 14 fra retrospektiven av epic 3 (R1): nøklene i svaret fra ``POST`` og ``latest``
+    er de samme som i ``testdata/mrp-run-keys.json``, som frontendtestene også sjekker mot.
+
+    I D kreves minst én oppføring i ``past_due_requirements``, så den delen ikke er tom.
+    """
+    _load_scenario(logged_in_client, input_path, scenario)
+    created = logged_in_client.post(RUNS)
+    assert created.status_code == 201, created.text
+    latest = logged_in_client.get(LATEST)
+    assert latest.status_code == 200, latest.text
+    for run in (created.json(), latest.json()):
+        assert _contract_deviations(run, run_keys) == []
+    if scenario == "D":
+        items = created.json()["result"]["items"].values()
+        assert any(item["past_due_requirements"] for item in items)
+
+
 def test_fr9_same_input_gives_identical_result_json(logged_in_client: TestClient) -> None:
     """To kjøringer på samme inndata gir to rader med tegn for tegn lik ``result_json``."""
     first = logged_in_client.post(RUNS)

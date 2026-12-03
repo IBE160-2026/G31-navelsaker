@@ -2,8 +2,10 @@
 
 Fixturene ``client`` og ``logged_in_client`` gir appen mot en midlertidig database (AD-8).
 Fasitstien har én kilde her (``FIXTURE_DIR``, AD-4), og ``scenario_a`` gir inndataene for
-scenario A én gang per modul. ``pytest_generate_tests`` lager ett fasittilfelle per scenario ×
-FR × vare × felt for tester som tar argumentet ``fasit_case``.
+scenario A én gang per modul. ``run_keys`` gir kontrakten for en lagret kjøring
+(``testdata/mrp-run-keys.json``, tiltak 14 fra retrospektiven av epic 3).
+``pytest_generate_tests`` lager ett fasittilfelle per scenario × FR × vare × felt for tester
+som tar argumentet ``fasit_case``.
 FR-nummeret kommer fra modulens ``FIELD_FR``, eller fra ``fasit_fr`` hvis modulen har den.
 Krokene ``pytest_runtest_makereport`` og ``pytest_collectreport`` gjør alle skip og xfail til
 feil (SM-1), så en test som ikke sjekker noe, ikke kan stå som grønn.
@@ -138,6 +140,14 @@ def expected() -> dict[str, Any]:
 def input_path(fixture_dir: Path) -> Path:
     """Stien til ``input.json`` i fasiten (AD-4)."""
     return fixture_dir / "input.json"
+
+
+@pytest.fixture(scope="session")
+def run_keys(fixture_dir: Path) -> dict[str, set[str]]:
+    """Nøkkelsettene i ``testdata/mrp-run-keys.json``: kontrakten mellom backend og frontend
+    for en lagret kjøring (tiltak 14 fra retrospektiven av epic 3, R1)."""
+    data = json.loads((fixture_dir.parent / "mrp-run-keys.json").read_text(encoding="utf-8"))
+    return {name: set(keys) for name, keys in data.items() if name != "description"}
 
 
 @pytest.fixture(scope="module")

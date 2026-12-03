@@ -1,0 +1,23 @@
+{
+  "description": "Kontrakten mellom backend og frontend for en lagret MRP-kjøring (tiltak 14 fra retrospektiven av epic 3, R1): nøkkelsettet for kjøringen, resultatet, hver vare og hver oppføring i past_due_requirements. Backendtesten sjekker ekte svar fra POST og GET /api/mrp-runs/latest mot fila, og frontendtesten sjekker testdataene og typen ItemResult. Endres bare i samme commit som _item_to_dict, ItemResult og scenarios.testdata.ts. Nøklene i planned_orders, exceptions og lot_sizing er med vilje ikke med: de er festet av fasittestene.",
+  "run": ["created_at", "id", "result"],
+  "result": ["exceptions", "items"],
+  "item": [
+    "gross_requirements",
+    "lead_time_weeks",
+    "lot_sizing",
+    "low_level_code",
+    "name",
+    "net_requirements",
+    "on_hand",
+    "past_due_requirements",
+    "planned_order_receipts",
+    "planned_order_releases",
+    "planned_orders",
+    "projected_on_hand",
+    "scheduled_receipts",
+    "source",
+    "unit"
+  ],
+  "past_due_requirement": ["parent", "quantity"]
+}
