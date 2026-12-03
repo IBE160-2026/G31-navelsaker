@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-24-2026 15:36
-last_updated: 12-02-2026 16:36
+last_updated: 12-03-2026 10:46
 project: Red Ball Express
 project_key: NOKEY
 tracking_system: file-system
@@ -53,12 +53,12 @@ development_status:
   2-5-skalatest-med-generert-bom: done
   epic-2-retrospective: done
 
-  epic-3: in-progress
+  epic-3: done
   3-1-kjør-mrp-og-lagre-kjøringen: done
   3-2-kjør-mrp-og-bestillingsforslag: done
   3-3-meldinger-med-norsk-tekst: done
-  3-4-mrp-tabell-per-vare: review
-  epic-3-retrospective: optional
+  3-4-mrp-tabell-per-vare: done
+  epic-3-retrospective: done
 
   epic-4: backlog
   4-1-api-for-mps-åpne-ordre-og-lagerbeholdning-med-validering: backlog
@@ -132,7 +132,7 @@ action_items:
     epic: 1
     action: "Spre arbeidet over flere dager og lag én loggcommit per story (P1, V7)"
     owner: "Thobias og Claude"
-    status: in-progress
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-1-retro-2026-11-27.md"
   - id: "epic-1-retro-item-9-skriv-to-tre-setninger-med-egne-erfaring"
     epic: 1
@@ -169,3 +169,40 @@ action_items:
     owner: "Claude"
     status: open
     ref: "_bmad-output/implementation-artifacts/epic-2-retro-2026-11-28.md"
+  - id: "epic-3-retro-item-14-test-kontrakten-mellom-backend-og-fronte"
+    epic: 3
+    action: "Test kontrakten mellom backend og frontend: nøkkelsettet per vare fra
+      et ekte POST /api/mrp-runs-svar mot en felles fil som også frontendtestene sjekker
+      (R1)"
+    owner: "Claude"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-3-retro-2026-12-03.md"
+  - id: "epic-3-retro-item-15-rydd-opp-etter-grensene-mellom-storiene"
+    epic: 3
+    action: "Rydd opp etter grensene mellom storiene: itemPath i alle lenker, én compareText,
+      weeks sammen med de andre hjelperne, kommentaren i api/mrp.ts, feillinje i useLatestRun
+      og hendelse i stedet for sleep i test (e) (V3, V5, R3, R4)"
+    owner: "Claude"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-3-retro-2026-12-03.md"
+  - id: "epic-3-retro-item-16-ta-inn-i-specen-for-5-2-at-kjørestatusen"
+    epic: 3
+    action: "Ta inn i specen for 5.2 at kjørestatusen eies over rutene, og avgjør
+      om bekreftelse og feillinje skal stå når en annen vare velges (R2, V4)"
+    owner: "Claude, Thobias velger"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-3-retro-2026-12-03.md"
+  - id: "epic-3-retro-item-17-skriv-et-vedtak-først-når-thobias-har-sv"
+    epic: 3
+    action: "Skriv et vedtak først når Thobias har svart, og en årsak bare når kilden
+      viser den (P5)"
+    owner: "Claude"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-3-retro-2026-12-03.md"
+  - id: "epic-3-retro-item-18-start-backend-og-frontend-selv-før-thobi"
+    epic: 3
+    action: "Start backend og frontend selv før Thobias skal gjennomføre stegene i
+      testplanen i nettleseren (P6)"
+    owner: "Claude"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-3-retro-2026-12-03.md"
