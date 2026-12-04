@@ -196,7 +196,7 @@ def test_fr8_detail_matches_contract_file(logged_in_client: TestClient, fixture_
     response = logged_in_client.put(f"/api/mps-lines/{line['id']}", json=body)
     assert response.status_code == 422, response.text
     detail = response.json()["detail"]
-    assert all(sorted(error) == contract["keys"] for error in detail), detail
+    assert all(sorted(error) == sorted(contract["keys"]) for error in detail), detail
     assert detail == contract["example"]
 
 

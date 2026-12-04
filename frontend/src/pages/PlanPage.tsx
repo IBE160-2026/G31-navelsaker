@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router";
 import {
   createMpsLine,
   createScheduledReceipt,
@@ -14,6 +15,7 @@ import {
   replaceScheduledReceipt,
   type ScheduledReceipt,
 } from "../api/plan";
+import { itemPath } from "../mrp/mrpTable";
 import { errorText, weekLabel } from "../mrp/proposals";
 import { RunPanel } from "../mrp/RunPanel";
 import { useLatestRun } from "../mrp/useLatestRun";
@@ -79,11 +81,9 @@ export function PlanPage() {
 
   useEffect(() => {
     if (focusId === null) return;
-    const element = document.getElementById(focusId);
-    if (element) {
-      element.focus();
-      setFocusId(null);
-    }
+    // Nullstilles også når elementet mangler (henting feilet), så fokus ikke hopper senere.
+    document.getElementById(focusId)?.focus();
+    setFocusId(null);
   });
 
   /** Henter én tabell på nytt etter lagring eller sletting. */
@@ -91,6 +91,7 @@ export function PlanPage() {
     try {
       const rows = await LOADERS[table]();
       setData((current) => current && { ...current, [table]: rows });
+      setLoadError(null);
     } catch (caught: unknown) {
       setLoadError(errorText(caught));
     }
@@ -167,6 +168,11 @@ export function PlanPage() {
     );
   }
 
+  /** Varen som lenke til MRP-tabellen, i radene som vises (epic 4, UX). */
+  function itemLink(id: string) {
+    return <Link to={itemPath(id)}>{itemLabel(id)}</Link>;
+  }
+
   function actions(
     table: Table,
     key: string,
@@ -183,6 +189,9 @@ export function PlanPage() {
             className="button-text"
             type="button"
             onClick={() => void confirmDelete(table, remove)}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") cancelDelete();
+            }}
           >
             Ja
           </button>
@@ -233,7 +242,7 @@ export function PlanPage() {
   function deleteErrorRow(table: Table, key: string, columns: number) {
     if (deleteError === null || !isActive(table, key, "delete")) return null;
     return (
-      <tr className="plan__row-error">
+      <tr key={`${key}-error`} className="plan__row-error">
         <td colSpan={columns}>
           <p className="error-banner" role="alert">
             {deleteError}
@@ -379,7 +388,7 @@ export function PlanPage() {
     const prompt = `Slette åpen ordre for ${receipt.item} i ${weekLabel(receipt.week)}?`;
     return [
       <tr key={key}>
-        <td>{itemLabel(receipt.item)}</td>
+        <td>{itemLink(receipt.item)}</td>
         <td>{weekLabel(receipt.week)}</td>
         <td className="numeric">{receipt.quantity}</td>
         {actions("receipts", key, prompt, () =>
@@ -461,7 +470,7 @@ export function PlanPage() {
     }
     return (
       <tr key={key}>
-        <td>{itemLabel(item.id)}</td>
+        <td>{itemLink(item.id)}</td>
         <td className="numeric">{item.on_hand}</td>
         {actions("items", key, null, null)}
       </tr>

@@ -98,10 +98,15 @@ export function EditRow({
     }
   }
 
+  /** Avbryt virker ikke mens raden lagrer, ellers kunne et sent svar lukke en annen rad. */
+  function cancel() {
+    if (!savingRef.current) onCancel();
+  }
+
   function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
     if (event.key === "Escape") {
       event.preventDefault();
-      onCancel();
+      cancel();
     } else if (
       event.key === "Enter" &&
       !(event.currentTarget instanceof HTMLButtonElement)
@@ -194,7 +199,8 @@ export function EditRow({
           <button
             className="button-secondary plan__button"
             type="button"
-            onClick={onCancel}
+            aria-disabled={saving}
+            onClick={cancel}
             onKeyDown={handleKeyDown}
           >
             Avbryt
@@ -204,7 +210,7 @@ export function EditRow({
       {rowError !== null && (
         <tr className="plan__row-error">
           <td colSpan={cells.length + 1}>
-            <p id={rowErrorId} className="error-banner">
+            <p id={rowErrorId} className="error-banner" role="alert">
               {rowError}
             </p>
           </td>

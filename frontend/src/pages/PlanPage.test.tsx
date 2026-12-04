@@ -43,6 +43,8 @@ function fakeApi(
     mps?: MpsLine[];
     receipts?: ScheduledReceipt[];
     override?: Override;
+    /** Venter med å svare på et kall til løftet er innfridd. */
+    delay?: (call: Call) => Promise<void> | undefined;
   } = {},
 ) {
   const items: Item[] = [
@@ -112,13 +114,21 @@ function fakeApi(
         body: init?.body ? JSON.parse(String(init.body)) : undefined,
       };
       calls.push(call);
+      await options.delay?.(call);
       return options.override?.(call) ?? handle(call);
     }),
   );
-  /** De skrivende kallene, som «METODE sti». */
-  const writes = () =>
-    calls.filter((call) => call.method !== "GET").map((call) => call);
+  /** De skrivende kallene, med metode, sti og kropp. */
+  const writes = () => calls.filter((call) => call.method !== "GET");
   return { calls, writes };
+}
+
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((done) => {
+    resolve = done;
+  });
+  return { promise, resolve };
 }
 
 function item(id: string, name: string, onHand: number): Item {
@@ -305,6 +315,56 @@ describe("FR-5–FR-7: /plan", () => {
     expect(document.activeElement).toBe(button(rowOf("Byggenr. 2"), "Endre"));
   });
 
+  it("«Avbryt» på en rad som finnes: ingen kall, opprinnelig verdi og fokus til «Endre»", async () => {
+    const api = fakeApi();
+    await renderPage();
+    fireEvent.click(button(rowOf("Gir og propellanlegg"), "Endre"));
+    type("Beholdning for GIR-220", "7");
+    fireEvent.click(button(itemsSection(), "Avbryt"));
+    expect(api.writes()).toEqual([]);
+    const row = rowOf("Gir og propellanlegg");
+    expect(row.textContent).toContain("1");
+    expect(row.textContent).not.toContain("7");
+    expect(document.activeElement).toBe(button(row, "Endre"));
+  });
+
+  it("mens raden lagrer: Esc og «Avbryt» gjør ingenting, og dobbel Enter gir ett kall", async () => {
+    const pending = deferred<void>();
+    const api = fakeApi({
+      delay: ({ method }) => (method === "PUT" ? pending.promise : undefined),
+    });
+    await renderPage();
+    fireEvent.click(button(rowOf("Byggenr. 2"), "Endre"));
+    type("Leveringsuke for byggenr. 2", "14");
+    await press("Leveringsuke for byggenr. 2", "Enter");
+    await press("Leveringsuke for byggenr. 2", "Enter");
+    await press("Leveringsuke for byggenr. 2", "Escape");
+    fireEvent.click(button(mpsSection(), "Avbryt"));
+    expect(field("Leveringsuke for byggenr. 2").value).toBe("14");
+    await act(async () => pending.resolve());
+    await waitFor(() =>
+      expect(within(mpsSection()).getByText("✓ Lagret.")).toBeTruthy(),
+    );
+    expect(api.writes().filter((call) => call.method === "PUT")).toHaveLength(
+      1,
+    );
+    expect(rowOf("Byggenr. 2").textContent).toContain("u14");
+  });
+
+  it("varene i visningen lenker til MRP-tabellen", async () => {
+    fakeApi();
+    await renderPage();
+    const link = within(
+      rowOf("Hovedmotor (import)", receiptsSection),
+    ).getByRole("link");
+    expect(link.getAttribute("href")).toBe("/mrp/MOT-210");
+    expect(
+      within(rowOf("Gir og propellanlegg", itemsSection))
+        .getByRole("link")
+        .getAttribute("href"),
+    ).toBe("/mrp/GIR-220");
+  });
+
   it("en avbrutt ny rad forsvinner, og fokus går til «+ Legg til …»", async () => {
     fakeApi({ receipts: [] });
     await renderPage();
@@ -381,18 +441,63 @@ describe("FR-8, UX-DR15: feil ved lagring", () => {
     expect(document.activeElement).toBe(field("Leveringsuke for byggenr. 2"));
   });
 
-  it("ikke heltall: «1,5» og tomt felt sendes som tekst, så backend avgjør", async () => {
-    const api = fakeApi({
+  it.each(["1,5", "abc", ""])(
+    "ikke heltall: «%s» sendes som tekst, så backend avgjør",
+    async (value) => {
+      const api = fakeApi({
+        override: ({ method }) =>
+          method === "PUT"
+            ? invalid(["week", "Må være et heltall."])
+            : undefined,
+      });
+      await renderPage();
+      fireEvent.click(button(rowOf("Byggenr. 2"), "Endre"));
+      type("Leveringsuke for byggenr. 2", value);
+      await press("Leveringsuke for byggenr. 2", "Enter");
+      expect(api.writes()[0].body).toMatchObject({ week: value });
+      expect(screen.getByText("Må være et heltall.")).toBeTruthy();
+    },
+  );
+
+  it("feil på et felt som ikke er i raden står i feillinja, og fokus går til første felt", async () => {
+    fakeApi({
       override: ({ method }) =>
-        method === "PUT" ? invalid(["week", "Må være et heltall."]) : undefined,
+        method === "POST"
+          ? invalid(["item", "Hovedplanen kan bare gjelde RBE-000."])
+          : undefined,
     });
     await renderPage();
-    fireEvent.click(button(rowOf("Byggenr. 2"), "Endre"));
-    type("Leveringsuke for byggenr. 2", "1,5");
-    type("Antall for byggenr. 2", "");
-    await press("Leveringsuke for byggenr. 2", "Enter");
-    expect(api.writes()[0].body).toMatchObject({ week: "1,5", quantity: "" });
-    expect(screen.getByText("Må være et heltall.")).toBeTruthy();
+    fireEvent.click(button(mpsSection(), "+ Legg til byggenummer"));
+    type("Leveringsuke for ny linje", "10");
+    field("Leveringsuke for ny linje").focus();
+    await press("Leveringsuke for ny linje", "Enter");
+    const message = screen.getByRole("alert");
+    expect(message.textContent).toBe("Hovedplanen kan bare gjelde RBE-000.");
+    const first = field("Byggenummer for ny linje");
+    expect(first.getAttribute("aria-describedby")).toBe(message.id);
+    expect(document.activeElement).toBe(first);
+  });
+
+  it("henting som feiler etter lagring: lagret, feillinje øverst og ingen ny POST", async () => {
+    let posted = false;
+    const api = fakeApi({
+      receipts: [],
+      override: ({ method, path }) => {
+        if (method === "POST") posted = true;
+        return posted && method === "GET" && path === "/api/scheduled-receipts"
+          ? json(500, {})
+          : undefined;
+      },
+    });
+    await renderPage();
+    fireEvent.click(button(receiptsSection(), "+ Legg til åpen ordre"));
+    type("Mottak for ny åpen ordre", "5");
+    type("Antall for ny åpen ordre", "2");
+    await press("Antall for ny åpen ordre", "Enter");
+    expect(within(receiptsSection()).getByText("✓ Lagret.")).toBeTruthy();
+    expect(screen.queryByLabelText("Mottak for ny åpen ordre")).toBeNull();
+    expect(screen.getByRole("button", { name: "Prøv igjen" })).toBeTruthy();
+    expect(api.writes()).toHaveLength(1);
   });
 
   it("duplikat byggenummer står under byggenummeret i en ny rad", async () => {
@@ -452,8 +557,11 @@ describe("FR-8, UX-DR15: feil ved lagring", () => {
     });
     await renderPage();
     fireEvent.click(button(rowOf("Byggenr. 2"), "Endre"));
-    await press("Leveringsuke for byggenr. 2", "Enter");
+    type("Antall for byggenr. 2", "4");
+    await press("Antall for byggenr. 2", "Enter");
     expect(screen.getByText(SERVER_ERROR_TEXT)).toBeTruthy();
+    expect(field("Antall for byggenr. 2").value).toBe("4");
+    expect(document.activeElement).toBe(field("Leveringsuke for byggenr. 2"));
   });
 });
 
@@ -465,6 +573,15 @@ describe("FR-5, FR-7: sletting", () => {
     expect(rowOf("Byggenr. 2").textContent).toContain("Slette byggenr. 2?");
     expect(document.activeElement).toBe(button(rowOf("Byggenr. 2"), "Nei"));
     fireEvent.click(button(rowOf("Byggenr. 2"), "Nei"));
+    expect(api.writes()).toEqual([]);
+    expect(document.activeElement).toBe(button(rowOf("Byggenr. 2"), "Slett"));
+  });
+
+  it("Esc fra «Ja» avbryter slettingen", async () => {
+    const api = fakeApi();
+    await renderPage();
+    fireEvent.click(button(rowOf("Byggenr. 2"), "Slett"));
+    fireEvent.keyDown(button(rowOf("Byggenr. 2"), "Ja"), { key: "Escape" });
     expect(api.writes()).toEqual([]);
     expect(document.activeElement).toBe(button(rowOf("Byggenr. 2"), "Slett"));
   });
@@ -562,6 +679,29 @@ describe("UX-DR17: bekreftelsen", () => {
     expect(within(mpsSection()).queryByText("✓ Lagret.")).toBeTruthy();
     await act(async () => {
       vi.advanceTimersByTime(200);
+    });
+    await waitFor(() =>
+      expect(within(mpsSection()).queryByText("✓ Lagret.")).toBeNull(),
+    );
+  });
+
+  it("en ny bekreftelse starter tiden på nytt", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    fakeApi();
+    await renderPage();
+    fireEvent.click(button(rowOf("Byggenr. 2"), "Endre"));
+    await press("Leveringsuke for byggenr. 2", "Enter");
+    await act(async () => {
+      vi.advanceTimersByTime(4000);
+    });
+    fireEvent.click(button(rowOf("Byggenr. 1"), "Endre"));
+    await press("Leveringsuke for byggenr. 1", "Enter");
+    await act(async () => {
+      vi.advanceTimersByTime(4000);
+    });
+    expect(within(mpsSection()).queryByText("✓ Lagret.")).toBeTruthy();
+    await act(async () => {
+      vi.advanceTimersByTime(1100);
     });
     await waitFor(() =>
       expect(within(mpsSection()).queryByText("✓ Lagret.")).toBeNull(),
