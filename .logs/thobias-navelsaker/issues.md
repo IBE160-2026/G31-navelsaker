@@ -75,4 +75,4 @@
 - [x] 2026-12-03 [tiltak-14-15-kontrakt-og-opprydding](970-2026-12-03-19-21-30-tiltak-14-15-kontrakt-og-opprydding.md) — refleksjonsnotat for økten om tiltak 14 og 15 venter på Thobias sine egne ord (løst 2026-12-03)
 - [ ] 2026-12-04 [story-4-1-api-for-inndata](969-2026-12-04-12-03-48-story-4-1-api-for-inndata.md) — flett PR #26 med merge-commit, og sett 4.1 til done i spec-commiten for 4.2
 - [ ] 2026-12-04 [story-4-1-api-for-inndata](969-2026-12-04-12-03-48-story-4-1-api-for-inndata.md) — specen for 4.2: les loc og msg fra 422-lista i stedet for JSON-teksten fra detailOf i client.ts, med kontrakttest for formen, og send note på PUT for åpne ordre (Thobias sin observasjon i PR #26, deferred-work.md)
-- [ ] 2026-12-04 [story-4-1-api-for-inndata](969-2026-12-04-12-03-48-story-4-1-api-for-inndata.md) — refleksjonsnotat for økten om story 4.1 venter på Thobias sine egne ord
+- [x] 2026-12-04 [story-4-1-api-for-inndata](969-2026-12-04-12-03-48-story-4-1-api-for-inndata.md) — refleksjonsnotat for økten om story 4.1 venter på Thobias sine egne ord (løst 2026-12-04)
