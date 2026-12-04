@@ -71,3 +71,7 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-4-1-api-for-mps-apne-ordre-og-lagerbeholdning-med-validering.md`
   summary: Sjekken i 4.6 for gammel databasefil må også dekke CHECK-begrensningene fra 4.1, ikke bare den nye kolonnen `input_revision`.
   evidence: Thobias sin observasjon i PR #26 og vedtak 2 i specen for 4.1. `create_all` legger ikke CHECK-begrensninger til i tabeller som finnes, så en `rbe.db` fra før 4.1 virker uten dem, og ingenting sier fra.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-2-skjermbildet-mps-og-lager.md`
+  summary: Feltet `level_zero` i `GET` og `PATCH /api/items` er ikke med i noen kontraktfil. Story 4.5 utvider `PATCH /api/items/{id}` med ledetid og partiregel, og bør da vurdere å låse svarformen for varene i en kontraktfil, slik `testdata/mrp-run-keys.json` og `testdata/validation-error-shape.json` gjør.
+  evidence: Thobias sin observasjon i PR #27. I dag er feltet bare låst av `test_fr5_level_zero_marks_only_the_vessel` i backend og typen `Item` i `frontend/src/api/plan.ts`, så et omdøpt felt i én ende fanges ikke av en test i den andre.
