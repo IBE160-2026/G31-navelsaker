@@ -856,3 +856,32 @@ Legg til én ny oppføring under **Logg** etter en KI-sesjon som endrer kode, te
   - I walkthrough startet Claude backend og frontend før testingen (tiltak 18). Men en barneprosess av `fastapi dev` fra den første sjekken holdt fortsatt port 8000 og databasefila, så Thobias kan ha sett data der byggenr. 2 allerede var flyttet. Det ble oppdaget da serverne skulle stoppes, og er ført i sesjonsloggen.
   - Thobias ba om fakta til observasjonen og skrev den selv. Den er lagt inn ordrett i PR #26, og de tre svakhetene den nevner, er ført i `deferred-work.md`.
 - **Commit**: `ff98bf6` (loggrester fra `main`), `528e6de` (spec), `dd65005` (FR-5–FR-8), `ce93aec` (retting), pluss dokumentasjonscommiten som inneholder denne oppføringen.
+
+## 2026-12-04 — Story 4.2: skjermbildet MPS og lager
+
+- **Hvorfor**: Story 4.2 gir planleggeren et skjermbilde for endringene API-et fra 4.1 kan gjøre (FR-5–FR-8, UX-DR14, UX-DR15, UX-DR17). To observasjoner fra Thobias i PR #26 skulle inn i specen: 422-lista måtte leses som data med en kontrakttest, og `note` måtte sendes ved `PUT`.
+- **Prompt(er)**: «Fortsett epic 4 med story 4.2.» Thobias ba Claude lese CLAUDE.md, `issues.md`, `deferred-work.md` og story 4.2 først, committe loggrestene på `main` for seg, lage en branch og skrive en spec til godkjenning som setter 4.1 til `done`, leser `loc` og `msg` som data med en kontrakttest for `{type, loc, msg}` og sender `note` ved `PUT`. Sjekken av gammel `rbe.db` skulle bli i 4.6. Deretter: «Hva anbefaler du?» (to ganger), «Ok», «Ja, start kodegjennomgangen», «Ja, start dem», «1.», `bmad-walkthrough`, «neste» (to ganger), «Gi meg relevant info til observasjon» og observasjonen selv.
+- **Verktøy/modell**: Claude Code (Opus 5.5) med `bmad-code-review`, `bmad-walkthrough` og `sesjonslogg`. Fire subagenter gikk gjennom koden (Blind Hunter, Edge Case Hunter, Verification Gap og Acceptance Auditor). Koden ble skrevet av Claude selv, uten subagent.
+- **Endringer**:
+  - `frontend/src/api/client.ts`: `ApiError.errors` med `{type, loc, msg}`, og `detail` blir meldingene i stedet for JSON. `client.test.ts` oppdatert, og `validation.contract.test.ts` (ny).
+  - `testdata/validation-error-shape.json` (ny): kontrakten med nøkler og et ekte eksempel. `test_fr8_detail_matches_contract_file` i `backend/tests/api/test_validation.py` sjekker det ekte svaret mot fila.
+  - `backend/src/rbe/api/items.py`: `level_zero` i `GET` og `PATCH /api/items` (vedtak 1), med test i `test_on_hand.py`.
+  - `frontend/src/pages/PlanPage.tsx` og `PlanPage.css` (nye), `frontend/src/plan/EditRow.tsx`, `fields.ts` og `useConfirmation.ts` (nye), `frontend/src/api/plan.ts` (ny) og ruten i `App.tsx`.
+  - Tester: `PlanPage.test.tsx` (33 tester mot et falskt API i minnet) og `fields.test.ts`.
+  - `docs/testplan.md`: 14 steg under «MPS og lager (`/plan`), scenario B og C», gjennomført av Thobias med OK.
+  - AD-7 i arkitekturen, EXPERIENCE.md («✓ Slettet.», vedtak 3) og `deferred-work.md` (to punkter fra 4.1 lukket, ett nytt for 4.5).
+  - `sprint-status.yaml`: 4.1 `done` og 4.2 `in-progress`, så 4.2 `review`.
+- **Verifisering**:
+  - Frontend: 199 tester består (155 før), og `npm run build` og Biome er rene. Backend: 886 tester består (884 før) og 0 skipped, og Ruff er ren.
+  - Vaktprøve: uten sperren mot å avbryte mens raden lagrer, feiler den nye testen.
+  - Manuell sjekk gjennom Vite-proxyen med ny databasefil: `level_zero` bare på RBE-000, og uke 17 ga 422 i formen fra kontraktfila.
+  - Kodegjennomgangen ga 27 funn: 14 rettet i `ee7cdf1` og 13 avvist med begrunnelse.
+  - Thobias gjennomførte alle 14 stegene i testplanen med resultat OK.
+- **Brukerens styring**:
+  - Thobias avgrenset specen på forhånd: sjekken av gammel `rbe.db` med CHECK-begrensningene hører til 4.6, og fila skulle slettes før appen startes.
+  - Specen hadde tre åpne spørsmål i stedet for antatte vedtak (tiltak 17): hvilken vare en ny MPS-linje gjelder, om `note` skal vises, og om sletting skal gi en bekreftelse. Thobias spurte hva Claude anbefalte og godtok alle tre anbefalingene. Vedtakene ble skrevet først etter svaret.
+  - Thobias valgte å rette alle 14 funnene fra kodegjennomgangen etter å ha spurt om en anbefaling. Det viktigste var at «Avbryt» mens en lagring pågikk kunne la et sent svar lukke en annen rad uten å si fra. Testplanen hadde også typografisk minus i «−1», som ville gitt feil melding hvis teksten ble kopiert.
+  - Claude startet backend og frontend med ny databasefil før Thobias testet (tiltak 18).
+  - Thobias utsatte skjermbildet av `/plan` etter å ha spurt om følgene. Det tas sammen med skjermbildet i 4.3.
+  - Thobias ba om fakta til observasjonen og skrev den selv. Den er lagt inn ordrett i PR #27, og svakheten den nevner (`level_zero` uten kontraktfil), er ført i `deferred-work.md` for 4.5.
+- **Commit**: `fc743d2` (loggrester fra `main`), `5bc9567` (spec), `65f6ee7` (FR-8), `1ab1a6a` (FR-5–FR-8), `ee7cdf1` (retting), pluss dokumentasjonscommiten som inneholder denne oppføringen.

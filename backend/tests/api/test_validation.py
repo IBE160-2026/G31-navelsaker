@@ -6,6 +6,8 @@ før og etter viser utfallet, ikke at ingenting ble skrevet før transaksjonen b
 tilbake. Til slutt prøves CHECK-begrensningene (tiltak 6) rett i databasen.
 """
 
+import json
+from pathlib import Path
 from typing import Any, NamedTuple
 
 import pytest
@@ -179,6 +181,23 @@ def test_fr8_wrong_body_shape_gives_422_and_unchanged_db(
     before = input_snapshot(logged_in_client)
     _assert_422(_send(logged_in_client, method, name, **kwargs), expected)
     assert input_snapshot(logged_in_client) == before
+
+
+def test_fr8_detail_matches_contract_file(logged_in_client: TestClient, fixture_dir: Path) -> None:
+    """Kontrakten med frontend (``testdata/validation-error-shape.json``, story 4.2): det ekte
+    svaret på ``PUT`` av byggenr. 2 med uke 17 er eksempelet i fila, med nøklene i fila."""
+    contract = json.loads(
+        (fixture_dir.parent / "validation-error-shape.json").read_text(encoding="utf-8")
+    )
+    line = next(
+        line for line in logged_in_client.get("/api/mps-lines").json() if line["hull_no"] == 2
+    )
+    body = {key: line[key] for key in ("item", "quantity", "hull_no")} | {"week": 17}
+    response = logged_in_client.put(f"/api/mps-lines/{line['id']}", json=body)
+    assert response.status_code == 422, response.text
+    detail = response.json()["detail"]
+    assert all(sorted(error) == sorted(contract["keys"]) for error in detail), detail
+    assert detail == contract["example"]
 
 
 @pytest.mark.parametrize("name", BOTH, ids=[f"FR-8-PUT-{name}-id-abc" for name in BOTH])

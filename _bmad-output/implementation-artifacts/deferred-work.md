@@ -61,13 +61,17 @@
   evidence: Thobias sin observasjon i PR #22: når seksjonen er skjult, er det bare tallet i overskriften som viser at det har kommet nye meldinger, og det kan være lett å overse. Steg 6 i testplanen (scenario C med skjult seksjon) viste det. 3.3 beholder vedtaket i matrisen om at skjult seksjon forblir skjult gjennom en ny kjøring (vedtak 2026-12-02, Thobias).
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-4-1-api-for-mps-apne-ordre-og-lagerbeholdning-med-validering.md`
-  summary: Specen for 4.2 må lese `loc` og `msg` fra 422-lista som data og vise meldingen ved feltet, i stedet for JSON-teksten `detailOf` gir i dag (`frontend/src/api/client.ts`), og legge til en kontrakttest for formen `{type, loc, msg}`, slik `testdata/mrp-run-keys.json` er for kjøringene.
+  summary: Specen for 4.2 må lese `loc` og `msg` fra 422-lista som data og vise meldingen ved feltet, i stedet for JSON-teksten `detailOf` gir i dag (`frontend/src/api/client.ts`), og legge til en kontrakttest for formen `{type, loc, msg}`, slik `testdata/mrp-run-keys.json` er for kjøringene. *Løst i story 4.2 (2026-12-04):* `ApiError.errors` har valideringsfeilene som data, og `detail` er meldingene (`frontend/src/api/client.ts`). `/plan` viser meldingen under feltet `loc` peker på. Formen og et ekte eksempel ligger i `testdata/validation-error-shape.json`, som `test_fr8_detail_matches_contract_file` og `validation.contract.test.ts` sjekker mot.
   evidence: Thobias sin observasjon i PR #26. `detailOf` gjør en liste i `detail` om til `JSON.stringify`, og `client.test.ts` låser den oppførselen. Formen er låst i AD-7 og i `test_validation.py` på backendsiden, men ingenting på frontendsiden sjekker den.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-4-1-api-for-mps-apne-ordre-og-lagerbeholdning-med-validering.md`
-  summary: Specen for 4.2 må sende `note` på `PUT /api/scheduled-receipts/{id}`, fordi `PUT` erstatter hele raden og `note` har `""` som standard.
+  summary: Specen for 4.2 må sende `note` på `PUT /api/scheduled-receipts/{id}`, fordi `PUT` erstatter hele raden og `note` har `""` som standard. *Løst i story 4.2 (2026-12-04):* `/plan` sender det lagrede notatet ved `PUT` og `""` ved `POST` (vedtak 2: notatet vises ikke). `PlanPage.test.tsx` sjekker kroppen, og steg 10 i testplanen under «MPS og lager» sjekker databasen.
   evidence: Thobias sin observasjon i PR #26. `test_fr7_put_replaces_row_including_note` viser at notatet tømmes når feltet ikke sendes. Regelen står i AD-7.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-4-1-api-for-mps-apne-ordre-og-lagerbeholdning-med-validering.md`
   summary: Sjekken i 4.6 for gammel databasefil må også dekke CHECK-begrensningene fra 4.1, ikke bare den nye kolonnen `input_revision`.
   evidence: Thobias sin observasjon i PR #26 og vedtak 2 i specen for 4.1. `create_all` legger ikke CHECK-begrensninger til i tabeller som finnes, så en `rbe.db` fra før 4.1 virker uten dem, og ingenting sier fra.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-2-skjermbildet-mps-og-lager.md`
+  summary: Feltet `level_zero` i `GET` og `PATCH /api/items` er ikke med i noen kontraktfil. Story 4.5 utvider `PATCH /api/items/{id}` med ledetid og partiregel, og bør da vurdere å låse svarformen for varene i en kontraktfil, slik `testdata/mrp-run-keys.json` og `testdata/validation-error-shape.json` gjør.
+  evidence: Thobias sin observasjon i PR #27. I dag er feltet bare låst av `test_fr5_level_zero_marks_only_the_vessel` i backend og typen `Item` i `frontend/src/api/plan.ts`, så et omdøpt felt i én ende fanges ikke av en test i den andre.

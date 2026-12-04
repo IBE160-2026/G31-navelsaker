@@ -65,6 +65,29 @@ Story 3.4. FR-15, NFR-6, UX-DR9, UX-DR10, UX-DR22. Start med scenario A og minst
 
 Ikke prøvd manuelt, bare automatisk: eldre kjøring uten type, ledetid, partiregel og `past_due_requirements` («eldre kjøring»), «Henter …», tom tilstand og feillinja uten vareliste, og at forrige tabell står når «Kjør MRP» feiler («feiler»). Feillinja og «Prøv igjen» er den samme komponenten som på `/forslag` (steg 9–11 der).
 
+## MPS og lager (`/plan`), scenario B og C
+
+Story 4.2. FR-5, FR-6, FR-7, FR-8, NFR-6, UX-DR14, UX-DR15, UX-DR17. Trinnene i UJ-1 (steg 2–3) og UJ-2 (steg 3 og 5) som gjelder denne siden. Start med ny databasefil (se «Før du starter») og minst én kjøring på scenario A.
+
+| Steg | FR | Forventet | Resultat |
+| --- | --- | --- | --- |
+| 1. Velg døren «MPS og lager» på startsiden. | FR-5–FR-7 | Adressen blir `/plan`, og fanen heter «MPS og lager – Red Ball Express». «Kjør MRP» står ved H1. Under hverandre: «Hovedplan (MPS) · RBE-000 …» med byggenr. 1 i u12 og byggenr. 2 i u16, «Åpne ordre» med PRF-910 i u4 (20) og MOT-210 i u7 (1), og «Lagerbeholdning · ved start av uke 1» med elleve varer. Ingen faner. (`PlanPage.test.tsx`: «viser hovedplan») || OK 2026-12-04 |
+| 2. UJ-1: trykk «Endre» på byggenr. 2, skriv 14 i leveringsuke og trykk Enter. | FR-5, FR-8 | Fokus står i leveringsuke når raden åpnes. Etter Enter: grønn «✓ Lagret.» under hovedplanen, raden viser u14, og fokus står på «Endre» i raden. Bekreftelsen forsvinner etter 5 sekunder. (`PlanPage.test.tsx`: «Enter lagrer byggenr. 2») || OK 2026-12-04 |
+| 3. Trykk «Kjør MRP», og gå til «Bestillingsforslag og meldinger». | FR-5, FR-9 | Scenario B: siste rad er RBE-000, Produksjon, 1, frigivelse u12 og mottak u14 (i A u14 og u16). Resultatet er det samme som `expected.json` for B (`test_fr5_scenario_b_through_api`). || OK 2026-12-04 |
+| 4. Tilbake på `/plan`: «Endre» på byggenr. 2, skriv 16 og trykk Enter. | FR-5 | «✓ Lagret.», og raden viser u16 igjen. || OK 2026-12-04 |
+| 5. UJ-2: «Endre» på GIR-220 i lagerbeholdningen, skriv 0 og trykk Enter. Trykk «Kjør MRP» og åpne «Bestillingsforslag og meldinger». | FR-6, FR-9 | «✓ Lagret.» under lagerbeholdningen. Scenario C: «Meldinger (4)», med GIR-220 «Forfalt» først (som steg 6 under «Meldinger»). (`test_fr6_scenario_c_through_api`) || OK 2026-12-04 |
+| 6. UJ-2: «Endre» på GIR-220, skriv -1 (med bindestrek) og trykk Enter. | FR-8 | «Lagerbeholdningen kan ikke være negativ.» under feltet, feltet har rød kant og fokus, og raden er fortsatt i redigering med -1. Med skjermleser leses meldingen sammen med feltet. Trykk Esc: raden viser 0, og ingenting er lagret. Sett GIR-220 tilbake til 1. (`PlanPage.test.tsx`: «lager −1») || OK 2026-12-04 |
+| 7. «Endre» på byggenr. 1, skriv 0 i leveringsuke og «1,5» i antall, og trykk Enter. | FR-8 | «Uke må være mellom 1 og 16.» under leveringsuke og «Må være et heltall.» under antall, og fokus i leveringsuke. Trykk «Avbryt»: u12 og 1 står uendret. || OK 2026-12-04 |
+| 8. «+ Legg til byggenummer»: byggenummeret er 3. Skriv 2 i byggenummer, 10 i leveringsuke og trykk Enter. | FR-5, FR-8 | «Byggenr. 2 finnes allerede.» under byggenummeret. Skriv 3 og trykk Enter: «✓ Lagret.», ny rad «Byggenr. 3 · u10». || OK 2026-12-04 |
+| 9. «Slett» på byggenr. 3. | FR-5 | Raden viser «Slette byggenr. 3? Ja / Nei» med fokus på «Nei». Trykk «Nei»: fokus til «Slett». Trykk «Slett» og «Ja»: raden er borte, grønn «✓ Slettet.», og fokus står på «+ Legg til byggenummer». || OK 2026-12-04 |
+| 10. «Endre» på PRF-910 i åpne ordre, skriv 25 i antall og trykk Enter. Kjør så fra prosjektroten:<br>`uv run --no-project python -c "import sqlite3; c=sqlite3.connect('backend/data/rbe.db'); print(c.execute('SELECT quantity, note FROM scheduled_receipts WHERE item=?', ('PRF-910',)).fetchone())"` | FR-7 | «✓ Lagret.», raden viser 25, og utskriften er `(25, 'Åpen innkjøpsordre')`: notatet er ikke tømt. Sett antallet tilbake til 20. (`PlanPage.test.tsx`: «PUT for en åpen ordre sender notatet») || OK 2026-12-04 |
+| 11. «+ Legg til åpen ordre»: velg VIN-920, skriv 5 i mottak og 2 i antall, og trykk Enter. Slett ordren etterpå. | FR-7 | «✓ Lagret.» og raden VIN-920 i u5. Etter sletting «✓ Slettet.». || OK 2026-12-04 |
+| 12. Mens en rad er i redigering: prøv å trykke «Endre» på en annen rad og «+ Legg til åpen ordre». | UX-DR14 | Knappene er grå og kan ikke trykkes. || OK 2026-12-04 |
+| 13. Bruk bare tastaturet gjennom hele siden. | NFR-6 | Alle knapper og felt får synlig fokusramme. Enter lagrer og Esc avbryter i alle tre tabellene. || OK 2026-12-04 |
+| 14. Slett begge byggenumrene og begge de åpne ordrene. Trykk «Kjør MRP». | FR-5, FR-7 | «Ingen byggenummer i planen. MRP gir da ingen behov.» og «Ingen åpne ordre.», hver med «+ Legg til …». Kjøringen går uten feil. Slett `backend/data/rbe.db` og start backend på nytt for å få scenario A tilbake. || OK 2026-12-04 |
+
+Ikke prøvd manuelt, bare automatisk: 404, 500 og nettverksfeil ved lagring og sletting gir feillinje i raden med verdiene beholdt, og henting som feiler gir «Prøv igjen» (`PlanPage.test.tsx`).
+
 ## Innlogging (`/logg-inn`)
 
 Story 1.5. FR-1, NFR-6. Punktet fra 1.5 i [utsatt arbeid](../_bmad-output/implementation-artifacts/deferred-work.md).
