@@ -1,4 +1,4 @@
-"""FR-7: varene og lagerbeholdningen gjennom API-et (AD-7).
+"""FR-6: varene og lagerbeholdningen gjennom API-et (AD-7).
 
 Radene i matrisen uten 422. Valideringen står i ``test_validation.py``. Scenario C går
 gjennom ``PATCH`` og sammenlignes med ``expected.json`` direkte.
@@ -20,7 +20,7 @@ def _on_hand(client: TestClient, item_id: str) -> int:
     return item["on_hand"]
 
 
-def test_fr7_list_is_sorted_by_id(logged_in_client: TestClient) -> None:
+def test_fr6_list_is_sorted_by_id(logged_in_client: TestClient) -> None:
     response = logged_in_client.get(ITEMS)
     assert response.status_code == 200
     items = response.json()
@@ -35,7 +35,7 @@ def test_fr7_list_is_sorted_by_id(logged_in_client: TestClient) -> None:
     }
 
 
-def test_fr7_patch_on_hand_to_zero(logged_in_client: TestClient) -> None:
+def test_fr6_patch_on_hand_to_zero(logged_in_client: TestClient) -> None:
     response = logged_in_client.patch(f"{ITEMS}/PLT-900", json={"on_hand": 0})
     assert response.status_code == 200, response.text
     assert response.json() == {
@@ -48,13 +48,20 @@ def test_fr7_patch_on_hand_to_zero(logged_in_client: TestClient) -> None:
     assert _on_hand(logged_in_client, "PLT-900") == 0
 
 
-def test_fr7_unknown_item_gives_404(logged_in_client: TestClient) -> None:
+def test_fr6_unknown_item_gives_404(logged_in_client: TestClient) -> None:
     response = logged_in_client.patch(f"{ITEMS}/XYZ", json={"on_hand": 1})
     assert response.status_code == 404
     assert response.json() == {"detail": "Fant ikke varen XYZ."}
 
 
-def test_fr7_scenario_c_through_api(logged_in_client: TestClient, expected: dict[str, Any]) -> None:
+def test_fr6_unknown_item_gives_404_before_bounds(logged_in_client: TestClient) -> None:
+    """404 kommer før lag 2, så negativt lager gir ikke 422 for en vare som ikke finnes."""
+    response = logged_in_client.patch(f"{ITEMS}/XYZ", json={"on_hand": -1})
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Fant ikke varen XYZ."}
+
+
+def test_fr6_scenario_c_through_api(logged_in_client: TestClient, expected: dict[str, Any]) -> None:
     """Scenario C: fra seedet A settes lageret for GIR-220 til 0 med ``PATCH``, og kjøringen
     er C."""
     assert logged_in_client.patch(f"{ITEMS}/GIR-220", json={"on_hand": 0}).status_code == 200

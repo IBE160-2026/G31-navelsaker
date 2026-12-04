@@ -1,4 +1,4 @@
-"""Åpne ordre: liste, legge til, endre og slette (FR-6, FR-8, AD-7).
+"""Åpne ordre: liste, legge til, endre og slette (FR-7, FR-8, AD-7).
 
 Kroppen valideres i rekkefølgen lag 1 (Pydantic), 404 og lag 2 (``rbe.api.validation``), og
 ingenting skrives før lag 2 er godkjent. Ruteren tas med med ``require_user`` i
@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from rbe.api.deps import CurrentUser, DbSession
 from rbe.api.validation import (
+    MAX_INTEGER,
     FieldErrors,
     StrictBody,
     check_item_exists,
@@ -50,6 +51,8 @@ def _out(row: ScheduledReceiptRow) -> ScheduledReceiptOut:
 
 
 def _get(session: Session, receipt_id: int) -> ScheduledReceiptRow:
+    if not 1 <= receipt_id <= MAX_INTEGER:  # Større id-er gir OverflowError i SQLite.
+        raise not_found(f"Fant ikke den åpne ordren {receipt_id}.")
     row = session.get(ScheduledReceiptRow, receipt_id)
     if row is None:
         raise not_found(f"Fant ikke den åpne ordren {receipt_id}.")
@@ -57,7 +60,7 @@ def _get(session: Session, receipt_id: int) -> ScheduledReceiptRow:
 
 
 def _validate(session: Session, body: ScheduledReceiptIn) -> None:
-    errors = FieldErrors(("item", "week", "quantity", "note"))
+    errors = FieldErrors(("item", "week", "quantity"))
     check_item_exists(session, errors, body.item)
     check_week(session, errors, body.week)
     check_quantity(errors, body.quantity)

@@ -25,6 +25,15 @@ def _login(client: TestClient, username: str, password: str):
     return client.post("/api/auth/login", json={"username": username, "password": password})
 
 
+def test_fr1_login_without_password_gives_norwegian_422(client: TestClient) -> None:
+    """Behandleren for valideringsfeil gjelder hele appen, også innloggingen (AD-7)."""
+    response = client.post("/api/auth/login", json={"username": "demo"})
+    assert response.status_code == 422
+    assert response.json() == {
+        "detail": [{"type": "missing", "loc": ["body", "password"], "msg": "Feltet må fylles ut."}]
+    }
+
+
 def test_fr1_login_sets_session_cookie(client: TestClient) -> None:
     response = _login(client, "demo", "demo")
     assert response.status_code == 200

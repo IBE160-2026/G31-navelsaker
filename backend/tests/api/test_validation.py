@@ -58,6 +58,12 @@ FIELD_CASES: list[tuple[str, tuple[str, ...], dict[str, Any], Expected]] = [
     ("uke-17", BOTH, {"week": 17}, _value("week", WEEK)),
     ("antall-0", BOTH, {"quantity": 0}, _value("quantity", "Antall må være minst 1.")),
     ("antall-10e30", BOTH, {"quantity": 10**30}, _value("quantity", "Tallet er for stort.")),
+    (
+        "antall-2147483648",
+        BOTH,
+        {"quantity": 2_147_483_648},
+        _value("quantity", "Tallet er for stort."),
+    ),
     ("uke-desimal", BOTH, {"week": 1.5}, _pydantic("int_type", "week", WHOLE)),
     ("uke-tekst", BOTH, {"week": "1"}, _pydantic("int_type", "week", WHOLE)),
     ("uke-true", BOTH, {"week": True}, _pydantic("int_type", "week", WHOLE)),
@@ -216,9 +222,28 @@ def test_fr8_week_is_checked_against_stored_horizon(
     with logged_in_client.app.state.sessionmaker.begin() as session:
         session.execute(text("UPDATE planning_settings SET horizon_weeks = 12"))
     before = input_snapshot(logged_in_client)
-    response = _send(logged_in_client, method, name, json=_body(name, {"week": 14}))
-    _assert_422(response, _value("week", "Uke må være mellom 1 og 12."))
-    assert input_snapshot(logged_in_client) == before
+    for week in (13, 14):
+        response = _send(logged_in_client, method, name, json=_body(name, {"week": week}))
+        _assert_422(response, _value("week", "Uke må være mellom 1 og 12."))
+        assert input_snapshot(logged_in_client) == before
+    response = _send(logged_in_client, method, name, json=_body(name, {"week": 12}))
+    assert response.status_code == (201 if method == "POST" else 200), response.text
+
+
+@pytest.mark.parametrize(
+    ("method", "name"),
+    [
+        pytest.param(method, name, id=f"FR-8-{method}-{name}-antall-2147483647")
+        for name in BOTH
+        for method in ("POST", "PUT")
+    ],
+)
+def test_fr8_largest_quantity_is_accepted(
+    logged_in_client: TestClient, method: str, name: str
+) -> None:
+    response = _send(logged_in_client, method, name, json=_body(name, {"quantity": 2_147_483_647}))
+    assert response.status_code == (201 if method == "POST" else 200), response.text
+    assert response.json()["quantity"] == 2_147_483_647
 
 
 ON_HAND_CASES: list[tuple[str, dict[str, Any], Expected]] = [
@@ -270,23 +295,30 @@ CHECK_CASES: list[tuple[str, str]] = [
     ("ck_items_on_hand", "UPDATE items SET on_hand = -1 WHERE id = 'GIR-220'"),
     ("ck_items_on_hand", "UPDATE items SET on_hand = 'mange' WHERE id = 'GIR-220'"),
     ("ck_items_safety_stock", "UPDATE items SET safety_stock = -1 WHERE id = 'GIR-220'"),
+    ("ck_items_safety_stock", "UPDATE items SET safety_stock = 1.5 WHERE id = 'GIR-220'"),
     ("ck_bom_lines_qty_per", "UPDATE bom_lines SET qty_per = 0 WHERE child = 'SKR-100'"),
     ("ck_bom_lines_qty_per", "UPDATE bom_lines SET qty_per = 1.5 WHERE child = 'SKR-100'"),
     ("ck_bom_lines_not_self", "UPDATE bom_lines SET child = 'RBE-000' WHERE child = 'SKR-100'"),
     ("ck_mps_lines_week", "UPDATE mps_lines SET week = 0 WHERE id = 1"),
     ("ck_mps_lines_week", "UPDATE mps_lines SET week = 1.5 WHERE id = 1"),
     ("ck_mps_lines_quantity", "UPDATE mps_lines SET quantity = 0 WHERE id = 1"),
+    ("ck_mps_lines_quantity", "UPDATE mps_lines SET quantity = 1.5 WHERE id = 1"),
     ("ck_mps_lines_hull_no", "UPDATE mps_lines SET hull_no = 0 WHERE id = 1"),
+    ("ck_mps_lines_hull_no", "UPDATE mps_lines SET hull_no = 1.5 WHERE id = 1"),
     ("ck_scheduled_receipts_week", "UPDATE scheduled_receipts SET week = 0 WHERE id = 1"),
+    ("ck_scheduled_receipts_week", "UPDATE scheduled_receipts SET week = 1.5 WHERE id = 1"),
     ("ck_scheduled_receipts_quantity", "UPDATE scheduled_receipts SET quantity = 0 WHERE id = 1"),
+    ("ck_scheduled_receipts_quantity", "UPDATE scheduled_receipts SET quantity = 1.5 WHERE id = 1"),
     ("ck_planning_settings_first_week", "UPDATE planning_settings SET first_week = 2"),
+    ("ck_planning_settings_first_week", "UPDATE planning_settings SET first_week = 1.5"),
     ("ck_planning_settings_horizon_weeks", "UPDATE planning_settings SET horizon_weeks = 0"),
+    ("ck_planning_settings_horizon_weeks", "UPDATE planning_settings SET horizon_weeks = 1.5"),
 ]
 
 
 @pytest.mark.parametrize(
     ("constraint", "sql"),
-    [pytest.param(c, s, id=f"tiltak-6-{c}-{i}") for i, (c, s) in enumerate(CHECK_CASES)],
+    [pytest.param(c, s, id=f"FR-8-tiltak-6-{c}-{i}") for i, (c, s) in enumerate(CHECK_CASES)],
 )
 def test_check_constraint_rejects_invalid_row(
     logged_in_client: TestClient, constraint: str, sql: str

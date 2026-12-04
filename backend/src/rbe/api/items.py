@@ -1,4 +1,4 @@
-"""Varene og lagerbeholdningen (FR-7, FR-8, AD-7).
+"""Varene og lagerbeholdningen (FR-6, FR-8, AD-7).
 
 ``PATCH /api/items/{id}`` tar i 4.1 bare ``on_hand``, som er påkrevd. Story 4.5 utvider kroppen
 med ledetid og partiregel. Ruteren tas med med ``require_user`` i ``create_app()`` (AD-8).

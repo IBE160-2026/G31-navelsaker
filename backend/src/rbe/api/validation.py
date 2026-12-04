@@ -12,7 +12,7 @@ Hvert element i ``detail`` er ``{type, loc, msg}``. Grensene sjekkes her og ikke
 ``Field(ge=1)``, så hver norsk melding står ett sted og uka kan sjekkes mot lagret horisont.
 """
 
-from typing import Any
+from typing import Any, cast
 
 from fastapi import HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
@@ -24,7 +24,8 @@ from sqlalchemy.orm import Session
 from rbe.db.models import BomLineRow, ItemRow, MpsLineRow, PlanningSettingsRow
 
 MAX_INTEGER = 2_147_483_647
-"""Største tall som godtas. Større tall gir ``OverflowError`` i SQLite i verste fall."""
+"""Fast øvre grense for tall i inndataene. SQLite lagrer 64-bits heltall og gir først
+``OverflowError`` over 2**63 − 1, så grensen holder tallene langt unna den."""
 
 _TYPE_MESSAGES = {
     "int_type": "Må være et heltall.",
@@ -50,14 +51,14 @@ def _error(error_type: str, loc: list[str | int], msg: str) -> dict[str, Any]:
 
 async def validation_error_handler(_request: Request, exc: Exception) -> JSONResponse:
     """Gi lag 1-feil som ``{type, loc, msg}`` med norsk tekst per feiltype."""
-    assert isinstance(exc, RequestValidationError)
+    errors = cast(RequestValidationError, exc).errors()
     detail = [
         _error(
             error["type"],
             list(error["loc"]),
             _TYPE_MESSAGES.get(error["type"], _FALLBACK_MESSAGE),
         )
-        for error in exc.errors()
+        for error in errors
     ]
     return JSONResponse(
         status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, content={"detail": detail}

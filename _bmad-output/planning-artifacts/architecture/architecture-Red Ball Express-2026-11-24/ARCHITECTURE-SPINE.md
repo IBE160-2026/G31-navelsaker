@@ -105,6 +105,7 @@ Pilene viser lovlig importretning. Ingen pil går inn i `rbe.api` fra backend, o
 - **Presisert i story 4.1 (2026-12-04):**
   - **Rekkefølge:** lag 1 (Pydantic i streng modus med `extra="forbid"`), så 404 for ukjent id i stien, så lag 2 (grensene mot lagrede data i `rbe/api/validation.py`). Ingenting skrives før lag 2 er godkjent. Lag 2 gir alle feil i én 422 i feltrekkefølge, høyst én feil per felt.
   - **Formen på `detail`:** hvert element er `{type, loc, msg}`, uten `input` og `ctx`. Lag 1 beholder Pydantics `type` og `loc` med norsk tekst per feiltype (`int_type`/`int_parsing`, `string_type`, `missing`, `extra_forbidden`, `json_invalid`, `model_attributes_type`, ellers «Ugyldig verdi.»). Behandleren gjelder hele appen, også innloggingen. Lag 2 har `type` `value_error` og `loc` `["body", felt]`. Tall over 2 147 483 647 gir «Tallet er for stort.».
+  - **`PUT` erstatter hele raden**, og `note` på åpne ordre er valgfri med `""` som standard. Frontend sender derfor alle felt, også `note`, ellers tømmes notatet.
   - **Nivå 0** er en vare som ikke er barn i noen BOM-linje, lest fra `bom_lines`, ikke med `low_level_codes`.
   - **CHECK som reserve:** tabellene har navngitte CHECK-begrensninger (`ck_<tabell>_<regel>`) for `source`, partiregel med kvantum, ikke-negative og positive heltall (med `typeof = 'integer'`) og `parent` ≠ `child`. Uke ≤ horisont og nivå 0 går på tvers av tabeller og sjekkes bare av API-et.
   - **Vedtak 1 (Thobias):** en kjøpt vare med BOM-linjer avvises ikke, fordi ingen rute i v1 kan lage tilstanden.

@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from rbe.api.deps import CurrentUser, DbSession
 from rbe.api.validation import (
+    MAX_INTEGER,
     FieldErrors,
     StrictBody,
     check_hull_no,
@@ -51,6 +52,8 @@ def _out(row: MpsLineRow) -> MpsLineOut:
 
 
 def _get(session: Session, line_id: int) -> MpsLineRow:
+    if not 1 <= line_id <= MAX_INTEGER:  # Større id-er gir OverflowError i SQLite.
+        raise not_found(f"Fant ikke MPS-linjen {line_id}.")
     row = session.get(MpsLineRow, line_id)
     if row is None:
         raise not_found(f"Fant ikke MPS-linjen {line_id}.")

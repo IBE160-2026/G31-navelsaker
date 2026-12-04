@@ -27,9 +27,8 @@ Epicen gjør appen til et verktøy for å prøve planer. Planleggeren ser BOM-tr
 - **Tilgjengelighet (NFR-6)** og testplan (SM-2): hver story med skjermbilde legger stegene sine i `docs/testplan.md` (scenario B, C, E, UJ-1 og UJ-2), og stegene gjennomføres før PR-en flettes.
 - **4.6 er den eneste storyen i v1 som kan kuttes.** Kuttes den, føres avviket tilbake i EXPERIENCE.md.
 - **Åpne tiltak og utsatte punkter som gjelder epicen:**
-  - Spec 4.1: CHECK-begrensninger i tabellene (`lot_rule`, FOQ-kvantum, `source`, ikke-negative tall), fordi reglene i dag bare finnes i fasitparseren (tiltak 6 fra epic 1, in-progress).
-  - Spec 4.1: avgjør om API-et skal avvise en kjøpt vare med BOM-linjer under seg. Kjernen bruker R11 også på kjøpte foreldre, og det beholdes.
-  - Spec 4.1: mengde per < 1 og negative mengder sjekkes bare av API-et. Kjernen avviser allerede uke utenfor horisonten, negativ ledetid, ukjent regel og FOQ uten kvantum.
+  - Avgjort i 4.1 (2026-12-04): tabellene har navngitte CHECK-begrensninger (tiltak 6), en kjøpt vare med BOM-linjer avvises ikke (vedtak 1), og negative mengder avvises av API-et og CHECK. Mengde per må valideres av API-et i 4.5.
+  - Valideringen i 4.1 ligger i `rbe/api/validation.py` (lag 1, 404, lag 2, `detail` som `{type, loc, msg}`). 4.5 bygger videre på den.
   - Spec 4.4: skill sjekkene for BOM-en fra sjekkene for planleggingen, så BOM-treet kan vise LLC selv om MPS eller vareparametre er ugyldige (tiltak 12, open).
   - Spec 4.6: oppstarten bør oppdage en gammel databasefil uten den nye kolonnen og si tydelig at den må slettes.
   - Les både beskrivelse og kommentarer i en PR før det sies noe om status (tiltak 13). Skriv et vedtak først når Thobias har svart (tiltak 17). Start backend og frontend selv før Thobias gjennomfører stegene i testplanen (tiltak 18).
@@ -43,7 +42,7 @@ Epicen gjør appen til et verktøy for å prøve planer. Planleggeren ser BOM-tr
 - **Transaksjoner:** `get_session` eier én transaksjon per forespørsel med `BEGIN IMMEDIATE`, så samtidige forespørsler venter på hverandre. Skrivende kall fra andre sider avvises med 403 av `RejectCrossSiteWrites`, så frontend må kalle `/api` gjennom Vite-proxyen med relative adresser.
 - **Tilbakestilling (AD-5):** én transaksjon som sletter alle inndata og alle MRP-kjøringer, laster scenario A på nytt via `rbe.fixture` (eneste parser av fasitformatet) og beholder demobrukeren. Databasen er da lik `input.json`.
 - **Revisjonsteller (AD-6, 4.6):** `input_revision` i `planning_settings` økes i samme transaksjon som hver lagret endring av inndata (MPS, åpne ordre, lager, BOM-linje, varedata), ikke ved avviste endringer. `mrp_run` får kolonnen `input_revision` med revisjonen kjøringen ble gjort på. Antall ikke-kjørte endringer er differansen mot siste kjøring, eller telleren selv uten kjøring. Tilbakestilling setter telleren til 0. Kjøringer endres aldri.
-- **Skjemaendring:** `create_all` uten migrering legger ikke til kolonner i tabeller som finnes, så `backend/data/rbe.db` må slettes når `mrp_run` eller andre tabeller endres (4.6, og 4.1 hvis CHECK-begrensninger legges til).
+- **Skjemaendring:** `create_all` uten migrering legger ikke til kolonner i tabeller som finnes, så `backend/data/rbe.db` må slettes når `mrp_run` eller andre tabeller endres (4.1 la til CHECK-begrensninger, og 4.6 legger til en kolonne og sjekken for gammelt skjema ved oppstart).
 - **Tester:** API-tester med `TestClient` og midlertidig SQLite-fil (`test_mps.py`, `test_scheduled_receipts.py`, `test_on_hand.py`, `test_validation.py`, `test_reset.py`, `test_bom.py`, `test_bom_edit.py`, `test_pending_changes.py`), FR-nummer og eventuelt scenario i testnavn eller test-id. Scenariotestene sammenligner med `expected.json` direkte. `uv run python -m pytest`, `ruff check`, `ruff format --check` og `npx biome check` gir 0 feil.
 - **Konvensjoner:** engelske navn i kode etter fasitens feltnavn (`hull_no`, `qty_per`, `on_hand`, `lot_sizing`, `scheduled_receipt`), heltall overalt, norsk UI-tekst, `logging` i stedet for `print`.
 

@@ -75,6 +75,26 @@ def test_fr5_unknown_id_gives_404(logged_in_client: TestClient) -> None:
     assert delete.json() == {"detail": "Fant ikke MPS-linjen 999."}
 
 
+def test_fr5_id_over_64_bit_gives_404(logged_in_client: TestClient) -> None:
+    """En id utenfor 1..2 147 483 647 gir 404, ikke ``OverflowError`` (500)."""
+    big = 10**30
+    body = {"item": "RBE-000", "week": 3, "quantity": 1, "hull_no": 9}
+    for response in (
+        logged_in_client.put(f"{MPS}/{big}", json=body),
+        logged_in_client.delete(f"{MPS}/{big}"),
+    ):
+        assert response.status_code == 404
+        assert response.json() == {"detail": f"Fant ikke MPS-linjen {big}."}
+
+
+def test_fr5_body_is_validated_before_404(logged_in_client: TestClient) -> None:
+    """Lag 1 kommer før 404: uke som tekst gir 422 også for en linje som ikke finnes."""
+    body = {"item": "RBE-000", "week": "1", "quantity": 1, "hull_no": 9}
+    response = logged_in_client.put(f"{MPS}/999", json=body)
+    assert response.status_code == 422, response.text
+    assert [e["type"] for e in response.json()["detail"]] == ["int_type"]
+
+
 def test_fr5_empty_plan_runs_without_proposals_or_messages(logged_in_client: TestClient) -> None:
     for line in logged_in_client.get(MPS).json():
         assert logged_in_client.delete(f"{MPS}/{line['id']}").status_code == 204
