@@ -19,6 +19,7 @@ from sqlalchemy import delete, select
 from rbe.db.models import BomLineRow, ItemRow, MpsLineRow, MrpRunRow, ScheduledReceiptRow
 from rbe.db.seed import seed_if_empty
 from rbe.fixture import load_input
+from tests.api.support import fasit_deviations
 from tests.mrp.support import SCENARIOS, exception_counter
 
 RUNS = "/api/mrp-runs"
@@ -37,16 +38,6 @@ def _load_scenario(client: TestClient, input_path: Path, scenario: str) -> None:
         for table in (BomLineRow, MpsLineRow, ScheduledReceiptRow, ItemRow):
             session.execute(delete(table))
         assert seed_if_empty(session, load_input(input_path, scenario))
-
-
-def _fasit_deviations(result: dict[str, Any], fasit: dict[str, Any]) -> list[str]:
-    """Avvik i fasitens felt per vare (tilleggsfeltene fra AD-2 er bare i resultatet)."""
-    return [
-        f"{item}.{field}: {result['items'][item][field]} != {expected}"
-        for item, values in fasit["items"].items()
-        for field, expected in values.items()
-        if result["items"][item][field] != expected
-    ]
 
 
 @pytest.mark.parametrize(
@@ -69,7 +60,7 @@ def test_fr9_run_matches_fasit(
     result = response.json()["result"]
     fasit = expected[scenario]
     assert set(result["items"]) == set(fasit["items"])
-    assert _fasit_deviations(result, fasit) == []
+    assert fasit_deviations(result, fasit) == []
     assert exception_counter(result["exceptions"]) == exception_counter(fasit["exceptions"])
     (run,) = _runs(logged_in_client)
     assert json.loads(run.result_json) == result

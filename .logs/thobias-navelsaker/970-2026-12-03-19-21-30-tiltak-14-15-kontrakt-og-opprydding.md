@@ -31,6 +31,7 @@ Gjøre tiltak 14 og 15 fra retrospektiven av epic 3 i en egen PR før epic 4. Ti
 
 **Refleksjonsnotat:** Thobias skrev notatet selv ut fra fakta Claude samlet, og det er ført ordrett i [refleksjonsnotater.md](../../docs/refleksjonsnotater.md) under 2026-12-03.
 
+**Etter dokumentasjonscommiten:** Thobias flettet PR #25 selv med merge-commit `06925da`. Claude sjekket at det er en ekte merge-commit med `77ce29a` og `a669a64` som foreldre.
+
 ### Åpne punkter
-- Thobias fletter PR #25 med merge-commit. Flettehashen føres i sesjonsloggen etterpå.
 - `satisfies`-sjekken i `mrp.contract.test.ts` kjøres bare av `npm run build`, ikke av `npm test`, og prosjektet har ingen CI (Thobias sin observasjon i PR #25). Vurder det før epic 4 eller i testplanen i 6.1.

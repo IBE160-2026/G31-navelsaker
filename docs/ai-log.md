@@ -827,3 +827,32 @@ Legg til én ny oppføring under **Logg** etter en KI-sesjon som endrer kode, te
   - Under kodingen fant Claude at én rad i den låste matrisen ikke kan nås på `/forslag`. Raden ble testet på hooken og ført som avvik. Thobias godkjente avviket i kodegjennomgangen.
   - I walkthrough startet Claude backend og frontend før testingen (tiltak 18). Thobias kom ikke videre med «Override content» i Edge og spurte om testen var nødvendig. Claude svarte at R3 er dekket av automatiske tester og at testplanen ikke krever den, og Thobias valgte å ikke teste R3 for hånd. Thobias ba om fakta til observasjonen og skrev den selv. Den er lagt inn ordrett i PR #25.
 - **Commit**: `5122051` (loggrester fra `main`), `268ebfb` (spec), `6c8e833` (tiltak 14), `14fe2be`, `baff88e` og `2dbaed3` (tiltak 15), `d8bfcae` (retting), pluss dokumentasjonscommiten som inneholder denne oppføringen.
+
+## 2026-12-04 — Story 4.1: API for MPS, åpne ordre og lagerbeholdning med validering, med tiltak 6 fra epic 1
+
+- **Hvorfor**: Epic 4 starter med at API-et skal kunne skrive inndata (FR-5–FR-7) med validering etter FR-8 (AD-7). Tiltak 6 fra retrospektiven av epic 1 (R7) krevde CHECK-begrensninger i specen for 4.1, og to utsatte punkter fra 2.1 og 2.3 skulle avgjøres her.
+- **Prompt(er)**: «Start epic 4 med story 4.1.» Thobias ba Claude lese CLAUDE.md, `issues.md`, de åpne tiltakene (særlig 6 og 12) og epic 4 først, lage en branch, committe loggrestene på `main` for seg og skrive en spec til godkjenning. Deretter: «1A, 2A, 3 samlet, og rett [x ] i dokumentasjonscommiten», «Er det mulig å forkorte specen uten at det går på bekostning av kvalitet?», «Gå gjennom specen», «Godkjenn og fortsett», «push og opprett PR-en», «Kjør bmad-walkthrough», «Gi meg relevant info til å skrive observasjonen» og «Godkjenn».
+- **Verktøy/modell**: Claude Code (Opus 5.5) med `bmad-build`, `bmad-walkthrough`, `sesjonslogg` og `sprint_status.py` fra `bmad-retrospective`. Subagenter satte sammen kontekstfila for epic 4, gikk gjennom specen før godkjenning og implementerte specen. Tre subagenter gikk gjennom koden (blind-hunter, edge-case-hunter, verification-gap).
+- **Endringer**:
+  - `backend/src/rbe/api/validation.py` (ny): behandler for `RequestValidationError` med norsk tekst per feiltype, `StrictBody`, `FieldErrors` og grensesjekkene. Rekkefølgen er lag 1, 404, lag 2, og `detail` har formen `{type, loc, msg}`.
+  - `backend/src/rbe/api/mps_lines.py`, `scheduled_receipts.py` og `items.py` (nye), og `main.py`.
+  - `backend/src/rbe/db/models.py`: navngitte CHECK-begrensninger med `typeof` (tiltak 6).
+  - Tester: `test_mps.py`, `test_scheduled_receipts.py`, `test_on_hand.py` og `test_validation.py` (nye), `tests/api/support.py` (ny, med `fasit_deviations` flyttet fra `test_mrp_run.py`) og én test i `test_auth.py`.
+  - AD-5 og AD-7 i arkitekturen, README (Feilsøking), `deferred-work.md` (to punkter lukket eller oppdatert, tre nye for 4.2 og 4.6) og `epic-4-context.md` (ny).
+  - `sprint-status.yaml`: epic 4 og 4.1 `in-progress`, så 4.1 `review`. Tiltak 6 satt til `done` med `sprint_status.py`.
+- **Verifisering**:
+  - Backend: 884 tester består (714 før) og 0 skipped, og Ruff er ren. Hver rad i I/O-matrisen har en test som har kjørt. 422-radene kjøres for `POST` og `PUT` på både MPS og åpne ordre, med et øyeblikksbilde av inndatatabellene før og etter.
+  - Scenario B og C gjenskapes gjennom `PUT` og `PATCH` fra seedet A og stemmer med `expected.json`. Hver CHECK er prøvd med en ugyldig rad og sjekket på navnet.
+  - Vaktprøve: uten ukesjekken feiler 18 valideringstester.
+  - Manuell sjekk gjennom Vite-proxyen: uke 14 ga 200, uke 17 ga 422 med norsk melding, og `Sec-Fetch-Site: same-site` ga 403.
+  - Kodegjennomgangen ga 17 rader: 12 rettet i `ce93aec` og 5 avvist med begrunnelse.
+- **Brukerens styring**:
+  - Claude la loggrestene fra `main` som første commit på branchen og sa fra om det, som i 3.x.
+  - Specen hadde tre åpne spørsmål i stedet for antatte vedtak (tiltak 17). Thobias valgte 1A (en kjøpt vare med BOM avvises ikke), 2A (ingen sjekk av gammel `rbe.db` før 4.6) og å holde specen samlet. Han ba også om at `[x ]` i `issues.md` rettes i dokumentasjonscommiten.
+  - Thobias spurte om specen kunne kortes uten å miste kvalitet. Claude fjernet det som sto i CLAUDE.md eller i «Felles for alle stories», det som sto to steder, og filer som verken endres eller gjenbrukes. Specen gikk fra omtrent 3 400 til 2 500 tokens.
+  - Thobias valgte gjennomgang før godkjenning. Den fant 15 funn, blant annet at SQLite godtar en CHECK som blir `NULL` (FOQ uten kvantum ville sluppet gjennom), at 10^30 ville gitt 500, og at en delt `_load_scenario` ville latt B og C bestå uten API-et. 14 ble tatt inn, og specen økte til omtrent 3 000 tokens.
+  - Claude leste selv hele diffen fra subagenten og fant at FR-6 (lager) og FR-7 (åpne ordre) var byttet i koden og testene. Det ble rettet med funnene fra kodegjennomgangen.
+  - Skillen ville commite status `done` og sprintstatus `review` rett etter rettingen. Claude fulgte CLAUDE.md og ventet med det til dokumentasjonscommiten etter Thobias sin gjennomgang.
+  - I walkthrough startet Claude backend og frontend før testingen (tiltak 18). Men en barneprosess av `fastapi dev` fra den første sjekken holdt fortsatt port 8000 og databasefila, så Thobias kan ha sett data der byggenr. 2 allerede var flyttet. Det ble oppdaget da serverne skulle stoppes, og er ført i sesjonsloggen.
+  - Thobias ba om fakta til observasjonen og skrev den selv. Den er lagt inn ordrett i PR #26, og de tre svakhetene den nevner, er ført i `deferred-work.md`.
+- **Commit**: `ff98bf6` (loggrester fra `main`), `528e6de` (spec), `dd65005` (FR-5–FR-8), `ce93aec` (retting), pluss dokumentasjonscommiten som inneholder denne oppføringen.

@@ -25,7 +25,7 @@
   evidence: Thobias sin gjennomgang av PR #11, risikopunkt 2 (`backend/src/rbe/mrp/types.py`, docstringen til `ItemResult`). Fasiten har `first_week` 1, så en kode som antar uke 1 består fasittestene uansett.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-2-1-lavnivakoder-og-resultatform.md`
-  summary: Verdiene i inndataene (negativ `qty_per` eller ledetid, MPS-uker utenfor horisonten, horisont ≤ 0) sjekkes ikke av kjernen. Avklar i specen for 4.1 at API-et avviser dem (AD-7, FR-8), og vurder om kjernen skal gi `MrpInputError` i tillegg. *Oppdatert i story 2.2:* kjernen avviser nå første uke ≠ 1, MPS-linjer og åpne ordre utenfor horisonten, negativ ledetid, ukjent partiregel og FOQ uten kvantum. Mengde per < 1 og negative mengder sjekkes fortsatt bare av API-et i 4.1. Horisont ≤ 0 sjekkes ikke, fordi horisonten ikke kan redigeres.
+  summary: Verdiene i inndataene (negativ `qty_per` eller ledetid, MPS-uker utenfor horisonten, horisont ≤ 0) sjekkes ikke av kjernen. Avklar i specen for 4.1 at API-et avviser dem (AD-7, FR-8), og vurder om kjernen skal gi `MrpInputError` i tillegg. *Oppdatert i story 2.2:* kjernen avviser nå første uke ≠ 1, MPS-linjer og åpne ordre utenfor horisonten, negativ ledetid, ukjent partiregel og FOQ uten kvantum. Mengde per < 1 og negative mengder sjekkes fortsatt bare av API-et i 4.1. Horisont ≤ 0 sjekkes ikke, fordi horisonten ikke kan redigeres. *Oppdatert i story 4.1 (2026-12-04):* negative mengder er løst. API-et avviser antall < 1 og negativ lagerbeholdning (`backend/src/rbe/api/validation.py`), og CHECK-begrensningene stopper dem i databasen, også `qty_per` < 1 og `horizon_weeks` < 1. Mengde per kan først redigeres gjennom API-et i 4.5, som må validere den.
   evidence: Thobias sin gjennomgang av PR #11, risikopunkt 3. `_check_input` i `backend/src/rbe/mrp/llc.py` sjekker bare duplikater og referanser. Horisont ≤ 0 ble avvist i triage nr. 7, fordi tilstanden ikke kan nås før epic 4.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-2-1-lavnivakoder-og-resultatform.md`
@@ -45,7 +45,7 @@
   evidence: Thobias sin gjennomgang av PR #12. Ingenting feiler hvis skip-regelen blir stående etter at R11 er på plass: de 77 tilfellene forblir skipped og alt er grønt. Uten R11 er summen av bruttobehov for PLT-900 i D 30, mens fasiten har 66. Behovet forsvinner mellom forelder og barn, så bare egenskapen over fanger det. Massebalansen per vare går opp i D også uten R11, og D er derfor tatt med i den testen.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-2-3-komponentbehov-fra-forfalte-produksjonsordrer-r11.md`
-  summary: Story 4.1 må avgjøre om API-et skal avvise en kjøpt vare (`source` = `purchase`) med BOM-linjer under seg, sammen med CHECK-begrensningene fra tiltak 6 i retrospektiven av epic 1 (R7).
+  summary: Story 4.1 må avgjøre om API-et skal avvise en kjøpt vare (`source` = `purchase`) med BOM-linjer under seg, sammen med CHECK-begrensningene fra tiltak 6 i retrospektiven av epic 1 (R7). *Lukket i story 4.1 (2026-12-04) med vedtak 1 (Thobias):* en kjøpt vare med BOM-linjer avvises ikke, fordi ingen rute i v1 kan lage tilstanden (ingen nye BOM-linjer og ingen endring av `source`). CHECK-begrensningene er lagt til i `backend/src/rbe/db/models.py`.
   evidence: Thobias sin gjennomgang av PR #13. Kjernen bruker R11 på alle foreldre, også kjøpte, så ingen behov går tapt, og det beholdes (vedtak 2026-11-27). Fasiten har ingen kjøpte foreldre, og `test_fr12_r11_purchased_parent_past_due` i `tests/mrp/test_plan.py` er eneste test. Om en slik vare er en feil i inndataene, er et spørsmål for valideringen i 4.1, ikke for kjernen.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-2-4-exception-meldinger-e1-og-e2.md`
@@ -59,3 +59,15 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-3-3-meldinger-med-norsk-tekst.md`
   summary: Story 5.2 må gjøre nye og endrede meldinger synlige også når meldingsseksjonen på `/forslag` er skjult, for eksempel med antall nye i overskriften («Meldinger (4, 1 ny)»).
   evidence: Thobias sin observasjon i PR #22: når seksjonen er skjult, er det bare tallet i overskriften som viser at det har kommet nye meldinger, og det kan være lett å overse. Steg 6 i testplanen (scenario C med skjult seksjon) viste det. 3.3 beholder vedtaket i matrisen om at skjult seksjon forblir skjult gjennom en ny kjøring (vedtak 2026-12-02, Thobias).
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-1-api-for-mps-apne-ordre-og-lagerbeholdning-med-validering.md`
+  summary: Specen for 4.2 må lese `loc` og `msg` fra 422-lista som data og vise meldingen ved feltet, i stedet for JSON-teksten `detailOf` gir i dag (`frontend/src/api/client.ts`), og legge til en kontrakttest for formen `{type, loc, msg}`, slik `testdata/mrp-run-keys.json` er for kjøringene.
+  evidence: Thobias sin observasjon i PR #26. `detailOf` gjør en liste i `detail` om til `JSON.stringify`, og `client.test.ts` låser den oppførselen. Formen er låst i AD-7 og i `test_validation.py` på backendsiden, men ingenting på frontendsiden sjekker den.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-1-api-for-mps-apne-ordre-og-lagerbeholdning-med-validering.md`
+  summary: Specen for 4.2 må sende `note` på `PUT /api/scheduled-receipts/{id}`, fordi `PUT` erstatter hele raden og `note` har `""` som standard.
+  evidence: Thobias sin observasjon i PR #26. `test_fr7_put_replaces_row_including_note` viser at notatet tømmes når feltet ikke sendes. Regelen står i AD-7.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-1-api-for-mps-apne-ordre-og-lagerbeholdning-med-validering.md`
+  summary: Sjekken i 4.6 for gammel databasefil må også dekke CHECK-begrensningene fra 4.1, ikke bare den nye kolonnen `input_revision`.
+  evidence: Thobias sin observasjon i PR #26 og vedtak 2 i specen for 4.1. `create_all` legger ikke CHECK-begrensninger til i tabeller som finnes, så en `rbe.db` fra før 4.1 virker uten dem, og ingenting sier fra.

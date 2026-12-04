@@ -131,3 +131,9 @@ Retroen fant den viktigste risikoen mellom storiene (R1), noe ingen gjennomgang 
 ## 2026-12-03 — Tiltak 14 og 15 fra retrospektiven av epic 3 ([sesjonslogg](../.logs/thobias-navelsaker/970-2026-12-03-19-21-30-tiltak-14-15-kontrakt-og-opprydding.md))
 
 Jeg lærte at en test ikke er til å stole på før jeg har sett den feile når koden er feil. Flere gjennomganger finner ulike feil, også feil i løsninger som KI-en selv har foreslått, og derfor bør jeg ikke stole på at én gjennomgang er nok. Jeg lærte også å spørre om en manuell test faktisk trengs før jeg bruker tid på den.
+
+## 2026-12-04 — Story 4.1: API for MPS, åpne ordre og lagerbeholdning med validering ([sesjonslogg](../.logs/thobias-navelsaker/969-2026-12-04-12-03-48-story-4-1-api-for-inndata.md))
+
+Jeg lærte at en gjennomgang av specen før koden fanger de alvorligste feilene, mens de fortsatt er billige å rette. Jeg lærte også at grønne tester ikke viser at alt er riktig, for koden kan følge feil krav uten at noen test feiler. Til slutt lærte jeg at en kort spec og en spec som dekker alle grensetilfellene trekker i hver sin retning, og at jeg må finne en balanse mellom dem.
+
+*(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*
