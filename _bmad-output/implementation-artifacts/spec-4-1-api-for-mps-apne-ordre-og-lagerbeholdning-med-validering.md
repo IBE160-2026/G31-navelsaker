@@ -2,7 +2,7 @@
 title: 'Story 4.1: API for MPS, åpne ordre og lagerbeholdning med validering'
 type: 'feature'
 created: '2026-12-04'
-status: 'ready-for-dev'
+status: 'done'
 baseline_commit: 'ff98bf6a22c801656d1bb2fba4c6ba7b10f5caff'
 route: 'dispatch'
 review_loop_iteration: 0
@@ -81,18 +81,29 @@ Radene med 422 gjelder både `POST` og `PUT`, for MPS og åpne ordre der feltet 
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `backend/src/rbe/db/models.py` -- CHECK-begrensningene -- tiltak 6.
-- [ ] `backend/src/rbe/api/validation.py` -- behandleren, hjelperen for én 422 med flere feil, og grensesjekkene -- FR-8, AD-7.
-- [ ] `backend/src/rbe/api/mps_lines.py`, `scheduled_receipts.py`, `items.py`, `main.py` -- ruterne -- FR-5, FR-6, FR-7.
-- [ ] `backend/tests/api/test_mps.py`, `test_scheduled_receipts.py`, `test_on_hand.py` -- radene i matrisen uten 422 -- FR-5, FR-6, FR-7.
-- [ ] `backend/tests/api/test_validation.py` -- 422-radene parametrisert over (`POST`, `PUT`) × (MPS, åpne ordre), med `loc`, melding og formen `{type, loc, msg}`, og et øyeblikksbilde av inndatatabellene før og etter. Øyeblikksbildet viser utfallet, ikke at ingenting ble skrevet før rullingen. CHECK-raden -- FR-8, NFR-5, tiltak 6.
-- [ ] `ARCHITECTURE-SPINE.md`, `README.md`, `deferred-work.md` -- AD-7, AD-5, vedtak 1 og 2, og punktet fra 2.1 om verdiene i inndataene: negative mengder er løst, og mengde per kan først redigeres i 4.5.
+- [x] `backend/src/rbe/db/models.py` -- CHECK-begrensningene -- tiltak 6.
+- [x] `backend/src/rbe/api/validation.py` -- behandleren, hjelperen for én 422 med flere feil, og grensesjekkene -- FR-8, AD-7.
+- [x] `backend/src/rbe/api/mps_lines.py`, `scheduled_receipts.py`, `items.py`, `main.py` -- ruterne -- FR-5, FR-6, FR-7.
+- [x] `backend/tests/api/test_mps.py`, `test_scheduled_receipts.py`, `test_on_hand.py` -- radene i matrisen uten 422 -- FR-5, FR-6, FR-7.
+- [x] `backend/tests/api/test_validation.py` -- 422-radene parametrisert over (`POST`, `PUT`) × (MPS, åpne ordre), med `loc`, melding og formen `{type, loc, msg}`, og et øyeblikksbilde av inndatatabellene før og etter. Øyeblikksbildet viser utfallet, ikke at ingenting ble skrevet før rullingen. CHECK-raden -- FR-8, NFR-5, tiltak 6.
+- [x] `ARCHITECTURE-SPINE.md`, `README.md`, `deferred-work.md` -- AD-7, AD-5, vedtak 1 og 2, og punktet fra 2.1 om verdiene i inndataene: negative mengder er løst, og mengde per kan først redigeres i 4.5.
 
 Dokumentasjonscommiten retter også `[x ]` til `[x]` i `.logs/thobias-navelsaker/issues.md`.
 
 **Acceptance Criteria:** matrisen over. Felles krav (tester, Ruff, rutetest) står i `epics.md` under «Felles for alle stories».
 
 ## Implementation Notes
+
+- **Implementert av en subagent** etter specen (`dd65005`). Claude leste hele diffen og fant at FR-6 og FR-7 var byttet. Det ble rettet sammen med funnene fra kodegjennomgangen i `ce93aec`.
+- **SQLite og `typeof`:** `first_week = 1.0` lagres som heltallet 1 før CHECK kjøres, så testraden for `typeof` på `first_week` bruker 1.5.
+- **Vaktprøve:** uten ukesjekken feiler 18 valideringstester (subagenten prøvde det før commit).
+- **Hele suiten etter rettingen:** 884 tester består med 0 skipped. `ruff check` og `ruff format --check` er rene.
+- **Manuell sjekk (2026-12-04)** med ny databasefil og backend og frontend startet, med kall gjennom Vite-proxyen på `localhost:5173`:
+  - innlogging ga 200
+  - `PUT /api/mps-lines/2` (byggenr. 2) med uke 14 ga 200
+  - uke 17 ga 422 med `[{"type":"value_error","loc":["body","week"],"msg":"Uke må være mellom 1 og 16."}]`
+  - samme `PUT` med `Sec-Fetch-Site: same-site` ga 403
+  - `GET` etterpå viste uke 14
 
 ## Spec Change Log
 
@@ -117,6 +128,28 @@ Dokumentasjonscommiten retter også `[x ]` til `[x]` i `.logs/thobias-navelsaker
 | 13 | CHECK med `>=` stopper ikke tekst og desimaltall | lav | Rettet: `typeof = 'integer'` på tallkolonnene |
 | 14 | Øyeblikksbildet skiller ikke «ikke skrevet» fra «rullet tilbake» | lav | Godtatt: testen viser utfallet, og det står i oppgaven |
 | 15 | Punktet fra 2.1 i `deferred-work.md` berøres, men nevnes ikke | lav | Rettet: med i dokumentasjonsoppgaven |
+
+**Kodegjennomgang (2026-12-04, tre lag: Blind Hunter (BH), Edge Case Hunter (EC) og Verification Gap (VG)), pluss Claude sin egen lesing av diffen (C).** Ingen funn krevde endring i specen, så alt gikk som patch eller avvisning.
+
+| # | Lag | Funn | Vurdering | Utfall |
+|---|---|---|---|---|
+| 1 | C | FR-6 og FR-7 er byttet i `items.py`, `scheduled_receipts.py` og testene (lager er FR-6, åpne ordre FR-7) | middels | patch: docstringer og testnavn rettet (NFR-7) |
+| 2 | BH, EC, VG | Id i stien over 64 bit gir `OverflowError` i `session.get` og 500. VG viste det med en test | middels | patch: id utenfor 1..`MAX_INTEGER` gir 404 før oppslaget, med test |
+| 3 | BH | Begrunnelsen for `MAX_INTEGER` er feil: SQLite lagrer 64-bits heltall. Den samme begrunnelsen står i den frosne specen | lav | patch: docstringen sier at grensen er fast og holder tallene langt unna SQLite-grensen. Grensen selv beholdes |
+| 4 | BH, VG | Grensen for «Tallet er for stort.» er bare prøvd med 10^30 | middels | patch: 2 147 483 647 godtas og 2 147 483 648 avvises |
+| 5 | BH | Horisonttesten fanger ikke en feil på én (bare uke 14 med horisont 12) | middels | patch: uke 12 godtas, 13 avvises |
+| 6 | BH, VG | Rekkefølgen er bare halvveis testet: 404 før lag 2 ikke for `PATCH`, lag 1 før 404 ikke i det hele tatt | lav | patch: `PATCH XYZ` med −1 gir 404, `PUT /999` med `week: "1"` gir 422 |
+| 7 | VG | Et notat som ikke er tomt, sjekkes aldri etter `POST` | lav | patch: `note` «Ny» i svaret og i `GET` |
+| 8 | BH | `assert isinstance` i behandleren forsvinner med `python -O` | lav | patch: `typing.cast` |
+| 9 | BH | `"note"` står i feltrekkefølgen uten noen sjekk | lav | patch: fjernet |
+| 10 | BH | CHECK-testene har ikke FR-nummer, og `typeof` er ikke prøvd for alle tabellene | lav | patch: id-er `FR-8-tiltak-6-…` og desimalrader for de øvrige tallkolonnene. `first_week = 1.0` lagres som heltallet 1 i SQLite, så raden bruker 1.5 |
+| 11 | BH | Ingen test viser at 422 fra innloggingen nå er norsk | lav | patch: test i `test_auth.py` |
+| 12 | BH | `epic-4-context.md` omtaler vedtak 1 og tiltak 6 som åpne | lav | patch: oppdatert av Claude |
+| 13 | BH, EC | Tom liste over varer på nivå 0 gir «Hovedplanen kan bare gjelde .» | false | Krever at alle varer er barn (sykel). Ingen rute kan lage BOM-linjer, og fasiten har ingen sykel. En vare uten BOM-linjer på nivå 0 følger definisjonen i specen |
+| 14 | EC | `planning_settings` uten rad 1 gir 500 | false | Raden lages alltid av seed, og ingen rute sletter den (samme vurdering som nr. 11 i 3.1) |
+| 15 | BH | `{"item": ""}` gir «Varen  finnes ikke.» med dobbelt mellomrom, og `note` har ingen lengdegrense | lav | Avvist: kosmetisk i en lokal app med én bruker, og rettingen krever nye grener. 4.2 velger varen fra en liste |
+| 16 | BH | `PUT` uten `note` tømmer notatet | false | Følger regelen «`PUT` erstatter hele raden» i specen. 4.2 må sende `note` hver gang, og det står i AD-7 sammen med formen |
+| 17 | BH | Status `in-review` i specen og `in-progress` i sprintstatus spriker | false | Specen følger skillens tilstander. Sprintstatus settes til `review` i dokumentasjonscommiten etter CLAUDE.md |
 
 ## Design Notes
 

@@ -59,3 +59,15 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-3-3-meldinger-med-norsk-tekst.md`
   summary: Story 5.2 må gjøre nye og endrede meldinger synlige også når meldingsseksjonen på `/forslag` er skjult, for eksempel med antall nye i overskriften («Meldinger (4, 1 ny)»).
   evidence: Thobias sin observasjon i PR #22: når seksjonen er skjult, er det bare tallet i overskriften som viser at det har kommet nye meldinger, og det kan være lett å overse. Steg 6 i testplanen (scenario C med skjult seksjon) viste det. 3.3 beholder vedtaket i matrisen om at skjult seksjon forblir skjult gjennom en ny kjøring (vedtak 2026-12-02, Thobias).
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-1-api-for-mps-apne-ordre-og-lagerbeholdning-med-validering.md`
+  summary: Specen for 4.2 må lese `loc` og `msg` fra 422-lista som data og vise meldingen ved feltet, i stedet for JSON-teksten `detailOf` gir i dag (`frontend/src/api/client.ts`), og legge til en kontrakttest for formen `{type, loc, msg}`, slik `testdata/mrp-run-keys.json` er for kjøringene.
+  evidence: Thobias sin observasjon i PR #26. `detailOf` gjør en liste i `detail` om til `JSON.stringify`, og `client.test.ts` låser den oppførselen. Formen er låst i AD-7 og i `test_validation.py` på backendsiden, men ingenting på frontendsiden sjekker den.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-1-api-for-mps-apne-ordre-og-lagerbeholdning-med-validering.md`
+  summary: Specen for 4.2 må sende `note` på `PUT /api/scheduled-receipts/{id}`, fordi `PUT` erstatter hele raden og `note` har `""` som standard.
+  evidence: Thobias sin observasjon i PR #26. `test_fr7_put_replaces_row_including_note` viser at notatet tømmes når feltet ikke sendes. Regelen står i AD-7.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-1-api-for-mps-apne-ordre-og-lagerbeholdning-med-validering.md`
+  summary: Sjekken i 4.6 for gammel databasefil må også dekke CHECK-begrensningene fra 4.1, ikke bare den nye kolonnen `input_revision`.
+  evidence: Thobias sin observasjon i PR #26 og vedtak 2 i specen for 4.1. `create_all` legger ikke CHECK-begrensninger til i tabeller som finnes, så en `rbe.db` fra før 4.1 virker uten dem, og ingenting sier fra.
