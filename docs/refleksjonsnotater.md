@@ -137,3 +137,9 @@ Jeg lærte at en test ikke er til å stole på før jeg har sett den feile når 
 Jeg lærte at en gjennomgang av specen før koden fanger de alvorligste feilene, mens de fortsatt er billige å rette. Jeg lærte også at grønne tester ikke viser at alt er riktig, for koden kan følge feil krav uten at noen test feiler. Til slutt lærte jeg at en kort spec og en spec som dekker alle grensetilfellene trekker i hver sin retning, og at jeg må finne en balanse mellom dem.
 
 *(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*
+
+## 2026-12-04 — Story 4.2: skjermbildet MPS og lager ([sesjonslogg](../.logs/thobias-navelsaker/968-2026-12-04-15-45-07-story-4-2-skjermbildet-mps-og-lager.md))
+
+Jeg lærte at erfaringer fra én runde blir bedre krav i neste når jeg skriver dem ned. Det sparer tid å be KI-en om en anbefaling, men jeg må fortsatt vurdere alternativene selv i stedet for å godta alt. Automatiske tester viser at logikken virker, men bare en test i ekte nettleser viser hvordan løsningen faktisk oppleves.
+
+*(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*

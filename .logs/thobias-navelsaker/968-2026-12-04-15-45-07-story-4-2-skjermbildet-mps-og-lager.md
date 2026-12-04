@@ -23,8 +23,9 @@ Fortsette epic 4 med story 4.2. Thobias ba Claude committe loggrestene på `main
 - **PR:** [PR #27](https://github.com/IBE160-2026/G31-navelsaker/pull/27). Thobias sin observasjon står ordrett i beskrivelsen, og PR-en er `MERGEABLE`. Ingen kommentarer eller reviews (tiltak 13).
 - **Lukket:** punktet om specen for 4.2 i `issues.md`, og de to punktene fra 4.1 i `deferred-work.md`.
 
+**Refleksjonsnotat:** Thobias skrev notatet selv ut fra fakta Claude samlet, og det er ført ordrett i [refleksjonsnotater.md](../../docs/refleksjonsnotater.md) under 2026-12-04.
+
 ### Åpne punkter
 - Thobias fletter PR #27 med «Create a merge commit». Flettehashen føres i sesjonsloggen, og 4.2 settes til `done` i spec-commiten for 4.3.
 - Skjermbilde av `/plan` fra ekte nettleser i full skjerm til `docs/media/` er utsatt av Thobias og tas sammen med skjermbildet av tilbakestillingsdialogen i 4.3.
 - `level_zero` er ikke med i noen kontraktfil. Det vurderes i 4.5, som utvider `PATCH /api/items` (Thobias sin observasjon i PR #27, `deferred-work.md`).
-- Refleksjonsnotat for økten om story 4.2 venter på Thobias sine egne ord.

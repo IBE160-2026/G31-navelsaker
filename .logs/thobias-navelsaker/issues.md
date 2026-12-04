@@ -79,4 +79,4 @@
 - [ ] 2026-12-04 [story-4-2-skjermbildet-mps-og-lager](968-2026-12-04-15-45-07-story-4-2-skjermbildet-mps-og-lager.md) — flett PR #27 med merge-commit, og sett 4.2 til done i spec-commiten for 4.3
 - [ ] 2026-12-04 [story-4-2-skjermbildet-mps-og-lager](968-2026-12-04-15-45-07-story-4-2-skjermbildet-mps-og-lager.md) — skjermbilde av /plan fra ekte nettleser i full skjerm til docs/media/, utsatt av Thobias og tas sammen med skjermbildet av tilbakestillingsdialogen i 4.3
 - [ ] 2026-12-04 [story-4-2-skjermbildet-mps-og-lager](968-2026-12-04-15-45-07-story-4-2-skjermbildet-mps-og-lager.md) — vurder kontraktfil for svarformen til /api/items (level_zero) i 4.5 (Thobias sin observasjon i PR #27, deferred-work.md)
-- [ ] 2026-12-04 [story-4-2-skjermbildet-mps-og-lager](968-2026-12-04-15-45-07-story-4-2-skjermbildet-mps-og-lager.md) — refleksjonsnotat for økten om story 4.2 venter på Thobias sine egne ord
+- [x] 2026-12-04 [story-4-2-skjermbildet-mps-og-lager](968-2026-12-04-15-45-07-story-4-2-skjermbildet-mps-og-lager.md) — refleksjonsnotat for økten om story 4.2 venter på Thobias sine egne ord (løst 2026-12-04)
