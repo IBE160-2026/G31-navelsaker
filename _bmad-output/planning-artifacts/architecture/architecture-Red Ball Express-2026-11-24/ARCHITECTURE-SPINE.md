@@ -80,6 +80,7 @@ Pilene viser lovlig importretning. Ingen pil går inn i `rbe.api` fra backend, o
 - **Binds:** FR-2, FR-3, NFR-1, NFR-5
 - **Prevents:** schemaforvaltning, migreringsfeil hos sensor og halvveis tilbakestilte data
 - **Rule:** SQLite-fil i `backend/data/` (gitignorert). Tabellene opprettes med `create_all` ved oppstart, uten Alembic. Endres schemaet under utvikling, slettes fila. Ved oppstart: er varetabellen tom, seedes scenario A, og mangler demobrukeren, opprettes den. Finnes demobrukeren, men passordet i konfigurasjonen ikke stemmer med hashen, oppdateres hashen, så `RBE_DEMO_PASSWORD` alltid gjelder (presisert i story 1.3, 2026-11-26). De to sjekkes hver for seg. «Tilbakestill til testdata» kjører i én transaksjon: slett alle inndata og alle MRP-kjøringer, last scenario A på nytt via `rbe.fixture`, og behold demobrukeren.
+- **Presisert i story 4.1 (2026-12-04, vedtak 2):** tabellene har CHECK-begrensninger med navn (tiltak 6). `create_all` legger dem ikke til i en `rbe.db` som finnes, så fila må slettes for å få dem. Oppstarten sjekker ikke gammel fil i 4.1. Den sjekken kommer i story 4.6.
 
 ### AD-6 — Kjøringer er uforanderlige øyeblikksbilder, og endringer beregnes i kjernen [ADOPTED]
 
@@ -101,6 +102,12 @@ Pilene viser lovlig importretning. Ingen pil går inn i `rbe.api` fra backend, o
 - **Binds:** FR-5, FR-6, FR-7, FR-8, FR-18, NFR-5, SM-C2
 - **Prevents:** at frontend og backend validerer ulikt, at horisonten blir hardkodet, og at en ugyldig endring lagres halvveis
 - **Rule:** Frontend sender endringer til `/api` og beregner aldri MRP eller lavnivåkoder selv. BOM-treet får LLC fra backend, som henter den fra `rbe.mrp`. Hver endring valideres i backend og lagres i én transaksjon, eller avvises uten at noe lagres. Grensene i FR-8 håndheves i backend. Uke valideres mot den lagrede horisonten, ikke mot konstanten 16. MPS-linjer kan bare gjelde nivå 0-varen, og byggenummer må være et heltall ≥ 1 og unikt i hovedplanen. Feil returneres i FastAPIs 422-format (`detail[].loc`, `detail[].msg`) med norske meldinger, og frontend viser dem ved feltet som `loc` peker på. Frontend kan validere tidlig for brukervennlighet, men backend er fasit.
+- **Presisert i story 4.1 (2026-12-04):**
+  - **Rekkefølge:** lag 1 (Pydantic i streng modus med `extra="forbid"`), så 404 for ukjent id i stien, så lag 2 (grensene mot lagrede data i `rbe/api/validation.py`). Ingenting skrives før lag 2 er godkjent. Lag 2 gir alle feil i én 422 i feltrekkefølge, høyst én feil per felt.
+  - **Formen på `detail`:** hvert element er `{type, loc, msg}`, uten `input` og `ctx`. Lag 1 beholder Pydantics `type` og `loc` med norsk tekst per feiltype (`int_type`/`int_parsing`, `string_type`, `missing`, `extra_forbidden`, `json_invalid`, `model_attributes_type`, ellers «Ugyldig verdi.»). Behandleren gjelder hele appen, også innloggingen. Lag 2 har `type` `value_error` og `loc` `["body", felt]`. Tall over 2 147 483 647 gir «Tallet er for stort.».
+  - **Nivå 0** er en vare som ikke er barn i noen BOM-linje, lest fra `bom_lines`, ikke med `low_level_codes`.
+  - **CHECK som reserve:** tabellene har navngitte CHECK-begrensninger (`ck_<tabell>_<regel>`) for `source`, partiregel med kvantum, ikke-negative og positive heltall (med `typeof = 'integer'`) og `parent` ≠ `child`. Uke ≤ horisont og nivå 0 går på tvers av tabeller og sjekkes bare av API-et.
+  - **Vedtak 1 (Thobias):** en kjøpt vare med BOM-linjer avvises ikke, fordi ingen rute i v1 kan lage tilstanden.
 
 ### AD-8 — Innlogging med sesjonscookie, påkrevd som standard [ADOPTED]
 

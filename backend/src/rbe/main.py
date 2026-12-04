@@ -3,11 +3,13 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI
+from fastapi.exceptions import RequestValidationError
 from starlette.middleware.sessions import SessionMiddleware
 
-from rbe.api import auth, health, mrp_runs
+from rbe.api import auth, health, items, mps_lines, mrp_runs, scheduled_receipts
 from rbe.api.cross_site import RejectCrossSiteWrites
 from rbe.api.deps import require_user
+from rbe.api.validation import validation_error_handler
 from rbe.config import get_settings
 from rbe.db.seed import startup
 from rbe.db.session import make_engine, make_sessionmaker
@@ -54,11 +56,19 @@ def create_app() -> FastAPI:
     )
     # Lagt til sist, så den ligger ytterst og avviser før sesjonen leses (AD-8, tiltak 6).
     app.add_middleware(RejectCrossSiteWrites)
+    # Norske meldinger i formen {type, loc, msg} for all validering av forespørsler (AD-7).
+    app.add_exception_handler(RequestValidationError, validation_error_handler)
     # Offentlige rutere (unntakene i AD-8).
     app.include_router(health.router)
     app.include_router(auth.public_router)
     # Alle andre rutere krever innlogging. Nye rutere legges i denne lista.
-    for protected in (auth.router, mrp_runs.router):
+    for protected in (
+        auth.router,
+        mrp_runs.router,
+        mps_lines.router,
+        scheduled_receipts.router,
+        items.router,
+    ):
         app.include_router(protected, dependencies=[Depends(require_user)])
     return app
 

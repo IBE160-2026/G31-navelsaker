@@ -1,0 +1,66 @@
+"""FR-7: varene og lagerbeholdningen gjennom API-et (AD-7).
+
+Radene i matrisen uten 422. Valideringen står i ``test_validation.py``. Scenario C går
+gjennom ``PATCH`` og sammenlignes med ``expected.json`` direkte.
+"""
+
+from typing import Any
+
+from fastapi.testclient import TestClient
+
+from tests.api.support import fasit_deviations
+from tests.mrp.support import exception_counter
+
+ITEMS = "/api/items"
+RUNS = "/api/mrp-runs"
+
+
+def _on_hand(client: TestClient, item_id: str) -> int:
+    (item,) = [item for item in client.get(ITEMS).json() if item["id"] == item_id]
+    return item["on_hand"]
+
+
+def test_fr7_list_is_sorted_by_id(logged_in_client: TestClient) -> None:
+    response = logged_in_client.get(ITEMS)
+    assert response.status_code == 200
+    items = response.json()
+    assert [item["id"] for item in items] == sorted(item["id"] for item in items)
+    assert len(items) == 11
+    assert next(item for item in items if item["id"] == "PLT-900") == {
+        "id": "PLT-900",
+        "name": "Stålplate 8 mm, 2000x6000",
+        "source": "purchase",
+        "unit": "stk",
+        "on_hand": 20,
+    }
+
+
+def test_fr7_patch_on_hand_to_zero(logged_in_client: TestClient) -> None:
+    response = logged_in_client.patch(f"{ITEMS}/PLT-900", json={"on_hand": 0})
+    assert response.status_code == 200, response.text
+    assert response.json() == {
+        "id": "PLT-900",
+        "name": "Stålplate 8 mm, 2000x6000",
+        "source": "purchase",
+        "unit": "stk",
+        "on_hand": 0,
+    }
+    assert _on_hand(logged_in_client, "PLT-900") == 0
+
+
+def test_fr7_unknown_item_gives_404(logged_in_client: TestClient) -> None:
+    response = logged_in_client.patch(f"{ITEMS}/XYZ", json={"on_hand": 1})
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Fant ikke varen XYZ."}
+
+
+def test_fr7_scenario_c_through_api(logged_in_client: TestClient, expected: dict[str, Any]) -> None:
+    """Scenario C: fra seedet A settes lageret for GIR-220 til 0 med ``PATCH``, og kjøringen
+    er C."""
+    assert logged_in_client.patch(f"{ITEMS}/GIR-220", json={"on_hand": 0}).status_code == 200
+    response = logged_in_client.post(RUNS)
+    assert response.status_code == 201, response.text
+    result = response.json()["result"]
+    assert set(result["items"]) == set(expected["C"]["items"])
+    assert fasit_deviations(result, expected["C"]) == []
+    assert exception_counter(result["exceptions"]) == exception_counter(expected["C"]["exceptions"])
