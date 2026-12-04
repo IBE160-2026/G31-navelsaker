@@ -32,7 +32,16 @@ def test_fr6_list_is_sorted_by_id(logged_in_client: TestClient) -> None:
         "source": "purchase",
         "unit": "stk",
         "on_hand": 20,
+        "level_zero": False,
     }
+
+
+def test_fr5_level_zero_marks_only_the_vessel(logged_in_client: TestClient) -> None:
+    """Story 4.2, vedtak 1: ``level_zero`` er sann bare for varen hovedplanen kan gjelde."""
+    items = logged_in_client.get(ITEMS).json()
+    assert [item["id"] for item in items if item["level_zero"]] == ["RBE-000"]
+    vessel = logged_in_client.patch(f"{ITEMS}/RBE-000", json={"on_hand": 0}).json()
+    assert vessel["level_zero"] is True
 
 
 def test_fr6_patch_on_hand_to_zero(logged_in_client: TestClient) -> None:
@@ -44,6 +53,7 @@ def test_fr6_patch_on_hand_to_zero(logged_in_client: TestClient) -> None:
         "source": "purchase",
         "unit": "stk",
         "on_hand": 0,
+        "level_zero": False,
     }
     assert _on_hand(logged_in_client, "PLT-900") == 0
 

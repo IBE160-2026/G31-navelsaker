@@ -7,6 +7,7 @@ import { LoginPage } from "./pages/LoginPage";
 import { MrpPage } from "./pages/MrpPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
+import { PlanPage } from "./pages/PlanPage";
 import { ProposalsPage } from "./pages/ProposalsPage";
 
 export function App() {
@@ -22,10 +23,7 @@ export function App() {
           <Route path="mrp" element={<MrpPage />} />
           <Route path="mrp/:vare" element={<MrpPage />} />
           <Route path="bom" element={<PlaceholderPage title="BOM-tre" />} />
-          <Route
-            path="plan"
-            element={<PlaceholderPage title="MPS og lager" />}
-          />
+          <Route path="plan" element={<PlanPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Route>
