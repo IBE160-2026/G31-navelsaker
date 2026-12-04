@@ -5,16 +5,32 @@
  * Innloggingen er bare sesjonscookien (AD-8), som sendes med `credentials: "same-origin"`.
  */
 
-/** Serveren svarte, men med en feilstatus. `detail` er FastAPIs feiltekst. */
+/**
+ * Ett element i `detail` i et 422-svar (FR-8, AD-7). Formen er låst i
+ * `testdata/validation-error-shape.json`, som backendtesten også sjekker mot.
+ */
+export type ValidationError = {
+  type: string;
+  loc: (string | number)[];
+  msg: string;
+};
+
+/**
+ * Serveren svarte, men med en feilstatus. `detail` er FastAPIs feiltekst, eller meldingene i
+ * valideringsfeilene skilt med mellomrom. `errors` er valideringsfeilene som data, tom når
+ * `detail` i svaret var tekst.
+ */
 export class ApiError extends Error {
   readonly status: number;
   readonly detail: string;
+  readonly errors: ValidationError[];
 
-  constructor(status: number, detail: string) {
+  constructor(status: number, detail: string, errors: ValidationError[] = []) {
     super(detail || `HTTP ${status}`);
     this.name = "ApiError";
     this.status = status;
     this.detail = detail;
+    this.errors = errors;
   }
 }
 
@@ -75,7 +91,11 @@ export async function apiFetch<T>(
     if (response.status === 401 && !AUTH_PATHS.has(path)) {
       onUnauthorized?.();
     }
-    throw new ApiError(response.status, detailOf(payload));
+    const errors = validationErrorsOf(payload);
+    const detail = errors.length
+      ? errors.map((error) => error.msg).join(" ")
+      : detailOf(payload);
+    throw new ApiError(response.status, detail, errors);
   }
 
   return payload as T;
@@ -93,16 +113,33 @@ async function readJson(response: Response): Promise<unknown> {
   }
 }
 
-/** FastAPI gir `detail` som tekst, eller som en liste ved valideringsfeil. */
+/** `detail` når det er tekst, ellers tom tekst. */
 function detailOf(payload: unknown): string {
   if (payload && typeof payload === "object" && "detail" in payload) {
     const { detail } = payload as { detail: unknown };
     if (typeof detail === "string") {
       return detail;
     }
-    if (detail !== undefined) {
-      return JSON.stringify(detail);
-    }
   }
   return "";
+}
+
+/** Elementene i en `detail`-liste med formen `{type, loc, msg}`. Andre elementer hoppes over. */
+function validationErrorsOf(payload: unknown): ValidationError[] {
+  if (!payload || typeof payload !== "object" || !("detail" in payload)) {
+    return [];
+  }
+  const { detail } = payload as { detail: unknown };
+  return Array.isArray(detail) ? detail.filter(isValidationError) : [];
+}
+
+export function isValidationError(value: unknown): value is ValidationError {
+  if (!value || typeof value !== "object") return false;
+  const { type, loc, msg } = value as Record<string, unknown>;
+  return (
+    typeof type === "string" &&
+    typeof msg === "string" &&
+    Array.isArray(loc) &&
+    loc.every((part) => typeof part === "string" || typeof part === "number")
+  );
 }

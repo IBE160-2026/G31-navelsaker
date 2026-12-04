@@ -67,16 +67,41 @@ describe("apiFetch", () => {
     expect((error as ApiError).detail).toBe("Du er ikke logget inn.");
   });
 
-  it("FR-1: liste-detail (422) kommer tilbake som JSON-tekst", async () => {
-    const detail = [{ loc: ["body", "username"], msg: "Field required" }];
-    stubFetch(json(422, { detail }));
-    const error = await apiFetch("/api/auth/login", {
-      method: "POST",
+  it("FR-8: liste-detail (422) gir errors som data og meldingene i detail", async () => {
+    const week = {
+      type: "value_error",
+      loc: ["body", "week"],
+      msg: "Uke må være mellom 1 og 16.",
+    };
+    const quantity = {
+      type: "value_error",
+      loc: ["body", "quantity"],
+      msg: "Antall må være minst 1.",
+    };
+    stubFetch(
+      json(422, {
+        detail: [week, { loc: "body", msg: 1 }, null, "tekst", quantity],
+      }),
+    );
+    const error = await apiFetch("/api/mps-lines/2", {
+      method: "PUT",
       body: {},
     }).catch((caught: unknown) => caught);
     expect(error).toBeInstanceOf(ApiError);
     expect((error as ApiError).status).toBe(422);
-    expect((error as ApiError).detail).toBe(JSON.stringify(detail));
+    expect((error as ApiError).errors).toEqual([week, quantity]);
+    expect((error as ApiError).detail).toBe(
+      "Uke må være mellom 1 og 16. Antall må være minst 1.",
+    );
+  });
+
+  it("FR-8: tekst i detail gir tomme errors", async () => {
+    stubFetch(json(404, { detail: "Fant ikke MPS-linjen 7." }));
+    const error = await apiFetch("/api/mps-lines/7", {
+      method: "DELETE",
+    }).catch((caught: unknown) => caught);
+    expect((error as ApiError).detail).toBe("Fant ikke MPS-linjen 7.");
+    expect((error as ApiError).errors).toEqual([]);
   });
 
   it("FR-1: 204 med tom kropp gir undefined", async () => {

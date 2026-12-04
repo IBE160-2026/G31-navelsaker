@@ -1,0 +1,11 @@
+{
+  "description": "Kontrakten mellom backend og frontend for en valideringsfeil (FR-8, AD-7, story 4.2): hvert element i detail i et 422-svar har nøyaktig nøklene i keys, der type er tekst, loc er en liste av tekst og tall, og msg er en norsk tekst. Kilden er _error i api/validation.py i backend og typen ValidationError i api/client.ts i frontend. example er detail fra PUT av byggenr. 2 med uke 17 i seedet scenario A. Fila endres bare i samme commit som disse. Backendtesten sjekker det ekte svaret mot example, og frontendtesten sjekker at ApiError.errors gir example tilbake og at typen ValidationError har nøklene i keys.",
+  "keys": ["loc", "msg", "type"],
+  "example": [
+    {
+      "type": "value_error",
+      "loc": ["body", "week"],
+      "msg": "Uke må være mellom 1 og 16."
+    }
+  ]
+}
