@@ -41,6 +41,16 @@ def seed_if_empty(session: Session, data: MrpInput) -> bool:
     """Legg inn ``data`` hvis varetabellen er tom. Gir ``True`` hvis det ble seedet."""
     if session.scalar(select(exists().select_from(ItemRow))):
         return False
+    insert_input(session, data)
+    return True
+
+
+def insert_input(session: Session, data: MrpInput) -> None:
+    """Legg inn alle inndataene i ``data`` i tomme tabeller.
+
+    Brukes av seed ved oppstart og av tilbakestillingen (``rbe.api.reset``), så det finnes én
+    vei fra fasiten til databasen (AD-4, AD-5).
+    """
     session.add_all(
         ItemRow(
             id=item.id,
@@ -74,7 +84,6 @@ def seed_if_empty(session: Session, data: MrpInput) -> bool:
             id=1, first_week=data.horizon.first_week, horizon_weeks=data.horizon.weeks
         )
     )
-    return True
 
 
 def ensure_demo_user(session: Session, settings: Settings) -> str:
