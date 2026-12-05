@@ -81,6 +81,7 @@ Pilene viser lovlig importretning. Ingen pil går inn i `rbe.api` fra backend, o
 - **Prevents:** schemaforvaltning, migreringsfeil hos sensor og halvveis tilbakestilte data
 - **Rule:** SQLite-fil i `backend/data/` (gitignorert). Tabellene opprettes med `create_all` ved oppstart, uten Alembic. Endres schemaet under utvikling, slettes fila. Ved oppstart: er varetabellen tom, seedes scenario A, og mangler demobrukeren, opprettes den. Finnes demobrukeren, men passordet i konfigurasjonen ikke stemmer med hashen, oppdateres hashen, så `RBE_DEMO_PASSWORD` alltid gjelder (presisert i story 1.3, 2026-11-26). De to sjekkes hver for seg. «Tilbakestill til testdata» kjører i én transaksjon: slett alle inndata og alle MRP-kjøringer, last scenario A på nytt via `rbe.fixture`, og behold demobrukeren.
 - **Presisert i story 4.1 (2026-12-04, vedtak 2):** tabellene har CHECK-begrensninger med navn (tiltak 6). `create_all` legger dem ikke til i en `rbe.db` som finnes, så fila må slettes for å få dem. Oppstarten sjekker ikke gammel fil i 4.1. Den sjekken kommer i story 4.6.
+- **Presisert i story 4.3 (2026-12-05):** tilbakestillingen er `POST /api/reset` (204) i transaksjonen `get_session` eier. Fasitfila leses før noe slettes, og kan den ikke leses, gir kallet 500 med meldingen fra `FixtureError`. Seed og tilbakestilling legger inn radene med den samme funksjonen `insert_input` i `rbe.db.seed` (AD-4). `users` røres ikke, så også sesjonen beholdes.
 
 ### AD-6 — Kjøringer er uforanderlige øyeblikksbilder, og endringer beregnes i kjernen [ADOPTED]
 

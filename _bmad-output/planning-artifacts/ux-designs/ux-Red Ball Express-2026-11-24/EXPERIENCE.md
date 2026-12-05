@@ -103,7 +103,7 @@ Hvordan komponentene oppfører seg. Utseendet står i `DESIGN.md` → Components
 | Felt med validering | Panel, radredigering, innlogging | Validering i backend (AD-7). Feilmeldingen står under feltet, og feltet får rød kant. Ingenting lagres ved feil (FR-8). Fokus flyttes til første felt med feil |
 | Linje om ikke-kjørte endringer | BOM-tre, MPS og lager | Vises etter en lagret endring som ikke er kjørt ennå: «Du har N endringer som ikke er tatt med i MRP ennå.» med en liten «Kjør MRP». Forsvinner etter kjøring. Ingen farge |
 | Bekreftelseslinje | Etter lagring, sletting, kjøring og tilbakestilling | «✓ Lagret.» (grønn), «✓ Slettet.» (grønn, lagt til i story 4.2, vedtak 3) og «✓ Testdata er lastet inn på nytt.» (grønn) forsvinner etter 5 sekunder. «MRP er kjørt kl. …» (nøytral) blir stående til neste handling. Leses opp av skjermleser |
-| Bekreftelsesdialog | MPS og lager → «Tilbakestill til testdata …» | Forklarer hva som går tapt. «Avbryt» har fokus som standard. «Tilbakestill» er rød. Esc avbryter (FR-3) |
+| Bekreftelsesdialog | MPS og lager → «Tilbakestill til testdata …» | Forklarer hva som går tapt: «Alle endringer i hovedplan, lager, åpne ordre, mengde per og varedata går tapt, og tidligere MRP-kjøringer slettes. Dette kan ikke angres.» («mengde per» lagt til i story 4.3, vedtak 6). «Avbryt» har fokus som standard. «Tilbakestill» er rød. Esc avbryter (FR-3) |
 
 ## State Patterns
 

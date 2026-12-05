@@ -84,9 +84,27 @@ Story 4.2. FR-5, FR-6, FR-7, FR-8, NFR-6, UX-DR14, UX-DR15, UX-DR17. Trinnene i 
 | 11. «+ Legg til åpen ordre»: velg VIN-920, skriv 5 i mottak og 2 i antall, og trykk Enter. Slett ordren etterpå. | FR-7 | «✓ Lagret.» og raden VIN-920 i u5. Etter sletting «✓ Slettet.». || OK 2026-12-04 |
 | 12. Mens en rad er i redigering: prøv å trykke «Endre» på en annen rad og «+ Legg til åpen ordre». | UX-DR14 | Knappene er grå og kan ikke trykkes. || OK 2026-12-04 |
 | 13. Bruk bare tastaturet gjennom hele siden. | NFR-6 | Alle knapper og felt får synlig fokusramme. Enter lagrer og Esc avbryter i alle tre tabellene. || OK 2026-12-04 |
-| 14. Slett begge byggenumrene og begge de åpne ordrene. Trykk «Kjør MRP». | FR-5, FR-7 | «Ingen byggenummer i planen. MRP gir da ingen behov.» og «Ingen åpne ordre.», hver med «+ Legg til …». Kjøringen går uten feil. Slett `backend/data/rbe.db` og start backend på nytt for å få scenario A tilbake. || OK 2026-12-04 |
+| 14. Slett begge byggenumrene og begge de åpne ordrene. Trykk «Kjør MRP». | FR-5, FR-7 | «Ingen byggenummer i planen. MRP gir da ingen behov.» og «Ingen åpne ordre.», hver med «+ Legg til …». Kjøringen går uten feil. Få scenario A tilbake med «Tilbakestill til testdata …» (seksjonen under). || OK 2026-12-04 |
 
 Ikke prøvd manuelt, bare automatisk: 404, 500 og nettverksfeil ved lagring og sletting gir feillinje i raden med verdiene beholdt, og henting som feiler gir «Prøv igjen» (`PlanPage.test.tsx`).
+
+## Tilbakestill til testdata (`/plan`), UJ-2
+
+Story 4.3. FR-3, NFR-5, NFR-6, UX-DR17, UX-DR18. Siste trinn i UJ-2. Start med ny databasefil (se «Før du starter»).
+
+| Steg | FR | Forventet | Resultat |
+| --- | --- | --- | --- |
+| 1. På `/plan`: sett GIR-220 til 0 i lagerbeholdningen og byggenr. 1 til uke 4, og trykk «Kjør MRP». | FR-6, FR-5 | «MRP er kjørt kl. …» og «Siste kjøring: i dag kl. …» ved H1. | |
+| 2. Nederst på siden: boksen «Testdata». Trykk «Endre» på en rad. | UX-DR14 | Boksen har forklaringen «Setter alle inndata tilbake til testfartøyet i fasiten og sletter tidligere MRP-kjøringer.». Mens raden redigeres, er «Tilbakestill til testdata …» grå. Trykk Esc. (`PlanPage.test.tsx`: «bare én rad om gangen») | |
+| 3. Trykk «Tilbakestill til testdata …». | UX-DR18 | Dialogen «Tilbakestille til testdata?» med teksten «Alle endringer i hovedplan, lager, åpne ordre, mengde per og varedata går tapt, og tidligere MRP-kjøringer slettes. Dette kan ikke angres.». Siden bak er mørklagt, fokus står på «Avbryt», og «Tilbakestill» er rød. | |
+| 4. Trykk Tab og Shift+Tab flere ganger. Prøv å klikke på en knapp på siden bak. | UX-DR18, NFR-6 | Fokus går bare mellom «Avbryt» og «Tilbakestill» (og eventuelt nettleserens adresselinje), aldri til siden bak. Siden bak reagerer ikke på klikk. Bare prøvd her, ikke automatisk (vedtak 1). | |
+| 5. Trykk Esc. Åpne dialogen igjen og trykk «Avbryt». | UX-DR18 | Begge gangene lukkes dialogen, fokus står på «Tilbakestill til testdata …», og tabellene viser fortsatt GIR-220 0 og byggenr. 1 u4. | |
+| 6. Åpne dialogen og trykk «Tilbakestill». | FR-3, UX-DR17 | Dialogen lukkes, og fokus står på «Tilbakestill til testdata …». Grønn «✓ Testdata er lastet inn på nytt.» under boksen, borte etter 5 sekunder. Tabellene viser A: byggenr. 1 u12, byggenr. 2 u16, PRF-910 u4 (20), MOT-210 u7 (1) og GIR-220 1. «Siste kjøring» og «MRP er kjørt kl. …» er borte. (`test_fr3_reset_restores_seeded_input_and_deletes_runs`) | |
+| 7. Åpne «Bestillingsforslag og meldinger» og «MRP-tabell». | FR-3 | Begge viser «Ingen MRP-kjøring ennå.». | |
+| 8. Trykk «Kjør MRP». | FR-3 | Resultatet er scenario A: «Meldinger (3)» og samme forslag som steg 1 under «Bestillingsforslag og meldinger». (`test_fr3_scenario_a_run_after_reset`) | |
+| 9. Last siden på nytt (F5). | FR-1 | Du er fortsatt logget inn: tilbakestillingen beholder demobrukeren og sesjonen. | |
+
+Ikke prøvd manuelt, bare automatisk: at en feil midt i tilbakestillingen etterlater databasen uendret (`test_nfr5_failure_after_delete_rolls_back_everything`), at en manglende eller ugyldig fasitfil gir 500 med meldingen og ingen sletting, og at feilen står under knappen med fokus på knappen (`ResetPanel.test.tsx`).
 
 ## Innlogging (`/logg-inn`)
 

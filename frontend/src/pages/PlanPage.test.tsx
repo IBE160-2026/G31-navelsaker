@@ -9,9 +9,12 @@ import {
   within,
 } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Item, MpsLine, ScheduledReceipt } from "../api/plan";
 import { SERVER_ERROR_TEXT } from "../mrp/proposals";
+import { scenarioARun } from "../mrp/scenarios.testdata";
+import { stubDialog } from "../plan/dialog.testutil";
+import { RESET_DONE } from "../plan/ResetPanel";
 import { PlanPage } from "./PlanPage";
 
 type Call = { method: string; path: string; body: unknown };
@@ -189,6 +192,10 @@ function button(scope: HTMLElement, name: string): HTMLButtonElement {
   return within(scope).getByRole("button", { name });
 }
 
+const RESET_OPENER = "Tilbakestill til testdata …";
+
+beforeAll(stubDialog);
+
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
@@ -206,6 +213,7 @@ describe("FR-5–FR-7: /plan", () => {
       "Hovedplan (MPS) · RBE-000 Testfartøy",
       "Åpne ordre",
       "Lagerbeholdning · ved start av uke 1",
+      "Testdata",
     ]);
     expect(screen.getByRole("button", { name: "Kjør MRP" })).toBeTruthy();
     expect(rowOf("Byggenr. 2").textContent).toContain("u16");
@@ -388,6 +396,15 @@ describe("FR-5–FR-7: /plan", () => {
     expect(button(receiptsSection(), "+ Legg til åpen ordre").disabled).toBe(
       true,
     );
+    // Vedtak 3 i story 4.3: tilbakestillingen er også låst.
+    expect(button(section(/Testdata/), RESET_OPENER).disabled).toBe(true);
+  });
+
+  it("også under bekreftelse av sletting er tilbakestillingen låst (vedtak 3 i 4.3)", async () => {
+    fakeApi();
+    await renderPage();
+    fireEvent.click(button(rowOf("Byggenr. 2"), "Slett"));
+    expect(button(section(/Testdata/), RESET_OPENER).disabled).toBe(true);
   });
 });
 
@@ -706,5 +723,68 @@ describe("UX-DR17: bekreftelsen", () => {
     await waitFor(() =>
       expect(within(mpsSection()).queryByText("✓ Lagret.")).toBeNull(),
     );
+  });
+});
+
+describe("FR-3: tilbakestilling på /plan (story 4.3)", () => {
+  it("henter tabellene og siste kjøring på nytt, og «MRP er kjørt kl. …» forsvinner", async () => {
+    let reset = false;
+    const changed: MpsLine = {
+      id: 1,
+      item: "RBE-000",
+      week: 4,
+      quantity: 1,
+      hull_no: 1,
+    };
+    const seeded: MpsLine[] = [
+      { id: 1, item: "RBE-000", week: 12, quantity: 1, hull_no: 1 },
+      { id: 2, item: "RBE-000", week: 16, quantity: 1, hull_no: 2 },
+    ];
+    const { calls } = fakeApi({
+      mps: [changed],
+      override: ({ method, path }) => {
+        if (path === "/api/mrp-runs/latest") {
+          return json(200, reset ? null : scenarioARun(1));
+        }
+        if (method === "POST" && path === "/api/mrp-runs") {
+          return json(201, scenarioARun(2));
+        }
+        if (method === "POST" && path === "/api/reset") {
+          reset = true;
+          return json(204, undefined);
+        }
+        if (reset && path === "/api/mps-lines") return json(200, seeded);
+        return undefined;
+      },
+    });
+    await renderPage();
+    expect(screen.getByText(/^Siste kjøring:/)).toBeDefined();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Kjør MRP" }));
+    });
+    expect(screen.getByText(/^MRP er kjørt kl\./)).toBeDefined();
+    expect(rowOf("Byggenr. 1").textContent).toContain("u4");
+
+    fireEvent.click(screen.getByRole("button", { name: RESET_OPENER }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Tilbakestill" }));
+    });
+
+    await waitFor(() =>
+      expect(rowOf("Byggenr. 2").textContent).toContain("u16"),
+    );
+    expect(rowOf("Byggenr. 1").textContent).toContain("u12");
+    expect(screen.queryByText(/^Siste kjøring:/)).toBeNull();
+    expect(screen.queryByText(/^MRP er kjørt kl\./)).toBeNull();
+    expect(screen.getByText(RESET_DONE)).toBeDefined();
+    const after = calls.slice(
+      calls.findIndex((call) => call.path === "/api/reset") + 1,
+    );
+    expect(after.map((call) => call.path).sort()).toEqual([
+      "/api/items",
+      "/api/mps-lines",
+      "/api/mrp-runs/latest",
+      "/api/scheduled-receipts",
+    ]);
   });
 });

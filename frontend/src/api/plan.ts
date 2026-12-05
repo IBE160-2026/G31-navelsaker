@@ -107,3 +107,8 @@ export function replaceScheduledReceipt(
 export function deleteScheduledReceipt(id: number): Promise<void> {
   return apiFetch<void>(`${RECEIPTS}/${id}`, { method: "DELETE" });
 }
+
+/** Tilbakestiller alle inndata til scenario A og sletter kjøringene (FR-3). Svaret er 204. */
+export function resetToFixture(): Promise<void> {
+  return apiFetch<void>("/api/reset", { method: "POST" });
+}
