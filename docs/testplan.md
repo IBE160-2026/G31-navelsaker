@@ -101,7 +101,7 @@ Story 4.3. FR-3, NFR-5, NFR-6, UX-DR17, UX-DR18. Siste trinn i UJ-2. Start med n
 | 5. Trykk Esc. Åpne dialogen igjen og trykk «Avbryt». | UX-DR18 | Begge gangene lukkes dialogen, fokus står på «Tilbakestill til testdata …», og tabellene viser fortsatt GIR-220 0 og byggenr. 1 u4. | |
 | 6. Åpne dialogen og trykk «Tilbakestill». | FR-3, UX-DR17 | Dialogen lukkes, og fokus står på «Tilbakestill til testdata …». Grønn «✓ Testdata er lastet inn på nytt.» under boksen, borte etter 5 sekunder. Tabellene viser A: byggenr. 1 u12, byggenr. 2 u16, PRF-910 u4 (20), MOT-210 u7 (1) og GIR-220 1. «Siste kjøring» og «MRP er kjørt kl. …» er borte. (`test_fr3_reset_restores_seeded_input_and_deletes_runs`) | |
 | 7. Åpne «Bestillingsforslag og meldinger» og «MRP-tabell». | FR-3 | Begge viser «Ingen MRP-kjøring ennå.». | |
-| 8. Trykk «Kjør MRP». | FR-3 | Resultatet er scenario A: «Meldinger (3)» og samme forslag som steg 1 under «Bestillingsforslag og meldinger». (`test_fr3_scenario_a_run_after_reset`) | |
+| 8. Trykk «Kjør MRP». | FR-3 | Resultatet er scenario A: «Meldinger (3)» og de samme forslagene som i steg 1 i seksjonen «Bestillingsforslag og meldinger» øverst i testplanen. (`test_fr3_scenario_a_run_after_reset`) | |
 | 9. Last siden på nytt (F5). | FR-1 | Du er fortsatt logget inn: tilbakestillingen beholder demobrukeren og sesjonen. | |
 
 Ikke prøvd manuelt, bare automatisk: at en feil midt i tilbakestillingen etterlater databasen uendret (`test_nfr5_failure_after_delete_rolls_back_everything`), at en manglende eller ugyldig fasitfil gir 500 med meldingen og ingen sletting, og at feilen står under knappen med fokus på knappen (`ResetPanel.test.tsx`).

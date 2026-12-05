@@ -32,6 +32,12 @@ def _run_count(client: TestClient) -> int:
         return session.scalar(select(func.count()).select_from(MrpRunRow)) or 0
 
 
+def _runs(client: TestClient) -> list[tuple[object, ...]]:
+    """Alle lagrede kjøringer, så to øyeblikksbilder kan sammenlignes rad for rad."""
+    with client.app.state.engine.connect() as connection:
+        return [tuple(row) for row in connection.execute(text("SELECT * FROM mrp_run ORDER BY id"))]
+
+
 def _usernames(client: TestClient) -> list[str]:
     with client.app.state.sessionmaker() as session:
         return sorted(session.scalars(select(UserRow.username)))
@@ -111,6 +117,7 @@ def test_nfr5_failure_after_delete_rolls_back_everything(
     """Innleggingen feiler etter at tabellene er tømt og varene lagt inn: ingenting er endret."""
     _change_everything(logged_in_client)
     before = input_snapshot(logged_in_client)
+    runs_before = _runs(logged_in_client)
     real_insert = rbe.api.reset.insert_input
 
     def insert_then_fail(session: Any, data: MrpInput) -> None:
@@ -123,7 +130,8 @@ def test_nfr5_failure_after_delete_rolls_back_everything(
         logged_in_client.post(RESET)
 
     assert input_snapshot(logged_in_client) == before
-    assert _run_count(logged_in_client) == 2
+    assert _runs(logged_in_client) == runs_before
+    assert len(runs_before) == 2
 
 
 @pytest.mark.parametrize(

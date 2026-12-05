@@ -44,7 +44,9 @@ export function ResetPanel({ disabled, onReset }: ResetPanelProps) {
 
   useEffect(() => {
     if (!open) return;
-    dialogRef.current?.showModal();
+    // StrictMode kjører effekten to ganger, og eldre nettlesere kaster på en åpen dialog.
+    const dialog = dialogRef.current;
+    if (dialog && !dialog.open) dialog.showModal();
     cancelRef.current?.focus();
   }, [open]);
 
