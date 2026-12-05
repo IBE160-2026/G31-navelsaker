@@ -18,8 +18,8 @@ Fortsette epic 4 med story 4.3: en knapp og en dialog på `/plan` som setter all
 - `rbe.db` slettet, og serverne startet av Claude. Sjekket gjennom proxyen: innlogging 200, kjøring 201, tilbakestilling 204, `latest` `null` og 403 fra annen side. Thobias gjennomførte de 9 stegene i testplanen med OK. Serverne stoppet: Vite sto igjen på port 5173 og ble stoppet for seg, så ingenting lyttet på 8000 eller 5173.
 - PR #28 opprettet, med Thobias sin observasjon ordrett. Ingen kommentarer i PR-en. Thobias godkjente etter `bmad-walkthrough`.
 - Sprintstatus: 4.3 `review`. Nytt punkt i `deferred-work.md` for 4.6.
+- PR #28 flettet av Thobias med «Create a merge commit»: `0fb5a5a`. Refleksjonsnotatet er ført i `f9aa9b4`. Status `done` for 4.3 tas med i spec-commiten for 4.4.
 
 ### Åpne punkter
-- Skjermbildene `docs/media/YYYY-MM-DD-mps-og-lager.png` og `docs/media/YYYY-MM-DD-tilbakestill-dialog.png` fra ekte nettleser i full skjerm, utsatt av Thobias igjen.
+- Skjermbildene `docs/media/YYYY-MM-DD-mps-og-lager.png` og `docs/media/YYYY-MM-DD-tilbakestill-dialog.png` fra ekte nettleser i full skjerm, utsatt av Thobias igjen og tas senere.
 - Story 4.6 må sette `input_revision` til 0 ved tilbakestilling, og nye tabeller med inndata må legges til i `TABLES_TO_CLEAR` (Thobias sin observasjon i PR #28, deferred-work.md).
-- PR #28 flettes av Thobias med «Create a merge commit». Flettehashen føres i denne loggen etterpå.
