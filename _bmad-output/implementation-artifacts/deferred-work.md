@@ -75,3 +75,7 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-4-2-skjermbildet-mps-og-lager.md`
   summary: Feltet `level_zero` i `GET` og `PATCH /api/items` er ikke med i noen kontraktfil. Story 4.5 utvider `PATCH /api/items/{id}` med ledetid og partiregel, og bør da vurdere å låse svarformen for varene i en kontraktfil, slik `testdata/mrp-run-keys.json` og `testdata/validation-error-shape.json` gjør.
   evidence: Thobias sin observasjon i PR #27. I dag er feltet bare låst av `test_fr5_level_zero_marks_only_the_vessel` i backend og typen `Item` i `frontend/src/api/plan.ts`, så et omdøpt felt i én ende fanges ikke av en test i den andre.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-3-tilbakestill-til-testdata.md`
+  summary: Story 4.6 må sette `input_revision` til 0 ved tilbakestilling (AD-6), og en ny tabell med inndata i en senere story må legges til i `TABLES_TO_CLEAR` i `backend/src/rbe/api/reset.py`, ellers blir den stående etter tilbakestillingen.
+  evidence: Thobias sin observasjon i PR #28 og risikopunktet i gjennomgangen. Lista er fast, og ingen test feiler hvis en ny tabell mangler i den. `planning_settings`, der telleren skal ligge, er allerede med, så `insert_input` må sette telleren.

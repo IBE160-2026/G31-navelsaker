@@ -54,7 +54,7 @@ npm run dev
 | --- | --- |
 | `demo` | `demo` |
 
-Dette er det kjente demopassordet og ingen hemmelighet. Brukernavn og passord kan endres med miljøvariablene `RBE_DEMO_USERNAME` og `RBE_DEMO_PASSWORD`. [backend/.env.example](backend/.env.example) lister alle variablene, og alle er valgfrie. Kopier den til `backend/.env` for å sette variablene. Sett `RBE_SESSION_SECRET` hvis du ikke vil bli logget ut hver gang backend starter på nytt, også når `fastapi dev` laster koden på nytt. Endrer du `RBE_DEMO_USERNAME`, lages en ny bruker, og den gamle står igjen til databasen tilbakestilles.
+Dette er det kjente demopassordet og ingen hemmelighet. Brukernavn og passord kan endres med miljøvariablene `RBE_DEMO_USERNAME` og `RBE_DEMO_PASSWORD`. [backend/.env.example](backend/.env.example) lister alle variablene, og alle er valgfrie. Kopier den til `backend/.env` for å sette variablene. Sett `RBE_SESSION_SECRET` hvis du ikke vil bli logget ut hver gang backend starter på nytt, også når `fastapi dev` laster koden på nytt. Endrer du `RBE_DEMO_USERNAME`, lages en ny bruker, og den gamle står igjen til databasefila slettes.
 
 ## Tester og kvalitetssjekk
 
@@ -89,8 +89,9 @@ Stegene som prøves for hånd i nettleseren, står i [den manuelle testplanen](d
 - **«Forespørselen kom fra en annen side.» (403)** ved innlogging, utlogging eller «Kjør MRP» betyr at kallet ikke kom fra appens egen side. Backend avviser skrivende kall fra andre sider, også fra en annen port på `localhost` (AD-8). Åpne appen på adressen `npm run dev` skriver (vanligvis http://localhost:5173), så kallene til `/api` går gjennom Vite-proxyen. Et produksjonsbygg eller `vite preview` som kaller port 8000 direkte, vil bli avvist.
 - **Port 5173 er opptatt:** Vite velger da en annen port og skriver adressen i terminalen. Bruk den adressen. Backend må likevel kjøre på port 8000, fordi frontend sender `/api` dit.
 - **Port 8000 er opptatt:** stopp prosessen som bruker porten, fordi frontend alltid sender `/api` til port 8000.
-- **Tilbakestill databasen:** stopp backend, slett `backend/data/rbe.db` (eller fila `RBE_DATABASE_URL` peker på) og start backend igjen. Testfartøyet og demobrukeren legges da inn på nytt.
-- **Etter en oppdatering som endrer tabellene** (for eksempel CHECK-begrensningene fra story 4.1): slett `backend/data/rbe.db` på samme måte. Backend lager ikke om tabeller som finnes, så en gammel databasefil mangler de nye reglene.
+- **Tilbake til testdataene:** trykk «Tilbakestill til testdata …» nederst på «MPS og lager». Alle inndata settes tilbake til testfartøyet, og kjøringene slettes. Brukerne beholdes.
+- **Ny databasefil:** trengs bare etter en oppdatering som endrer tabellene (punktet under), eller for å fjerne en gammel demobruker etter at `RBE_DEMO_USERNAME` er endret. Stopp backend, slett `backend/data/rbe.db` (eller fila `RBE_DATABASE_URL` peker på) og start backend igjen. Testfartøyet og demobrukeren legges da inn på nytt.
+- **Etter en oppdatering som endrer tabellene** (for eksempel CHECK-begrensningene fra story 4.1): slett databasefila som i punktet over. Backend lager ikke om tabeller som finnes, så en gammel databasefil mangler de nye reglene.
 - **«Filename too long» fra git, eller `ModuleNotFoundError` i testene, på Windows:** stien til repoet er for lang for grensen på 260 tegn i Windows. Klon på nytt i en kort mappe utenfor OneDrive, for eksempel `C:\dev`.
 - **«os error 5» (tilgang nektet) på Windows:** noen maskiner nekter å kjøre de kjørbare filene uv lager (`Failed to spawn … os error 5`). Kommandoene over bruker `python -m …`, så de virker selv om `pytest.exe` og `fastapi.exe` er sperret. Gjelder sperren også selve Python i `backend/.venv`, lag `.venv` med Pythons egen `venv` før `uv sync`. I PowerShell, i `backend/`:
 

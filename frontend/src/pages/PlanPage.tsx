@@ -21,6 +21,7 @@ import { RunPanel } from "../mrp/RunPanel";
 import { useLatestRun } from "../mrp/useLatestRun";
 import { type Cell, EditRow } from "../plan/EditRow";
 import { intInput, saveErrors } from "../plan/fields";
+import { ResetPanel } from "../plan/ResetPanel";
 import { useConfirmation } from "../plan/useConfirmation";
 import "./PlanPage.css";
 
@@ -60,6 +61,8 @@ export function PlanPage() {
   const [active, setActive] = useState<Active>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
+  // Økes etter tilbakestilling, så `RunPanel` mister «MRP er kjørt kl. …» (story 4.3).
+  const [resets, setResets] = useState(0);
   const [mpsConfirmation, confirmMps] = useConfirmation();
   const [receiptsConfirmation, confirmReceipts] = useConfirmation();
   const [itemsConfirmation, confirmItems] = useConfirmation();
@@ -141,10 +144,17 @@ export function PlanPage() {
     await finish(table, DELETED, addId(table));
   }
 
+  /** Etter tilbakestilling: tabellene og siste kjøring hentes på nytt (FR-3). */
+  function afterReset() {
+    setResets((count) => count + 1);
+    latest.reload();
+    loadAll();
+  }
+
   if (data === undefined) {
     return (
       <div className="page plan">
-        <RunPanel title={TITLE} latest={latest} />
+        <RunPanel key={resets} title={TITLE} latest={latest} />
         {loadError === null ? (
           <p className="muted">Henter …</p>
         ) : (
@@ -479,7 +489,7 @@ export function PlanPage() {
 
   return (
     <div className="page plan">
-      <RunPanel title={TITLE} latest={latest} />
+      <RunPanel key={resets} title={TITLE} latest={latest} />
       {loadError !== null && (
         <LoadError message={loadError} onRetry={loadAll} />
       )}
@@ -577,6 +587,8 @@ export function PlanPage() {
         </table>
         <Confirmation message={itemsConfirmation} />
       </section>
+
+      <ResetPanel disabled={locked} onReset={afterReset} />
     </div>
   );
 }

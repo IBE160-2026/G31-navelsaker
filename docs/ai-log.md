@@ -885,3 +885,31 @@ Legg til én ny oppføring under **Logg** etter en KI-sesjon som endrer kode, te
   - Thobias utsatte skjermbildet av `/plan` etter å ha spurt om følgene. Det tas sammen med skjermbildet i 4.3.
   - Thobias ba om fakta til observasjonen og skrev den selv. Den er lagt inn ordrett i PR #27, og svakheten den nevner (`level_zero` uten kontraktfil), er ført i `deferred-work.md` for 4.5.
 - **Commit**: `fc743d2` (loggrester fra `main`), `5bc9567` (spec), `65f6ee7` (FR-8), `1ab1a6a` (FR-5–FR-8), `ee7cdf1` (retting), pluss dokumentasjonscommiten som inneholder denne oppføringen.
+
+## 2026-12-05 — Story 4.3: tilbakestill til testdata
+
+- **Hvorfor**: Story 4.3 lar sensor og planleggeren sette alle inndata tilbake til scenario A fra appen (FR-3, NFR-5, AD-5, UX-DR17, UX-DR18), i stedet for å stoppe backend og slette `rbe.db`. Skjermbildet av `/plan`, som ble utsatt i 4.2, skulle tas sammen med skjermbildet av dialogen.
+- **Prompt(er)**: «Fortsett epic 4 med story 4.3.» Thobias ba Claude lese CLAUDE.md, `issues.md`, `deferred-work.md`, story 4.3 og tiltak 13, 17 og 18 først, lage en branch fra `main` med den upushede commiten for PR #27, og skrive en spec som setter 4.2 til `done`, tar med skjermbildene og legger åpne valg fram som spørsmål. `rbe.db` skulle slettes og serverne startes av Claude før testingen, og ingen prosess skulle stå igjen på port 8000 eller 5173. Deretter: «Hva anbefaler du», «ok», «ja» (kodegjennomgang), «1.», «Ferdig, men jeg utsetter skjermbilde», «ok» (testplan og PR), `bmad-walkthrough`, «neste» (to ganger), «hva anbefaler du», «Gi meg informasjon til å skrive observasjon», observasjonen og «godkjent».
+- **Verktøy/modell**: Claude Code (Opus 5.5) med `bmad-code-review`, `bmad-walkthrough` og `sesjonslogg`. Fire subagenter gikk gjennom koden (Blind Hunter, Edge Case Hunter, Verification Gap og Acceptance Auditor). Koden ble skrevet av Claude selv, uten subagent.
+- **Endringer**:
+  - `backend/src/rbe/api/reset.py` (ny): `POST /api/reset` i transaksjonen `get_session` eier. Fasitfila leses før noe slettes, og en fil som ikke kan leses, gir 500 med meldingen fra `FixtureError` (vedtak 5). Ruteren står i lista med `require_user` i `main.py`.
+  - `backend/src/rbe/db/seed.py`: innleggingen er flyttet til `insert_input`, som seed og tilbakestilling deler (AD-4).
+  - `backend/tests/api/test_reset.py` (ny, 9 tester): tilbakestilling etter endringer i alle typer inndata og to kjøringer, scenario A mot `expected.json`, brukere og cookie, feil midt i (NFR-5), fasitfil borte eller ugyldig, 401 og 403.
+  - `frontend/src/plan/ResetPanel.tsx` (ny): boksen «Testdata», dialogen med `<dialog>` og `showModal()` (vedtak 1) og bekreftelsen. `PlanPage.tsx` henter tabellene og siste kjøring på nytt og monterer `RunPanel` på nytt etterpå. Stiler i `global.css` (`button-danger`, `dialog`) og `PlanPage.css`.
+  - Tester: `ResetPanel.test.tsx` (13), nye tester i `PlanPage.test.tsx`, og `dialog.testutil.ts`, fordi jsdom mangler `showModal()`.
+  - `docs/testplan.md`: 9 steg under «Tilbakestill til testdata (`/plan`), UJ-2», gjennomført av Thobias med OK. Steg 14 under «MPS og lager» bruker knappen.
+  - README («Feilsøking»), AD-5 i arkitekturen, EXPERIENCE.md og skissen (vedtak 6: «mengde per» i dialogteksten), og `deferred-work.md` (nytt punkt for 4.6).
+  - `sprint-status.yaml`: 4.2 `done` og 4.3 `in-progress`, så 4.3 `review`.
+- **Verifisering**:
+  - Backend: 895 tester består (886 før) og 0 skipped, og Ruff er ren. Frontend: 214 tester består (199 før), og `npm run build` og Biome er rene.
+  - Vaktprøve: med en commit mellom slettingen og innleggingen feiler NFR-5-testen.
+  - Manuell sjekk gjennom Vite-proxyen med ny databasefil: innlogging 200, kjøring 201, tilbakestilling 204, `latest` `null` etterpå og 403 fra en annen side.
+  - Kodegjennomgangen ga 20 funn: 4 rettet i `4a9e920` og 16 avvist med begrunnelse.
+  - Thobias gjennomførte de 9 stegene i testplanen med resultat OK. Serverne ble stoppet, og ingen prosess sto igjen på port 8000 eller 5173.
+- **Brukerens styring**:
+  - Thobias ba på forhånd om at åpne valg skulle stå som spørsmål (tiltak 17). Specen hadde seks: dialogelementet, plasseringen av knappen, låsen under redigering, hvor feil vises, meldingen når fasitfila mangler, og om dialogteksten skulle nevne mengde per. Thobias spurte hva Claude anbefalte og godtok alle seks. Vedtakene ble skrevet først etter svaret.
+  - Thobias valgte å rette alle funnene som var vurdert som patch. Rettingen av funn 1 (en slettet kjøring kunne bli stående ved siden av en feil) brøt testen som låser R3 fra epic 3. Claude reverserte den og avviste funnet i stedet for å endre det tidligere valget.
+  - Claude startet backend og frontend med ny databasefil før Thobias testet (tiltak 18). Da serverne ble stoppet, sto Vite igjen på port 5173, og Claude sjekket kommandolinjen før prosessen ble stoppet.
+  - Thobias utsatte begge skjermbildene igjen.
+  - Thobias ba om fakta til observasjonen og skrev den selv. Den står ordrett i PR #28, og punktet om `TABLES_TO_CLEAR` er ført i `deferred-work.md` for 4.6.
+- **Commit**: `71bcf54` (spec), `15bb179` (FR-3, backend), `7df5eac` (FR-3, frontend og dokumenter), `4a9e920` (retting), pluss dokumentasjonscommiten som inneholder denne oppføringen.

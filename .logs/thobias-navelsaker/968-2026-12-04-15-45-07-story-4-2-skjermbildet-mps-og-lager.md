@@ -24,8 +24,9 @@ Fortsette epic 4 med story 4.2. Thobias ba Claude committe loggrestene på `main
 - **Lukket:** punktet om specen for 4.2 i `issues.md`, og de to punktene fra 4.1 i `deferred-work.md`.
 
 **Refleksjonsnotat:** Thobias skrev notatet selv ut fra fakta Claude samlet, og det er ført ordrett i [refleksjonsnotater.md](../../docs/refleksjonsnotater.md) under 2026-12-04.
+**Etter dokumentasjonscommiten:** refleksjonsnotatet ble committet for seg i `a50b5e4`. Thobias flettet PR #27 selv med merge-commit `c44131f`. Claude sjekket at det er en ekte merge-commit med `86b2406` og `a50b5e4` som foreldre.
 
 ### Åpne punkter
-- Thobias fletter PR #27 med «Create a merge commit». Flettehashen føres i sesjonsloggen, og 4.2 settes til `done` i spec-commiten for 4.3.
+- Sett 4.2 til `done` i spec-commiten for 4.3.
 - Skjermbilde av `/plan` fra ekte nettleser i full skjerm til `docs/media/` er utsatt av Thobias og tas sammen med skjermbildet av tilbakestillingsdialogen i 4.3.
 - `level_zero` er ikke med i noen kontraktfil. Det vurderes i 4.5, som utvider `PATCH /api/items` (Thobias sin observasjon i PR #27, `deferred-work.md`).

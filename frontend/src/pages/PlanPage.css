@@ -80,3 +80,33 @@
   color: var(--color-success);
   font-weight: var(--font-weight-body-strong);
 }
+
+/* Boksen «Testdata» nederst på siden, som i skissen (vedtak 2 i story 4.3). */
+.reset__box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.reset__title {
+  margin: 0;
+  font-size: var(--font-size-section-title);
+  font-weight: var(--font-weight-section-title);
+}
+
+.reset__text {
+  margin: var(--space-1) 0 0;
+}
+
+.reset__box .button-secondary {
+  white-space: nowrap;
+}
+
+.reset__error {
+  margin-top: var(--space-2);
+}
