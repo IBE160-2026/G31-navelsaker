@@ -2,7 +2,7 @@
 title: 'Story 4.3: Tilbakestill til testdata'
 type: 'feature'
 created: '2026-12-05'
-status: 'in-progress'
+status: 'in-review'
 baseline_commit: '5b6d305'
 route: 'dispatch'
 review_loop_iteration: 0
@@ -77,23 +77,55 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `backend/src/rbe/db/seed.py`, `backend/src/rbe/api/reset.py`, `backend/src/rbe/main.py` -- innleggingen som egen funksjon og `POST /api/reset` -- FR-3, AD-5.
-- [ ] `backend/tests/api/test_reset.py` -- radene i matrisen for backend: tilbakestilling etter endringer gjennom API-et (MPS, åpne ordre, lager) og direkte i databasen for det API-et ikke kan endre før 4.5 (mengde per, ledetid, partiregel, horisont), og to kjøringer, sammenlignet med en nyseedet database, kjøring etterpå mot `expected.json` (scenario A), brukere og cookie, feil midt i med `input_snapshot` og `mrp_run` før og etter, fasitfila borte, 401 og 403 -- FR-3, NFR-5.
-- [ ] `frontend/src/api/plan.ts` -- `resetToFixture()` -- FR-3.
-- [ ] `frontend/src/plan/ResetDialog.tsx` (eller tilsvarende), `PlanPage.tsx`, `PlanPage.css`, `global.css` -- knappen, dialogen og bekreftelsen, etter vedtak 1–4 og 6 -- FR-3, UX-DR17, UX-DR18.
-- [ ] `frontend/src/plan/ResetDialog.test.tsx` og `PlanPage.test.tsx` -- radene i matrisen for frontend med stubbet `fetch` -- FR-3.
-- [ ] `docs/testplan.md` -- ny seksjon «Tilbakestill til testdata (`/plan`), UJ-2»: endre lager og byggenummer og kjør, åpne dialogen, tastatur og fokus, Avbryt og Esc, tilbakestill, sjekk tabellene og «Ingen MRP-kjøring ennå» på resultatsidene, og kjør MRP for å få A. Steg 14 under «MPS og lager» bruker knappen i stedet for å slette fila.
-- [ ] `README.md` -- «Tilbakestill databasen» under «Feilsøking» viser til knappen, og sletting av fila står igjen bare for endrede tabeller og for å fjerne en gammel demobruker (linje 57).
-- [ ] `ARCHITECTURE-SPINE.md` (AD-5: innleggingen delt mellom seed og tilbakestilling), og skissen og EXPERIENCE.md (vedtak 6).
-- [ ] `docs/media/YYYY-MM-DD-mps-og-lager.png` og `docs/media/YYYY-MM-DD-tilbakestill-dialog.png` -- fra Thobias sitt skjermopptak i full skjerm, beskåret og komprimert.
+- [x] `backend/src/rbe/db/seed.py`, `backend/src/rbe/api/reset.py`, `backend/src/rbe/main.py` -- innleggingen som egen funksjon og `POST /api/reset` -- FR-3, AD-5.
+- [x] `backend/tests/api/test_reset.py` -- radene i matrisen for backend: tilbakestilling etter endringer gjennom API-et (MPS, åpne ordre, lager) og direkte i databasen for det API-et ikke kan endre før 4.5 (mengde per, ledetid, partiregel, horisont), og to kjøringer, sammenlignet med en nyseedet database, kjøring etterpå mot `expected.json` (scenario A), brukere og cookie, feil midt i med `input_snapshot` og `mrp_run` før og etter, fasitfila borte, 401 og 403 -- FR-3, NFR-5.
+- [x] `frontend/src/api/plan.ts` -- `resetToFixture()` -- FR-3.
+- [x] `frontend/src/plan/ResetPanel.tsx` (komponenten fikk navnet `ResetPanel`, fordi den også har boksen og bekreftelsen), `PlanPage.tsx`, `PlanPage.css`, `global.css` -- knappen, dialogen og bekreftelsen, etter vedtak 1–4 og 6 -- FR-3, UX-DR17, UX-DR18.
+- [x] `frontend/src/plan/ResetPanel.test.tsx`, `dialog.testutil.ts` og `PlanPage.test.tsx` -- radene i matrisen for frontend med stubbet `fetch` -- FR-3.
+- [x] `docs/testplan.md` -- ny seksjon «Tilbakestill til testdata (`/plan`), UJ-2»: endre lager og byggenummer og kjør, åpne dialogen, tastatur og fokus, Avbryt og Esc, tilbakestill, sjekk tabellene og «Ingen MRP-kjøring ennå» på resultatsidene, og kjør MRP for å få A. Steg 14 under «MPS og lager» bruker knappen i stedet for å slette fila.
+- [x] `README.md` -- «Tilbakestill databasen» under «Feilsøking» viser til knappen, og sletting av fila står igjen bare for endrede tabeller og for å fjerne en gammel demobruker (linje 57).
+- [x] `ARCHITECTURE-SPINE.md` (AD-5: innleggingen delt mellom seed og tilbakestilling), og skissen og EXPERIENCE.md (vedtak 6).
+- [ ] `docs/media/YYYY-MM-DD-mps-og-lager.png` og `docs/media/YYYY-MM-DD-tilbakestill-dialog.png`  *(utsatt av Thobias 2026-12-05)* -- fra Thobias sitt skjermopptak i full skjerm, beskåret og komprimert.
 
 **Acceptance Criteria:** matrisen over. Felles krav (tester, Biome, Ruff, rutetest) står i `epics.md` under «Felles for alle stories».
 
 ## Implementation Notes
 
+- **ID-er etter tilbakestilling:** `INTEGER PRIMARY KEY` uten `AUTOINCREMENT` begynner på 1 igjen etter `DELETE`, så MPS-linjene og de åpne ordrene får de samme id-ene som etter seed. `test_fr3_reset_restores_seeded_input_and_deletes_runs` sammenligner med id-ene (triage nr. 15).
+
+- **Vaktprøve:** med `session.commit()` mellom slettingen og innleggingen feiler `test_nfr5_failure_after_delete_rolls_back_everything`.
+- **Hele suiten etter rettingen:** 214 frontendtester og 895 backendtester består med 0 skipped. `npm run build`, Biome og Ruff er rene.
+- **Manuell sjekk (2026-12-05)** med ny databasefil og backend og frontend startet av Claude (tiltak 18): gjennom Vite-proxyen ga innlogging 200, kjøring 201, tilbakestilling 204, `latest` `null` etterpå og 403 fra en annen side. Thobias gjennomførte de 9 stegene under «Tilbakestill til testdata» i testplanen med resultat OK. Ingen prosess sto igjen på port 8000 eller 5173 etterpå (Vite måtte stoppes for seg).
+- **Skjermbildene** er utsatt av Thobias igjen (2026-12-05), også det av `/plan` fra 4.2.
+
 ## Spec Change Log
 
 ## Review Triage Log
+
+**Kodegjennomgang (2026-12-05, fire lag: Blind Hunter (BH), Edge Case Hunter (EC), Verification Gap (VG) og Acceptance Auditor (AA)).** Diff `71bcf54..7df5eac`. VG fant ingen hull i testene. Ingen funn krevde endring i specen eller et valg fra Thobias. Fire funn er rettet (nr. 2–5).
+
+| # | Lag | Funn | Vurdering | Utfall |
+|---|---|---|---|---|
+| 1 | EC | Feiler `GET /api/mrp-runs/latest` rett etter tilbakestillingen, står den slettede kjøringen igjen som «Siste kjøring» ved siden av feilen, fordi `reload` i `useLatestRun` ikke nullstiller `run` | lav | Avvist etter forsøk: rettingen brøt testen «en kjøring som vises, står uendret når en ny henting gir index.html» i `useLatestRun.test.tsx`, som låser R3 fra epic 3. Krever nettverksfeil rett etter et vellykket kall, og feillinja med «Prøv igjen» står |
+| 2 | EC | `showModal()` kalles to ganger i StrictMode (`main.tsx`), og eldre nettlesere gir da `InvalidStateError` på en dialog som er åpen | lav | patch: `showModal()` bare når dialogen ikke er åpen |
+| 3 | AA | README gjør sletting av fila til et generelt punkt, men specen sier at det bare skal stå igjen for endrede tabeller og for å fjerne en gammel demobruker | lav | patch: punktet avgrenses |
+| 4 | AA | «Feil midt i» sammenligner bare antallet rader i `mrp_run`, ikke innholdet, som matrisen krever | lav | patch: testen sammenligner radene |
+| 5 | BH | Steg 8 i testplanen viser til «steg 1», som kan leses som steg 1 i samme seksjon (GIR-220 0, byggenr. 1 u4) | lav | patch: viser til steg 1 i seksjonen «Bestillingsforslag og meldinger» |
+| 6 | EC | Feiler hentingen av tabellene etter tilbakestillingen, står de gamle verdiene under den grønne bekreftelsen | lav | Avvist: feillinja med «Prøv igjen» står øverst, og det krever nettverksfeil rett etter et vellykket kall |
+| 7 | EC, BH | `ResetPanel` vises ikke når den første hentingen feiler | lav | Avvist: ingen tilstand i v1 lar hentingen feile mens tilbakestillingen virker. Backend nede stopper begge |
+| 8 | EC | `IntegrityError` under `insert_input` gir 500 uten `detail` | lav | Avvist: `rbe.fixture` sjekker fasiten før innleggingen, alt rulles tilbake, og feilen står i loggen |
+| 9 | AA | Matrisen sier `Origin`, men testen og `RejectCrossSiteWrites` bruker `Sec-Fetch-Site` | false | Koden og testen er riktige. Det er matrisen som har feil header, og specen endres ikke etter godkjenning |
+| 10 | AA | Raden «Resultatsidene» har ingen automatisk test | false | `latest` gir `null` etter tilbakestillingen (`test_reset.py`), og tom tilstand ved `null` er testet i `ProposalsPage.test.tsx` og `MrpPage.test.tsx` |
+| 11 | AA | «Allerede A» sjekker ikke `mrp_run` | false | Startpunktet har ingen kjøringer, og ingen kode lager kjøringer i en tilbakestilling |
+| 12 | AA | `check_fixture` kalles før `load_input` | false | Gir meldingen «… Sjekk RBE_FIXTURE_PATH.» fra vedtak 5, og det skjer fortsatt før noe slettes |
+| 13 | AA | `.button-secondary:disabled` er lagt til globalt | false | Gjelder bare sekundærknapper som er `disabled`, og ingen fantes før 4.3 |
+| 14 | BH | Tilbakestillingen er ikke låst mens en MRP-kjøring pågår | lav | Avvist: forespørslene er sekvensielle (`BEGIN IMMEDIATE`), en kjøring tar millisekunder, og databasen blir riktig uansett rekkefølge |
+| 15 | BH | ID-ene begynner på 1 igjen etter tilbakestillingen, og testen bygger på det | lav | Avvist: alle kjøringer slettes, så sammenligningen i epic 5 kan ikke blande gamle og nye. En annen fane med gamle data krever flere brukere (samme vurdering som nr. 21 i 4.2). Står under Implementation Notes |
+| 16 | BH | Dialogteksten nevner ikke planhorisonten | false | Horisonten kan ikke endres i v1 |
+| 17 | BH | Gyldig JSON som `rbe.fixture` avviser, er ikke testet | lav | Avvist: samme gren (`FixtureError`) som ugyldig JSON, som er testet |
+| 18 | BH | `detail` viser hele stien til fasitfila | false | Bevisst etter vedtak 5, appen kjører lokalt |
+| 19 | BH | Fila sjekkes to ganger (`check_fixture` og `load_input`) | lav | Avvist: begge gir en lesbar melding, og sjekken er den samme som ved oppstart |
+| 20 | BH | «✓ Lagret.» fra rett før tilbakestillingen kan stå i opptil 5 sekunder etterpå | lav | Avvist: krever lagring og tilbakestilling innen 5 sekunder, og rettingen trenger ny tilstand i `useConfirmation` |
 
 ## Verification
 

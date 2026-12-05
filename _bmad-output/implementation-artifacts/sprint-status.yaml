@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-24-2026 15:36
-last_updated: 12-05-2026 10:00
+last_updated: 12-05-2026 17:15
 project: Red Ball Express
 project_key: NOKEY
 tracking_system: file-system
@@ -63,7 +63,7 @@ development_status:
   epic-4: in-progress
   4-1-api-for-mps-åpne-ordre-og-lagerbeholdning-med-validering: done
   4-2-skjermbildet-mps-og-lager: done
-  4-3-tilbakestill-til-testdata: in-progress
+  4-3-tilbakestill-til-testdata: review
   4-4-bom-tre: backlog
   4-5-justere-mengde-per-ledetid-og-partiregel: backlog
   4-6-linje-om-ikke-kjørte-endringer: backlog
