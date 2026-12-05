@@ -143,3 +143,9 @@ Jeg lærte at en gjennomgang av specen før koden fanger de alvorligste feilene,
 Jeg lærte at erfaringer fra én runde blir bedre krav i neste når jeg skriver dem ned. Det sparer tid å be KI-en om en anbefaling, men jeg må fortsatt vurdere alternativene selv i stedet for å godta alt. Automatiske tester viser at logikken virker, men bare en test i ekte nettleser viser hvordan løsningen faktisk oppleves.
 
 *(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*
+
+## 2026-12-05 — Story 4.3: tilbakestill til testdata ([sesjonslogg](../.logs/thobias-navelsaker/967-2026-12-05-17-14-19-story-4-3-tilbakestill-til-testdata.md))
+
+Jeg lærte at tester som låser tidligere valg, beskytter mot at nye rettinger ødelegger noe som allerede virker. Flere tekniske valg er avveininger, for eksempel mellom mindre egen kode og bedre automatisk testdekning, og de valgene er mine å ta, ikke KI-ens. Klare rammer fra starten, som spørsmål i stedet for ferdige vedtak og faste sjekker før testing, gjorde at jeg kunne styre arbeidet i stedet for å rette opp etterpå.
+
+*(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*
