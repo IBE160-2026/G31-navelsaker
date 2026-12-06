@@ -12,19 +12,22 @@ from .types import Item, MrpInput
 class MrpInputError(ValueError):
     """Inndataene kan ikke planlegges.
 
-    Grunner: ukjente varer, duplikater, en sykel i BOM-en, første uke ≠ 1, en MPS-linje eller
-    åpen ordre utenfor horisonten, negativ ledetid, ukjent partiregel eller FOQ uten kvantum ≥ 1.
-    Mengde per < 1 og negative mengder avvises av API-et (FR-8), ikke av kjernen.
+    Grunner i BOM-en: like vare-id-er eller BOM-linjer og ukjente varer i en BOM-linje
+    (``check_bom``), og en sykel (funnet av ``low_level_codes``). Grunner i planleggingen
+    (``check_planning``): første uke ≠ 1, en MPS-linje eller åpen ordre med ukjent vare eller
+    utenfor horisonten, negativ ledetid, ukjent partiregel eller FOQ uten kvantum ≥ 1. Mengde
+    per < 1 og negative mengder avvises av API-et (FR-8), ikke av kjernen.
     """
 
 
 def low_level_codes(data: MrpInput) -> dict[str, int]:
     """Gi lavnivåkoden per vare-id. Varer utenfor BOM-en får 0.
 
-    Ugyldige inndata (like id-er eller linjer, ukjente varer) og en sykel gir
-    ``MrpInputError``. Sykelfeilen nevner varene i én sykel.
+    Bare BOM-en sjekkes (``check_bom``), så BOM-treet kan vise LLC selv om MPS, åpne ordre
+    eller vareparametre er ugyldige (tiltak 12 fra epic 2). Ugyldig BOM gir ``MrpInputError``,
+    og sykelfeilen nevner varene i én sykel.
     """
-    _check_input(data)
+    check_bom(data)
     children: dict[str, set[str]] = {item.id: set() for item in data.items}
     parents: dict[str, set[str]] = {item.id: set() for item in data.items}
     for line in data.bom:
@@ -50,12 +53,11 @@ def low_level_codes(data: MrpInput) -> dict[str, int]:
     return codes
 
 
-def _check_input(data: MrpInput) -> None:
-    """Avvis ugyldige inndata med ``MrpInputError`` (se klassen for grunnene)."""
-    if data.horizon.first_week != 1:
-        raise MrpInputError(
-            f"Første planuke er {data.horizon.first_week}, men kjernen krever uke 1."
-        )
+def check_bom(data: MrpInput) -> None:
+    """Avvis like vare-id-er, like BOM-linjer og ukjente varer i BOM-linjene.
+
+    Sykelen finnes av ``low_level_codes``, som er den eneste som går gjennom BOM-en.
+    """
     id_counts = Counter(item.id for item in data.items)
     duplicates = sorted(item_id for item_id, count in id_counts.items() if count > 1)
     if duplicates:
@@ -75,6 +77,15 @@ def _check_input(data: MrpInput) -> None:
                     f"BOM-linjen {line.parent} → {line.child} har {role} {item_id}, "
                     "som ikke finnes."
                 )
+
+
+def check_planning(data: MrpInput) -> None:
+    """Avvis det som gjør inndataene umulige å planlegge, utenom BOM-en (se ``MrpInputError``)."""
+    if data.horizon.first_week != 1:
+        raise MrpInputError(
+            f"Første planuke er {data.horizon.first_week}, men kjernen krever uke 1."
+        )
+    known = {item.id for item in data.items}
     for mps in data.mps:
         if mps.item not in known:
             raise MrpInputError(

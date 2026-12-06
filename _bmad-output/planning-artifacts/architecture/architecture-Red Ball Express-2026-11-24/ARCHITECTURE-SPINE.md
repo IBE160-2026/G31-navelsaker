@@ -111,6 +111,9 @@ Pilene viser lovlig importretning. Ingen pil går inn i `rbe.api` fra backend, o
   - **Nivå 0** er en vare som ikke er barn i noen BOM-linje, lest fra `bom_lines`, ikke med `low_level_codes`.
   - **CHECK som reserve:** tabellene har navngitte CHECK-begrensninger (`ck_<tabell>_<regel>`) for `source`, partiregel med kvantum, ikke-negative og positive heltall (med `typeof = 'integer'`) og `parent` ≠ `child`. Uke ≤ horisont og nivå 0 går på tvers av tabeller og sjekkes bare av API-et.
   - **Vedtak 1 (Thobias):** en kjøpt vare med BOM-linjer avvises ikke, fordi ingen rute i v1 kan lage tilstanden.
+- **Presisert i story 4.4 (2026-12-06):**
+  - **Sjekkene i kjernen er delt (tiltak 12 fra epic 2):** `check_bom` (like varer eller linjer, ukjente varer i en linje, og sykel i `low_level_codes`) og `check_planning` (første uke, MPS og åpne ordre, ledetid og partiregel). `low_level_codes` kjører bare BOM-sjekkene, så BOM-treet får LLC selv om planleggingen er ugyldig. `run_mrp` kjører begge.
+  - **`GET /api/bom`** gir `{items, lines}` flatt og sortert på varenummer (vedtak 1 og 3). Varene har `id`, `name`, `source`, `lead_time_weeks` og `low_level_code` (vedtak 2), og nøklene er låst i `testdata/bom-keys.json` (vedtak 5). Frontend bygger treet av linjene, men regner ikke LLC.
 
 ### AD-8 — Innlogging med sesjonscookie, påkrevd som standard [ADOPTED]
 

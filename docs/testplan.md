@@ -106,6 +106,22 @@ Story 4.3. FR-3, NFR-5, NFR-6, UX-DR17, UX-DR18. Siste trinn i UJ-2. Start med n
 
 Ikke prøvd manuelt, bare automatisk: at en feil midt i tilbakestillingen etterlater databasen uendret (`test_nfr5_failure_after_delete_rolls_back_everything`), at en manglende eller ugyldig fasitfil gir 500 med meldingen og ingen sletting, og at feilen står under knappen med fokus på knappen (`ResetPanel.test.tsx`).
 
+## BOM-tre (`/bom`), UJ-2
+
+Story 4.4. FR-4, AD-7, UX-DR12, NFR-6. Første trinn i UJ-2: sensor åpner BOM-treet og ser de fire nivåene. Start med ny databasefil (se «Før du starter»).
+
+| Steg | FR | Forventet | Resultat |
+| --- | --- | --- | --- |
+| 1. På startsiden: trykk døren «BOM-tre». | FR-4 | H1 «BOM-tre» med «11 varer · 12 BOM-linjer» under. Hele treet er utfoldet i fire nivåer, med RBE-000 øverst («Produksjon · LT 2 · LLC 0», uten «× …»). Ingen «Kjør MRP» på siden. (`BomPage.test.tsx`: «13 noder») | OK 2026-12-06 |
+| 2. Se etter PLT-900. | FR-4, AD-7 | PLT-900 står tre steder: under DEK-300 (× 8), STY-310 (× 4) og SEK-110 (× 6), alle med «Innkjøp · LT 3 · LLC 3». Barna står sortert på varenummer, så DEK-300 kommer før MAS-200 og SKR-100, og PLT-900 før STY-310 under DEK-300 (vedtak 3). (`test_fr4_scenario_a_gives_all_lines_and_llc_from_fasit`) | OK 2026-12-06 |
+| 3. Trykk Tab fra menyen til treet, og så Tab én gang til. | UX-DR12, NFR-6 | Første Tab gir fokusramme på RBE-000. Neste Tab forlater treet: treet er ett Tab-stopp. Shift+Tab går tilbake til RBE-000. | OK 2026-12-06 |
+| 4. Trykk ↓ noen ganger, så ↑, End og Home. | UX-DR12 | Fokus og markering (lys bakgrunn og strek til venstre) flytter seg én synlig node om gangen. End går til PRF-910 nederst, og Home til RBE-000. ↑ på RBE-000 gjør ingenting. | OK 2026-12-06 |
+| 5. Gå til MAS-200 og trykk ←, så →, → og ←. | UX-DR12 | ← folder inn MAS-200 (▸), og GIR-220 og MOT-210 forsvinner. → folder ut igjen (▾), neste → går til GIR-220, og ← går tilbake til MAS-200. | OK 2026-12-06 |
+| 6. Klikk på en PLT-900, så på pila ▾ ved SKR-100. Trykk Enter. | UX-DR12 | Klikket gjør PLT-900 valgt. Klikket på pila folder inn SKR-100 og gjør SKR-100 valgt med fokus. Enter åpner ingenting, fordi redigeringspanelet kommer i 4.5 (vedtak 4). | OK 2026-12-06 |
+| 7. Slå på Skjermleser i Windows (Ctrl+Win+Enter) og gå gjennom noen noder med piltastene. | NFR-6 | Treet leses som «Produktstruktur, tre». Hver node leses med sin egen linje (for eksempel «PLT-900 Stålplate 8 mm, 2000x6000 × 6 Innkjøp · LT 3 · LLC 3»), om den er utvidet eller skjult, og at den er valgt, uten at barna leses opp sammen med den. | OK 2026-12-06 |
+
+Ikke prøvd manuelt, bare automatisk: at treet viser LLC når MPS-linjene er utenfor horisonten og en kjøring avvises (tiltak 12, `test_fr4_llc_is_shown_when_planning_is_invalid`), og at henting som feiler gir feillinje med «Prøv igjen» (`BomPage.test.tsx`).
+
 ## Innlogging (`/logg-inn`)
 
 Story 1.5. FR-1, NFR-6. Punktet fra 1.5 i [utsatt arbeid](../_bmad-output/implementation-artifacts/deferred-work.md).

@@ -79,3 +79,11 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-4-3-tilbakestill-til-testdata.md`
   summary: Story 4.6 må sette `input_revision` til 0 ved tilbakestilling (AD-6), og en ny tabell med inndata i en senere story må legges til i `TABLES_TO_CLEAR` i `backend/src/rbe/api/reset.py`, ellers blir den stående etter tilbakestillingen.
   evidence: Thobias sin observasjon i PR #28 og risikopunktet i gjennomgangen. Lista er fast, og ingen test feiler hvis en ny tabell mangler i den. `planning_settings`, der telleren skal ligge, er allerede med, så `insert_input` må sette telleren.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-4-bom-tre.md`
+  summary: Ingen frontendtest renderer rutetabellen i `App.tsx`, så en feil rute til `/bom` (eller en annen side) fanges bare av steg 1 i testplanen. Vurder en rutetest for alle sidene i testplanen i 6.1.
+  evidence: Kodegjennomgangen av story 4.4 (VG, nr. 17). `BomPage.test.tsx` setter opp sin egen `Route`, og ingen test importerer `App`.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-4-bom-tre.md`
+  summary: `GET /api/bom` gir 500 i stedet for 422 med en forklaring hvis BOM-en har en sykel eller er ugyldig på annen måte, fordi `MrpInputError` fra `low_level_codes` ikke fanges i `backend/src/rbe/api/bom.py`. Ta det opp igjen hvis en senere endring lar planleggeren lage nye BOM-linjer.
+  evidence: Thobias sin observasjon i PR #29, og nr. 1 i triageloggen for 4.4. I v1 stopper primærnøkkelen like linjer og fremmednøklene ukjente varer, og 4.5 endrer bare mengde per på linjer som finnes, så tilstanden kan ikke nås.
