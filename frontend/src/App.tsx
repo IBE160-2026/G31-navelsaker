@@ -2,11 +2,11 @@ import { Route, Routes, useLocation } from "react-router";
 import { RequireAuth } from "./auth/AuthProvider";
 import { AppLayout } from "./components/AppLayout";
 import { rememberInitialLocation } from "./components/navigation";
+import { BomPage } from "./pages/BomPage";
 import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
 import { MrpPage } from "./pages/MrpPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
-import { PlaceholderPage } from "./pages/PlaceholderPage";
 import { PlanPage } from "./pages/PlanPage";
 import { ProposalsPage } from "./pages/ProposalsPage";
 
@@ -22,7 +22,7 @@ export function App() {
           <Route path="forslag" element={<ProposalsPage />} />
           <Route path="mrp" element={<MrpPage />} />
           <Route path="mrp/:vare" element={<MrpPage />} />
-          <Route path="bom" element={<PlaceholderPage title="BOM-tre" />} />
+          <Route path="bom" element={<BomPage />} />
           <Route path="plan" element={<PlanPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>

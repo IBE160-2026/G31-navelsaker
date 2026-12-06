@@ -15,6 +15,7 @@ import {
   replaceScheduledReceipt,
   type ScheduledReceipt,
 } from "../api/plan";
+import { LoadError } from "../components/LoadError";
 import { itemPath } from "../mrp/mrpTable";
 import { errorText, weekLabel } from "../mrp/proposals";
 import { RunPanel } from "../mrp/RunPanel";
@@ -158,7 +159,11 @@ export function PlanPage() {
         {loadError === null ? (
           <p className="muted">Henter …</p>
         ) : (
-          <LoadError message={loadError} onRetry={loadAll} />
+          <LoadError
+            message={loadError}
+            onRetry={loadAll}
+            className="plan__load-error"
+          />
         )}
       </div>
     );
@@ -491,7 +496,11 @@ export function PlanPage() {
     <div className="page plan">
       <RunPanel key={resets} title={TITLE} latest={latest} />
       {loadError !== null && (
-        <LoadError message={loadError} onRetry={loadAll} />
+        <LoadError
+          message={loadError}
+          onRetry={loadAll}
+          className="plan__load-error"
+        />
       )}
 
       <section className="plan__section" aria-labelledby="plan-mps-heading">
@@ -598,23 +607,6 @@ function Confirmation({ message }: { message: string | null }) {
   return (
     <div className="plan__live" aria-live="polite">
       {message && <p className="plan__confirmation">{message}</p>}
-    </div>
-  );
-}
-
-function LoadError({
-  message,
-  onRetry,
-}: {
-  message: string;
-  onRetry: () => void;
-}) {
-  return (
-    <div className="error-banner error-banner--with-action plan__load-error">
-      <p>{message}</p>
-      <button className="button-secondary" type="button" onClick={onRetry}>
-        Prøv igjen
-      </button>
     </div>
   );
 }
