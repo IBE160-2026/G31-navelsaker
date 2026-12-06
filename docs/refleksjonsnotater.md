@@ -149,3 +149,9 @@ Jeg lærte at erfaringer fra én runde blir bedre krav i neste når jeg skriver 
 Jeg lærte at tester som låser tidligere valg, beskytter mot at nye rettinger ødelegger noe som allerede virker. Flere tekniske valg er avveininger, for eksempel mellom mindre egen kode og bedre automatisk testdekning, og de valgene er mine å ta, ikke KI-ens. Klare rammer fra starten, som spørsmål i stedet for ferdige vedtak og faste sjekker før testing, gjorde at jeg kunne styre arbeidet i stedet for å rette opp etterpå.
 
 *(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*
+
+## 2026-12-06 — Story 4.4: BOM-tre ([sesjonslogg](../.logs/thobias-navelsaker/966-2026-12-06-23-56-09-story-4-4-bom-tre.md))
+
+Jeg lærte at problemer som utsettes, bare blir løst hvis noen faktisk følger dem opp, og at en fast liste med tiltak som leses før hver oppgave, sørger for det. Tester finner bare de feilene de er laget for, så gjennomganger og min egen testing fanger det testene overser. Noen ting, som tilgjengelighet, må prøves i praksis, for automatiske tester viser ikke hvordan brukeren faktisk opplever løsningen.
+
+*(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*
