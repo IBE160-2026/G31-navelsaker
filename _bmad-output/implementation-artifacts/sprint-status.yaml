@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-24-2026 15:36
-last_updated: 12-06-2026 10:00
+last_updated: 12-06-2026 23:55
 project: Red Ball Express
 project_key: NOKEY
 tracking_system: file-system
@@ -64,7 +64,7 @@ development_status:
   4-1-api-for-mps-åpne-ordre-og-lagerbeholdning-med-validering: done
   4-2-skjermbildet-mps-og-lager: done
   4-3-tilbakestill-til-testdata: done
-  4-4-bom-tre: in-progress
+  4-4-bom-tre: review
   4-5-justere-mengde-per-ledetid-og-partiregel: backlog
   4-6-linje-om-ikke-kjørte-endringer: backlog
   epic-4-retrospective: optional
@@ -160,7 +160,7 @@ action_items:
     action: "Ta inn i specen for 4.4 at sjekkene for BOM-en skilles fra sjekkene for
       planleggingen, så BOM-treet kan vise LLC (R6)"
     owner: "Claude"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-2-retro-2026-11-28.md"
   - id: "epic-2-retro-item-13-les-både-beskrivelse-og-kommentarer-i-en"
     epic: 2

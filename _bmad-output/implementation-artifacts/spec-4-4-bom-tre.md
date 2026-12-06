@@ -2,7 +2,7 @@
 title: 'Story 4.4: BOM-tre'
 type: 'feature'
 created: '2026-12-06'
-status: 'approved'
+status: 'in-review'
 baseline_commit: 'f0a3863'
 route: 'dispatch'
 review_loop_iteration: 0
@@ -78,15 +78,15 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `backend/src/rbe/mrp/llc.py`, `run.py` -- del sjekkene etter tiltak 12 -- FR-10, AD-7.
-- [ ] `backend/tests/mrp/test_llc.py` -- radene «Kjernen» og «Ugyldig BOM» i matrisen: `low_level_codes` gir LLC for hver ugyldige planleggingsverdi, og `run_mrp` avviser den samme -- FR-10.
-- [ ] `backend/src/rbe/api/bom.py`, `main.py` -- `GET /api/bom` etter vedtakene om svaret -- FR-4, AD-7.
-- [ ] `backend/tests/api/test_bom.py` -- radene for backend: alle 12 linjer og LLC mot `expected.json` (scenario A), sorteringen, nøklene mot `bom-keys.json`, ugyldig planlegging, og 401 -- FR-4.
-- [ ] `frontend/src/api/bom.ts` -- `fetchBom()` og typene -- FR-4.
-- [ ] `frontend/src/bom/` (treet bygd av svaret og tastaturet), `frontend/src/pages/BomPage.tsx`, `BomPage.css`, `App.tsx` -- siden og treet -- FR-4, UX-DR12.
-- [ ] `frontend/src/bom/*.test.ts(x)`, `BomPage.test.tsx` og `frontend/src/api/bom.contract.test.ts` -- radene for frontend med stubbet `fetch`, og typen mot `bom-keys.json` -- FR-4, UX-DR12.
-- [ ] `docs/testplan.md` -- ny seksjon «BOM-tre (`/bom`), UJ-2»: fire nivåer, PLT-900 under tre foreldre med LLC 3, tastaturet og foldingen, og treet med skjermleser.
-- [ ] `ARCHITECTURE-SPINE.md` -- AD-7: `low_level_codes` kjører bare BOM-sjekkene (tiltak 12), og `GET /api/bom` sin form.
+- [x] `backend/src/rbe/mrp/llc.py`, `run.py` -- del sjekkene etter tiltak 12 -- FR-10, AD-7.
+- [x] `backend/tests/mrp/test_llc.py` -- radene «Kjernen» og «Ugyldig BOM» i matrisen: `low_level_codes` gir LLC for hver ugyldige planleggingsverdi, og `run_mrp` avviser den samme -- FR-10.
+- [x] `backend/src/rbe/api/bom.py`, `main.py` -- `GET /api/bom` etter vedtakene om svaret -- FR-4, AD-7.
+- [x] `backend/tests/api/test_bom.py` -- radene for backend: alle 12 linjer og LLC mot `expected.json` (scenario A), sorteringen, nøklene mot `bom-keys.json`, ugyldig planlegging, og 401 -- FR-4.
+- [x] `frontend/src/api/bom.ts` -- `fetchBom()` og typene -- FR-4.
+- [x] `frontend/src/bom/` (treet bygd av svaret i `tree.ts`, fordi `bomTree.ts` og `BomTree.tsx` kolliderer på Windows, og tastaturet i `BomTree.tsx`), `frontend/src/pages/BomPage.tsx`, `BomPage.css`, `App.tsx` -- siden og treet -- FR-4, UX-DR12.
+- [x] `frontend/src/bom/*.test.ts(x)`, `BomPage.test.tsx` og `frontend/src/api/bom.contract.test.ts` -- radene for frontend med stubbet `fetch`, og typen mot `bom-keys.json` -- FR-4, UX-DR12.
+- [x] `docs/testplan.md` -- ny seksjon «BOM-tre (`/bom`), UJ-2»: fire nivåer, PLT-900 under tre foreldre med LLC 3, tastaturet og foldingen, og treet med skjermleser.
+- [x] `ARCHITECTURE-SPINE.md` -- AD-7: `low_level_codes` kjører bare BOM-sjekkene (tiltak 12), og `GET /api/bom` sin form.
 
 **Acceptance Criteria:** matrisen over. Felles krav (tester, Biome, Ruff, rutetest) står i `epics.md` under «Felles for alle stories».
 
@@ -94,10 +94,41 @@ context:
 
 - **Navnet til en `treeitem`** regnes ellers ut fra hele innholdet, også barna. Noden får derfor `aria-labelledby` som peker på sin egen linje.
 - **Nøkkelen til en node** er stien fra roten (for eksempel `RBE-000/SKR-100/SEK-110/PLT-900`), fordi PLT-900 står tre steder.
+- **Rollene står på `div`, ikke `ul`/`li`,** fordi Biome sine a11y-regler avviser `treeitem` på `li` og `group` på `ul`. Klikket ligger på `treeitem`, og tastene håndteres samlet på `tree`. To `biome-ignore` med begrunnelse står i `BomTree.tsx`.
+- **Utenfor specen:** `LoadError` er flyttet fra `PlanPage.tsx` til `components/LoadError.tsx` og brukes av begge sidene. Valget `alert` gir `role="alert"` på `/bom`. `/plan` er uendret, fordi testene der regner med én alert. `PlaceholderPage` er fjernet, fordi ingen rute bruker den lenger.
+- **Vaktprøver:** med `check_planning` i `low_level_codes` feiler alle 8 tilfellene i `test_fr10_low_level_codes_ignores_planning_checks`. Med planleggingen sjekket før BOM-en feiler `test_ad2_bom_is_checked_before_planning`. Med → slått av på en utfoldet node feiler 2 frontendtester.
+- **Hele suiten etter rettingen:** 909 backendtester og 237 frontendtester består med 0 skipped. `npm run build`, Biome og Ruff er rene.
+- **Manuell sjekk (2026-12-06)** med ny databasefil og backend og frontend startet av Claude (tiltak 18): gjennom Vite-proxyen ga innlogging 200, `GET /api/bom` 11 varer og 12 linjer med LLC som i fasiten, og 401 uten innlogging. Thobias gjennomførte de 7 stegene under «BOM-tre» i testplanen med resultat OK. Ingen prosess sto igjen på port 8000 eller 5173 etterpå (Vite måtte stoppes for seg).
+- **Thobias sin gjennomgang (PR #29):** observasjonen førte ikke til endringer i koden. Punktet om 500 ved ugyldig BOM er ført i `deferred-work.md`.
 
 ## Spec Change Log
 
 ## Review Triage Log
+
+**Kodegjennomgang (2026-12-06, fire lag: Blind Hunter (BH), Edge Case Hunter (EC), Verification Gap (VG) og Acceptance Auditor (AA)).** Diff `607e142..de1480a`. AA fant ingen brudd på akseptansekriteriene. Ingen funn krevde endring i specen eller et valg fra Thobias. Thobias valgte å rette alle 8 som var vurdert som patch.
+
+| # | Lag | Funn | Vurdering | Utfall |
+|---|---|---|---|---|
+| 1 | EC, BH | `GET /api/bom` gir 500 hvis BOM-en har sykel, like linjer eller ukjente varer, fordi `MrpInputError` ikke fanges | false | Kan ikke nås: primærnøkkelen stopper like linjer, fremmednøklene (`PRAGMA foreign_keys=ON`) stopper ukjente varer, og ingen rute i v1 lager nye linjer (matrisen, «Ugyldig BOM») |
+| 2 | EC, BH | Et tomt svar gir et tomt tre uten Tab-stopp | false | Kan ikke nås: ingen rute sletter varer, og tilbakestillingen laster A |
+| 3 | EC | 401 gir «Henter …» hvis omdirigeringen uteblir | false | `AuthProvider` sender til innlogging ved 401, som på `/plan` |
+| 4 | EC | Mellomrom i et varenummer deler `aria-labelledby` | false | Varenumrene kommer fra fasiten, og ingen rute lager nye varer |
+| 5 | EC, VG, AA | Kommentaren i `plan.py:119` viser til `_check_input`, som ikke finnes lenger | lav | patch, rettet i `7d1c647` |
+| 6 | EC, BH, AA | `run_mrp` kjører `check_planning` før BOM-sjekkene, så inndata med feil begge steder gir en annen melding enn før | lav | patch, rettet i `7d1c647`: BOM-sjekkene først, som før, med test. Første uke kommer nå etter BOM-sjekkene, og ingen av kombinasjonene kan nås gjennom API-et |
+| 7 | BH | Sorteringen i `GET /api/bom` hviler på `order_by` i `read_input` uten at `bom.py` sier det | false | `test_fr4_items_and_lines_are_sorted_by_item_id` feiler hvis rekkefølgen endres |
+| 8 | BH | Docstringen til `MrpInputError` legger sykelen under `check_bom`, men den finnes av `low_level_codes` | lav | patch, rettet i `7d1c647` |
+| 9 | BH | `source` er `str` og `string`, ikke `"make" \| "purchase"` | lav | Avvist: CHECK-begrensningen holder verdiene, `sourceLabel` gir «–» for alt annet, og `/api/items` har samme type |
+| 10 | BH | En treg feil fra første henting kan komme etter et vellykket «Prøv igjen» | false | «Prøv igjen» vises først når den første hentingen har feilet |
+| 11 | BH | Sorteringstesten lover rekkefølgen under RBE-000 i docstringen, men sjekker den ikke | lav | patch, rettet i `7d1c647` |
+| 12 | BH | `list-style`, `margin` og `padding` på `.bom-tree` og `.bom-tree__group` gjelder lister, men treet er `div` | lav | patch, rettet i `7d1c647`: regelen er fjernet |
+| 13 | BH | `VisibleNode.depth` brukes ikke | lav | patch, rettet i `7d1c647`: feltet er fjernet |
+| 14 | BH | Ingen test for å folde inn en forelder til valgt node | false | Klikktesten i `BomPage.test.tsx` velger PLT-900 under SEK-110 og folder inn SKR-100 |
+| 15 | BH | `*` og søk på første bokstav fra ARIA-mønsteret mangler | false | Valgfrie i mønsteret, og specen lister tastene som skal være med |
+| 16 | BH | Skjermbilde av `/bom` mangler | false | Specen legger skjermbildet `bom-tre` til 4.5, med panelet åpent |
+| 17 | VG | Ingen test sjekker at ruten `/bom` i `App.tsx` viser `BomPage` | defer | Ingen side har rutetest i dag. Steg 1 i testplanen dekker det. Ført i `deferred-work.md` |
+| 18 | VG | Docstringen til `level_zero_items` sier at `low_level_codes` avviser ugyldig MPS og vareparametre, som ikke lenger stemmer | lav | patch, rettet i `7d1c647` |
+| 19 | AA | Raden «Ugyldig BOM» er testet gjennom `run_mrp`, men sykel og like linjer ikke med `low_level_codes` direkte | lav | patch, rettet i `7d1c647` |
+| 20 | AA | Valgt node bruker `.bom-node--selected`, ikke en delt `list-item-selected` | lav | Avvist: klassen finnes ikke i `global.css`, varelista har sin egen, og en delt klasse krever omskriving av `/mrp` |
 
 ## Verification
 

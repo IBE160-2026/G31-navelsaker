@@ -913,3 +913,31 @@ Legg til én ny oppføring under **Logg** etter en KI-sesjon som endrer kode, te
   - Thobias utsatte begge skjermbildene igjen.
   - Thobias ba om fakta til observasjonen og skrev den selv. Den står ordrett i PR #28, og punktet om `TABLES_TO_CLEAR` er ført i `deferred-work.md` for 4.6.
 - **Commit**: `71bcf54` (spec), `15bb179` (FR-3, backend), `7df5eac` (FR-3, frontend og dokumenter), `4a9e920` (retting), pluss dokumentasjonscommiten som inneholder denne oppføringen.
+
+## 2026-12-06 — Story 4.4: BOM-tre, med tiltak 12 fra epic 2
+
+- **Hvorfor**: Story 4.4 erstatter plassholderen på `/bom` med produktstrukturen til testfartøyet som et tre, med lavnivåkoden fra MRP-kjernen (FR-4, AD-7, UX-DR12). Tiltak 12 fra retrospektiven av epic 2 (R6) skulle inn i specen: `low_level_codes` avviste også ugyldig MPS og vareparametre, så BOM-treet ville nekte å vise en gyldig BOM.
+- **Prompt(er)**: «Fortsett epic 4 med story 4.4 (BOM-tre).» Thobias ba Claude lese CLAUDE.md, `issues.md`, `deferred-work.md`, story 4.4, epic-4-context og tiltak 12, 13, 17 og 18 først, lage en branch fra `main` med den upushede commiten for PR #28, og skrive en spec som setter 4.3 til `done`, tar inn tiltak 12, henter LLC fra `rbe.mrp` via backend, legger åpne valg fram som spørsmål og holder redigeringspanelet utenfor. Skjermbildene fra 4.2 og 4.3 skulle ikke tas med. `rbe.db` skulle slettes og serverne startes av Claude før testingen. Deretter: «1a, 2a, 3a, 4a, 5a – godkjent», «Ja» (kodegjennomgang), «Hva anbefaler du», «ok», «Ja, push og opprett PR-en», `bmad-walkthrough`, «neste» (to ganger), «Alle 7 stegene i testplanen gikk OK», «godkjenn», «Gi meg informasjon til å skrive observasjon» og observasjonen.
+- **Verktøy/modell**: Claude Code (Opus 5.5) med `bmad-code-review`, `bmad-walkthrough` og `sesjonslogg`. Fire subagenter gikk gjennom koden (Blind Hunter, Edge Case Hunter, Verification Gap og Acceptance Auditor). Koden ble skrevet av Claude selv, uten subagent.
+- **Endringer**:
+  - `backend/src/rbe/mrp/llc.py` og `run.py`: `_check_input` er delt i `check_bom` og `check_planning` (tiltak 12). `low_level_codes` kjører bare `check_bom` og finner sykler selv. `run_mrp` kjører BOM-sjekkene og så planleggingen, som før. Kommentaren i `plan.py` og docstringen til `level_zero_items` i `validation.py` er rettet.
+  - `backend/src/rbe/api/bom.py` (ny): `GET /api/bom` gir `{items, lines}` flatt og sortert på varenummer, med LLC fra `low_level_codes` (vedtak 1–3). Ruteren står i lista med `require_user` i `main.py`.
+  - `testdata/bom-keys.json` (ny): nøklene i svaret, sjekket av `test_bom.py` og `bom.contract.test.ts` (vedtak 5).
+  - `backend/tests/api/test_bom.py` (ny, 5 tester) og nye tester i `test_llc.py`: 8 parametriserte tilfeller der `low_level_codes` gir LLC mens `run_mrp` avviser, direkte tester for sykel og like linjer, og rekkefølgen BOM før planlegging.
+  - `frontend/src/api/bom.ts`, `frontend/src/bom/tree.ts` (treet og tastene som rene funksjoner), `BomTree.tsx` (tre-semantikk, ett Tab-stopp, valget følger fokus, vedtak 4), `pages/BomPage.tsx` og `BomPage.css`. Ruten i `App.tsx` bytter fra `PlaceholderPage`, som er fjernet. `LoadError` er flyttet fra `PlanPage.tsx` til `components/`.
+  - Tester: `tree.test.ts`, `BomPage.test.tsx`, `bom.contract.test.ts` og testdataene i `bom.testdata.ts`.
+  - `docs/testplan.md`: 7 steg under «BOM-tre (`/bom`), UJ-2», gjennomført av Thobias med OK. AD-7 i arkitekturen er presisert med de delte sjekkene og formen på svaret.
+  - `sprint-status.yaml`: 4.3 `done` og 4.4 `in-progress`, så 4.4 `review` og tiltak 12 `done` (`sprint_status.py`). `deferred-work.md`: rutetesten (VG i gjennomgangen) og 500 ved ugyldig BOM (Thobias sin observasjon).
+- **Verifisering**:
+  - Backend: 909 tester består (895 før) og 0 skipped, og Ruff er ren. Frontend: 237 tester består (214 før), og `npm run build` og Biome er rene.
+  - Vaktprøver: med `check_planning` i `low_level_codes` feiler alle 8 tilfellene, med planleggingen sjekket før BOM-en feiler testen for rekkefølgen, og med → slått av på en utfoldet node feiler 2 frontendtester.
+  - Manuell sjekk gjennom Vite-proxyen med ny databasefil: innlogging 200, `GET /api/bom` 11 varer og 12 linjer med LLC som i fasiten, og 401 uten innlogging.
+  - Kodegjennomgangen ga 20 funn: 8 rettet i `7d1c647`, 1 utsatt og 11 avvist med begrunnelse. Acceptance Auditor fant ingen brudd på akseptansekriteriene.
+  - Thobias gjennomførte de 7 stegene i testplanen med resultat OK, også med skjermleser. Serverne ble stoppet, og ingen prosess sto igjen på port 8000 eller 5173.
+- **Brukerens styring**:
+  - Thobias ba på forhånd om at åpne valg skulle stå som spørsmål (tiltak 17). Specen hadde fem: formen på svaret, feltene per vare, rekkefølgen på barna, hva klikk og Enter gjør i 4.4, og kontraktfil. Thobias valgte anbefalingen i alle fem. Vedtakene ble skrevet først etter svaret.
+  - Funn 6 i kodegjennomgangen viste at delingen hadde snudd rekkefølgen på sjekkene i `run_mrp`, i strid med specen. Thobias spurte hva Claude anbefalte og valgte å rette alle de 8 funnene som var vurdert som patch.
+  - Claude spurte før push, fordi specen ikke hadde noen godkjent rekkefølge for gjennomgang som regnes som en bestilling. Thobias ba om push og PR.
+  - Claude startet backend og frontend med ny databasefil før Thobias testet (tiltak 18). Vite sto igjen på port 5173 etter at oppgaven var stoppet, og ble stoppet for seg.
+  - Thobias ba om fakta til observasjonen og skrev den selv. Den står ordrett i PR #29, og punktet om 500 ved ugyldig BOM er ført i `deferred-work.md`.
+- **Commit**: `607e142` (spec), `5d977de` (FR-4, backend), `de1480a` (FR-4, frontend og dokumenter), `7d1c647` (retting), pluss dokumentasjonscommiten som inneholder denne oppføringen.
