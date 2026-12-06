@@ -116,6 +116,6 @@ def _lot_size(item: Item, need: int) -> int:
         return 0
     if item.lot_sizing.rule == "FOQ":
         quantity = item.lot_sizing.quantity
-        assert quantity is not None and quantity >= 1  # sjekket i _check_input
+        assert quantity is not None and quantity >= 1  # sjekket i check_planning
         return -(-need // quantity) * quantity
     return need

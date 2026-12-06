@@ -12,11 +12,11 @@ from .types import Item, MrpInput
 class MrpInputError(ValueError):
     """Inndataene kan ikke planlegges.
 
-    Grunner i BOM-en (``check_bom``): like vare-id-er eller BOM-linjer, ukjente varer i en
-    BOM-linje og en sykel. Grunner i planleggingen (``check_planning``): første uke ≠ 1, en
-    MPS-linje eller åpen ordre med ukjent vare eller utenfor horisonten, negativ ledetid, ukjent
-    partiregel eller FOQ uten kvantum ≥ 1. Mengde per < 1 og negative mengder avvises av API-et
-    (FR-8), ikke av kjernen.
+    Grunner i BOM-en: like vare-id-er eller BOM-linjer og ukjente varer i en BOM-linje
+    (``check_bom``), og en sykel (funnet av ``low_level_codes``). Grunner i planleggingen
+    (``check_planning``): første uke ≠ 1, en MPS-linje eller åpen ordre med ukjent vare eller
+    utenfor horisonten, negativ ledetid, ukjent partiregel eller FOQ uten kvantum ≥ 1. Mengde
+    per < 1 og negative mengder avvises av API-et (FR-8), ikke av kjernen.
     """
 
 

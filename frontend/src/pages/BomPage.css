@@ -1,11 +1,4 @@
 /* BOM-tre (`/bom`, story 4.4): `tree-node` i DESIGN.md. Plassen til høyre er til panelet i 4.5. */
-.bom-tree,
-.bom-tree__group {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 .bom-tree {
   max-width: 820px;
   background: var(--color-surface);

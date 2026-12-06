@@ -98,8 +98,8 @@ def horizon_weeks(session: Session) -> int:
 
 
 def level_zero_items(session: Session) -> list[str]:
-    """Varene som ikke er barn i noen BOM-linje, sortert. Leses fra ``bom_lines``, ikke med
-    ``low_level_codes``, som også avviser ugyldig MPS og ugyldige vareparametre (R6)."""
+    """Varene som ikke er barn i noen BOM-linje, sortert. Leses rett fra ``bom_lines``, så
+    valideringen ikke trenger å lese alle inndataene for å regne lavnivåkoder."""
     is_child = exists().where(BomLineRow.child == ItemRow.id)
     return list(session.scalars(select(ItemRow.id).where(~is_child).order_by(ItemRow.id)))
 

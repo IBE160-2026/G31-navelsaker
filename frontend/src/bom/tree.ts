@@ -19,7 +19,6 @@ export type TreeNode = {
 /** En synlig node i leserekkefølge, med forelderen som ← går til. */
 export type VisibleNode = {
   node: TreeNode;
-  depth: number;
   parentKey: string | undefined;
 };
 
@@ -58,13 +57,13 @@ export function visibleNodes(
   collapsed: ReadonlySet<string>,
 ): VisibleNode[] {
   const result: VisibleNode[] = [];
-  function walk(nodes: TreeNode[], depth: number, parentKey?: string) {
+  function walk(nodes: TreeNode[], parentKey?: string) {
     for (const node of nodes) {
-      result.push({ node, depth, parentKey });
-      if (!collapsed.has(node.key)) walk(node.children, depth + 1, node.key);
+      result.push({ node, parentKey });
+      if (!collapsed.has(node.key)) walk(node.children, node.key);
     }
   }
-  walk(roots, 0);
+  walk(roots);
   return result;
 }
 

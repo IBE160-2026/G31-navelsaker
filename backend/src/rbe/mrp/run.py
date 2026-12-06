@@ -1,16 +1,17 @@
 """Inngangen til MRP-kjernen: ``run_mrp`` og ``result_to_dict`` (AD-2, AD-3).
 
-``run_mrp`` sjekker planleggingen (``check_planning``), beregner lavnivåkodene (som sjekker
-BOM-en), planlegger varene i LLC-rekkefølge med ``plan_items`` (bruttobehov, netting,
-partiregel, ledetidsoffset og R11, der forfalte forslag gir barna behov i uke 1), lager
-meldingene E1 og E2 med ``find_exceptions`` (FR-13, FR-14) og gir resultatet i fast rekkefølge.
+``run_mrp`` sjekker BOM-en (``check_bom``) og så planleggingen (``check_planning``), som før
+delingen i story 4.4, og beregner lavnivåkodene (som også finner sykler). Så planlegger den
+varene i LLC-rekkefølge med ``plan_items`` (bruttobehov, netting, partiregel, ledetidsoffset og
+R11, der forfalte forslag gir barna behov i uke 1), lager meldingene E1 og E2 med
+``find_exceptions`` (FR-13, FR-14) og gir resultatet i fast rekkefølge.
 """
 
 from dataclasses import fields, replace
 from typing import Any
 
 from .exceptions import find_exceptions
-from .llc import check_planning, low_level_codes
+from .llc import check_bom, check_planning, low_level_codes
 from .plan import plan_items
 from .types import (
     ItemResult,
@@ -34,6 +35,7 @@ WEEK_FIELDS = (
 
 def run_mrp(data: MrpInput) -> MrpResult:
     """Kjør MRP på ``data``. Ugyldige inndata gir ``MrpInputError``."""
+    check_bom(data)
     check_planning(data)
     codes = low_level_codes(data)
     plans = plan_items(data, codes)

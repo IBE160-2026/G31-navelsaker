@@ -161,10 +161,25 @@ def test_fr10_cycle_message_skips_smaller_item_below_cycle() -> None:
 
 
 def test_fr10_low_level_codes_checks_input_directly(scenario_a: MrpInput) -> None:
+    """Raden «Ugyldig BOM» i specen for 4.4: ``low_level_codes`` avviser en ugyldig BOM selv,
+    uten ``run_mrp``."""
     with pytest.raises(MrpInputError, match="XXX-6"):
         low_level_codes(_with_bom(scenario_a, ("SEK-110", "XXX-6")))
     with pytest.raises(MrpInputError, match=scenario_a.items[0].id):
         low_level_codes(replace(scenario_a, items=(*scenario_a.items, scenario_a.items[0])))
+    with pytest.raises(MrpInputError, match="sykel"):
+        low_level_codes(_with_bom(scenario_a, ("PLT-900", "SEK-110")))
+    line = scenario_a.bom[0]
+    with pytest.raises(MrpInputError, match="flere ganger"):
+        low_level_codes(replace(scenario_a, bom=(*scenario_a.bom, line)))
+
+
+def test_ad2_bom_is_checked_before_planning(scenario_a: MrpInput) -> None:
+    """Med feil både i BOM-en og i planleggingen gir ``run_mrp`` BOM-feilen, som før delingen
+    av sjekkene i story 4.4."""
+    data = _with_first_item(_with_bom(scenario_a, ("SEK-110", "XXX-7")), lead_time_weeks=-1)
+    with pytest.raises(MrpInputError, match="XXX-7"):
+        run_mrp(data)
 
 
 def _with_first_item(data: MrpInput, **changes: Any) -> MrpInput:

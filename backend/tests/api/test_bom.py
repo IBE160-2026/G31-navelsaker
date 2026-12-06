@@ -52,6 +52,11 @@ def test_fr4_items_and_lines_are_sorted_by_item_id(logged_in_client: TestClient)
     assert ids == sorted(ids)
     pairs = [(line["parent"], line["child"]) for line in bom["lines"]]
     assert pairs == sorted(pairs)
+    assert [child for parent, child in pairs if parent == "RBE-000"] == [
+        "DEK-300",
+        "MAS-200",
+        "SKR-100",
+    ]
     assert [child for parent, child in pairs if parent == "DEK-300"] == ["PLT-900", "STY-310"]
 
 
