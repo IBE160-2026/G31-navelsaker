@@ -1,0 +1,19 @@
+{
+  "description": "Kontrakten mellom backend og frontend for BOM-treet (story 4.4, vedtak 5, samme mønster som mrp-run-keys.json fra tiltak 14 i epic 3): nøkkelsettet på toppnivå, per vare og per BOM-linje i svaret fra GET /api/bom. Kildene er BomOut, BomItemOut og BomLineOut i api/bom.py i backend, og typene Bom, BomItem og BomLine i api/bom.ts i frontend. Fila endres bare i samme commit som disse. Backendtesten sjekker et ekte svar mot fila, og frontendtesten sjekker typene.",
+  "bom": [
+    "items",
+    "lines"
+  ],
+  "item": [
+    "id",
+    "lead_time_weeks",
+    "low_level_code",
+    "name",
+    "source"
+  ],
+  "line": [
+    "child",
+    "parent",
+    "qty_per"
+  ]
+}

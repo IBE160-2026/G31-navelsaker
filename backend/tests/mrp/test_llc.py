@@ -167,6 +167,54 @@ def test_fr10_low_level_codes_checks_input_directly(scenario_a: MrpInput) -> Non
         low_level_codes(replace(scenario_a, items=(*scenario_a.items, scenario_a.items[0])))
 
 
+def _with_first_item(data: MrpInput, **changes: Any) -> MrpInput:
+    return replace(data, items=(replace(data.items[0], **changes), *data.items[1:]))
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        (lambda d: replace(d, horizon=Horizon(2, 16)), "Første planuke er 2"),
+        (lambda d: replace(d, mps=(*d.mps, MpsLine("RBE-000", 17, 1, 9))), "uke 17"),
+        (
+            lambda d: replace(
+                d, scheduled_receipts=(*d.scheduled_receipts, ScheduledReceipt("PLT-900", 0, 1))
+            ),
+            "uke 0",
+        ),
+        (lambda d: replace(d, mps=(*d.mps, MpsLine("XXX-3", 5, 1, 9))), "XXX-3"),
+        (
+            lambda d: replace(
+                d, scheduled_receipts=(*d.scheduled_receipts, ScheduledReceipt("XXX-4", 3, 1))
+            ),
+            "XXX-4",
+        ),
+        (lambda d: _with_first_item(d, lead_time_weeks=-1), "negativ ledetid"),
+        (lambda d: _with_first_item(d, lot_sizing=LotSizing(rule="XYZ")), "ukjent partiregel"),  # type: ignore[arg-type]
+        (lambda d: _with_first_item(d, lot_sizing=LotSizing(rule="FOQ")), "FOQ uten kvantum"),
+    ],
+    ids=[
+        "first-week",
+        "mps-week",
+        "receipt-week",
+        "mps-item",
+        "receipt-item",
+        "lead-time",
+        "lot-rule",
+        "foq-quantity",
+    ],
+)
+def test_fr10_low_level_codes_ignores_planning_checks(
+    scenario_a: MrpInput, change: Any, message: str
+) -> None:
+    """Tiltak 12 fra epic 2 (R6): BOM-treet får LLC selv om planleggingen er ugyldig, mens
+    ``run_mrp`` fortsatt avviser den."""
+    data = change(scenario_a)
+    assert low_level_codes(data) == low_level_codes(scenario_a)
+    with pytest.raises(MrpInputError, match=message):
+        run_mrp(data)
+
+
 def test_fr10_cycle_message_is_fixed_and_starts_with_smallest_id() -> None:
     items = tuple(_item(i) for i in ("A", "B", "C", "D"))
     bom = (("D", "A"), ("C", "B"), ("A", "C"), ("B", "D"))
