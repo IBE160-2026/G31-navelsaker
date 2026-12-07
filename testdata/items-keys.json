@@ -1,0 +1,14 @@
+{
+  "description": "Kontrakten mellom backend og frontend for varene (story 4.5, vedtak 5, samme mønster som bom-keys.json): nøkkelsettet per vare i svaret fra GET /api/items og PATCH /api/items/{id}. Kilden er ItemOut i api/items.py i backend, og typen Item i api/plan.ts i frontend. Fila endres bare i samme commit som disse. Backendtesten sjekker et ekte svar mot fila, og frontendtesten sjekker typen.",
+  "item": [
+    "id",
+    "lead_time_weeks",
+    "level_zero",
+    "lot_quantity",
+    "lot_rule",
+    "name",
+    "on_hand",
+    "source",
+    "unit"
+  ]
+}

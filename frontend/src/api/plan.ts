@@ -1,8 +1,10 @@
 /**
  * Inndataene på `/plan`: hovedplan, åpne ordre og lagerbeholdning (FR-5, FR-6, FR-7).
  *
- * Typene følger API-et fra story 4.1 med `snake_case`. Tallfeltene i kroppene kan være tekst,
- * fordi det som ikke er et heltall, sendes som det ble skrevet, så backend avgjør (FR-8, AD-7).
+ * Typene følger API-et fra story 4.1 med `snake_case`. Nøklene i `Item` er låst i
+ * `testdata/items-keys.json` (story 4.5, vedtak 5, `items.contract.test.ts`). Tallfeltene i
+ * kroppene kan være tekst, fordi det som ikke er et heltall, sendes som det ble skrevet, så
+ * backend avgjør (FR-8, AD-7).
  * `PUT` erstatter hele raden, så `note` på en åpen ordre må sendes hver gang.
  */
 import { apiFetch } from "./client";
@@ -13,6 +15,11 @@ export type Item = {
   source: string;
   unit: string;
   on_hand: number;
+  lead_time_weeks: number;
+  /** `"L4L"` eller `"FOQ"`. */
+  lot_rule: string;
+  /** Kvantumet ved FOQ, ellers `null`. */
+  lot_quantity: number | null;
   /** Varen kan ha linjer i hovedplanen (vedtak 1 i story 4.2). */
   level_zero: boolean;
 };

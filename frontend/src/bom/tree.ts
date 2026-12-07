@@ -124,3 +124,30 @@ export function bomSummary(bom: Bom): string {
   const lines = bom.lines.length;
   return `${items} ${items === 1 ? "vare" : "varer"} · ${lines} ${lines === 1 ? "BOM-linje" : "BOM-linjer"}`;
 }
+
+/** En node funnet på nøkkelen, med forelderen, eller `undefined` for en rotnode. */
+export type FoundNode = { node: TreeNode; parent: TreeNode | undefined };
+
+/** Noden med nøkkelen `key` i treet, også når en forfar er foldet inn (story 4.5). */
+export function findNode(
+  roots: TreeNode[],
+  key: string,
+): FoundNode | undefined {
+  function search(
+    nodes: TreeNode[],
+    parent: TreeNode | undefined,
+  ): FoundNode | undefined {
+    for (const node of nodes) {
+      if (node.key === key) return { node, parent };
+      const found = search(node.children, node);
+      if (found) return found;
+    }
+    return undefined;
+  }
+  return search(roots, undefined);
+}
+
+/** Hvor mange BOM-linjer varen er barn i, altså hvor mange steder varedataene gjelder. */
+export function usesOf(bom: Bom, itemId: string): number {
+  return bom.lines.filter((line) => line.child === itemId).length;
+}

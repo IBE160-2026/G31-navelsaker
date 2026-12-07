@@ -17,7 +17,7 @@ from typing import Any, cast
 from fastapi import HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import exists, select
 from sqlalchemy.orm import Session
 
@@ -43,6 +43,13 @@ class StrictBody(BaseModel):
     """Grunnklasse for kropper som skriver inndata: bare heltall som heltall, ingen ukjente felt."""
 
     model_config = ConfigDict(strict=True, extra="forbid")
+
+
+def omitted() -> Any:
+    """Et valgfritt felt i en ``PATCH`` (story 4.5, vedtak 4). Standardverdien valideres ikke,
+    så et utelatt felt blir ``None``, mens ``null`` sendt i kroppen fortsatt avvises der typen er
+    ``int``. Hvilke felt som ble sendt, står i ``model_fields_set``."""
+    return Field(default=None)
 
 
 def _error(error_type: str, loc: list[str | int], msg: str) -> dict[str, Any]:
@@ -153,3 +160,45 @@ def check_hull_no(
         taken = taken.where(MpsLineRow.id != own_id)
     if session.scalar(taken.limit(1)) is not None:
         errors.add("hull_no", f"Byggenr. {hull_no} finnes allerede.")
+
+
+def check_not_empty(fields_set: set[str]) -> None:
+    """En ``PATCH`` uten felt er en feil, ikke et kall som ikke gjør noe (story 4.5, vedtak 4)."""
+    if not fields_set:
+        detail = [_error("value_error", ["body"], "Minst ett felt må være med.")]
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=detail)
+
+
+def check_qty_per(errors: FieldErrors, qty_per: int) -> None:
+    _check_at_least(errors, "qty_per", qty_per, 1, "Mengde per må være minst 1.")
+
+
+def check_lead_time(errors: FieldErrors, lead_time_weeks: int) -> None:
+    _check_at_least(errors, "lead_time_weeks", lead_time_weeks, 0, "Ledetid kan ikke være negativ.")
+
+
+LOT_RULES = ("L4L", "FOQ")
+
+
+def check_lot_sizing(
+    errors: FieldErrors, fields_set: set[str], rule: str | None, quantity: int | None
+) -> None:
+    """Partiregel og kvantum (FR-18, story 4.5, vedtak 3 og 4).
+
+    Kvantum sendes bare sammen med regelen. FOQ krever et kvantum på minst 1, og L4L tar ikke
+    et kvantum (``null`` eller utelatt fjerner det). Regelen sjekkes her og ikke med en
+    ``Literal`` i lag 1, så meldingen blir norsk.
+    """
+    if "lot_rule" not in fields_set:
+        if "lot_quantity" in fields_set:
+            errors.add("lot_quantity", "Kvantum må sendes sammen med partiregel.")
+        return
+    if rule not in LOT_RULES:
+        errors.add("lot_rule", "Partiregel må være L4L eller FOQ.")
+    elif rule == "FOQ":
+        if quantity is None:
+            errors.add("lot_quantity", "Kvantum må fylles ut ved FOQ.")
+        else:
+            _check_at_least(errors, "lot_quantity", quantity, 1, "Kvantum må være minst 1.")
+    elif quantity is not None:
+        errors.add("lot_quantity", "Kvantum brukes bare ved FOQ.")

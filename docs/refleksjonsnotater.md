@@ -155,3 +155,9 @@ Jeg lærte at tester som låser tidligere valg, beskytter mot at nye rettinger �
 Jeg lærte at problemer som utsettes, bare blir løst hvis noen faktisk følger dem opp, og at en fast liste med tiltak som leses før hver oppgave, sørger for det. Tester finner bare de feilene de er laget for, så gjennomganger og min egen testing fanger det testene overser. Noen ting, som tilgjengelighet, må prøves i praksis, for automatiske tester viser ikke hvordan brukeren faktisk opplever løsningen.
 
 *(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*
+
+## 2026-12-07 — Story 4.5: justere mengde per, ledetid og partiregel ([sesjonslogg](../.logs/thobias-navelsaker/965-2026-12-07-13-45-06-story-4-5-juster-bom-og-varedata.md))
+
+Jeg lærte at en test bare beviser noe hvis den oppfører seg slik en ekte bruker gjør. Prosessregler kan glippe selv når de står skrevet ned og ble fulgt forrige gang, så jeg må fortsatt følge med på hva KI-en faktisk gjør. Gjennomganger og min egen testing fanger feil som de automatiske testene overser.
+
+*(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*

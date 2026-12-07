@@ -1,7 +1,7 @@
 /**
  * Svaret fra `GET /api/bom` for scenario A, slik backend gir det: varene og linjene sortert på
- * varenummer (vedtak 3), med LLC fra `expected.json`. Nøklene sjekkes mot
- * `testdata/bom-keys.json` i `bom.contract.test.ts`.
+ * varenummer (vedtak 3), med LLC fra `expected.json` og partireglene fra `input.json` (bare
+ * PLT-900 har FOQ 25). Nøklene sjekkes mot `testdata/bom-keys.json` i `bom.contract.test.ts`.
  */
 import type { Bom, BomItem } from "../api/bom";
 
@@ -11,8 +11,17 @@ function item(
   source: "make" | "purchase",
   lead_time_weeks: number,
   low_level_code: number,
+  lot_quantity: number | null = null,
 ): BomItem {
-  return { id, name, source, lead_time_weeks, low_level_code };
+  return {
+    id,
+    name,
+    source,
+    lead_time_weeks,
+    lot_rule: lot_quantity === null ? "L4L" : "FOQ",
+    lot_quantity,
+    low_level_code,
+  };
 }
 
 export function scenarioABom(): Bom {
@@ -22,7 +31,7 @@ export function scenarioABom(): Bom {
       item("GIR-220", "Gir og propellanlegg", "purchase", 8, 2),
       item("MAS-200", "Maskinpakke, installert", "make", 2, 1),
       item("MOT-210", "Hovedmotor (import)", "purchase", 20, 2),
-      item("PLT-900", "Stålplate 8 mm, 2000x6000", "purchase", 3, 3),
+      item("PLT-900", "Stålplate 8 mm, 2000x6000", "purchase", 3, 3, 25),
       item("PRF-910", "Profil/spant, 6 m", "purchase", 2, 3),
       item(
         "RBE-000",

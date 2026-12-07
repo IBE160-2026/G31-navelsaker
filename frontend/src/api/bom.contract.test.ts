@@ -18,6 +18,8 @@ const ITEM_KEYS = {
   name: true,
   source: true,
   lead_time_weeks: true,
+  lot_rule: true,
+  lot_quantity: true,
   low_level_code: true,
 } satisfies Record<keyof BomItem, true>;
 const LINE_KEYS = {
