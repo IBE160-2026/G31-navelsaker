@@ -12,6 +12,10 @@ export type BomItem = {
   name: string;
   source: string;
   lead_time_weeks: number;
+  /** `"L4L"` eller `"FOQ"`. */
+  lot_rule: string;
+  /** Kvantumet ved FOQ, ellers `null`. */
+  lot_quantity: number | null;
   low_level_code: number;
 };
 

@@ -276,7 +276,7 @@ ON_HAND_CASES: list[tuple[str, dict[str, Any], Expected]] = [
     ("tekst", {"json": {"on_hand": "1"}}, _pydantic("int_type", "on_hand", WHOLE)),
     ("true", {"json": {"on_hand": True}}, _pydantic("int_type", "on_hand", WHOLE)),
     ("null", {"json": {"on_hand": None}}, _pydantic("int_type", "on_hand", WHOLE)),
-    ("tom", {"json": {}}, _pydantic("missing", "on_hand", "Feltet må fylles ut.")),
+    ("tom", {"json": {}}, [("value_error", ["body"], "Minst ett felt må være med.")]),
     (
         "id-i-kroppen",
         {"json": {"on_hand": 1, "id": "GIR-220"}},

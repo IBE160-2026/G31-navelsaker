@@ -4,6 +4,8 @@ Radene i matrisen uten 422. Valideringen står i ``test_validation.py``. Scenari
 gjennom ``PATCH`` og sammenlignes med ``expected.json`` direkte.
 """
 
+import json
+from pathlib import Path
 from typing import Any
 
 from fastapi.testclient import TestClient
@@ -32,6 +34,9 @@ def test_fr6_list_is_sorted_by_id(logged_in_client: TestClient) -> None:
         "source": "purchase",
         "unit": "stk",
         "on_hand": 20,
+        "lead_time_weeks": 3,
+        "lot_rule": "FOQ",
+        "lot_quantity": 25,
         "level_zero": False,
     }
 
@@ -44,6 +49,16 @@ def test_fr5_level_zero_marks_only_the_vessel(logged_in_client: TestClient) -> N
     assert vessel["level_zero"] is True
 
 
+def test_fr6_keys_match_contract(logged_in_client: TestClient, fixture_dir: Path) -> None:
+    """Story 4.5, vedtak 5: nøklene per vare i ``GET`` og ``PATCH`` er de samme som i
+    ``testdata/items-keys.json``, som frontendtesten også sjekker mot."""
+    contract = json.loads((fixture_dir.parent / "items-keys.json").read_text(encoding="utf-8"))
+    items = logged_in_client.get(ITEMS).json()
+    assert items and all(sorted(item) == contract["item"] for item in items)
+    patched = logged_in_client.patch(f"{ITEMS}/GIR-220", json={"on_hand": 2}).json()
+    assert sorted(patched) == contract["item"]
+
+
 def test_fr6_patch_on_hand_to_zero(logged_in_client: TestClient) -> None:
     response = logged_in_client.patch(f"{ITEMS}/PLT-900", json={"on_hand": 0})
     assert response.status_code == 200, response.text
@@ -53,6 +68,9 @@ def test_fr6_patch_on_hand_to_zero(logged_in_client: TestClient) -> None:
         "source": "purchase",
         "unit": "stk",
         "on_hand": 0,
+        "lead_time_weeks": 3,
+        "lot_rule": "FOQ",
+        "lot_quantity": 25,
         "level_zero": False,
     }
     assert _on_hand(logged_in_client, "PLT-900") == 0

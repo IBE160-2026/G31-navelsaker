@@ -114,6 +114,11 @@ Pilene viser lovlig importretning. Ingen pil går inn i `rbe.api` fra backend, o
 - **Presisert i story 4.4 (2026-12-06):**
   - **Sjekkene i kjernen er delt (tiltak 12 fra epic 2):** `check_bom` (like varer eller linjer, ukjente varer i en linje, og sykel i `low_level_codes`) og `check_planning` (første uke, MPS og åpne ordre, ledetid og partiregel). `low_level_codes` kjører bare BOM-sjekkene, så BOM-treet får LLC selv om planleggingen er ugyldig. `run_mrp` kjører begge.
   - **`GET /api/bom`** gir `{items, lines}` flatt og sortert på varenummer (vedtak 1 og 3). Varene har `id`, `name`, `source`, `lead_time_weeks` og `low_level_code` (vedtak 2), og nøklene er låst i `testdata/bom-keys.json` (vedtak 5). Frontend bygger treet av linjene, men regner ikke LLC.
+- **Presisert i story 4.5 (2026-12-07):**
+  - **Mengde per og varedata:** `PATCH /api/bom-lines/{parent}/{child}` tar `qty_per` og varedataene for barnet (`lead_time_weeks`, `lot_rule`, `lot_quantity`) i ett kall og én transaksjon, så redigeringspanelet aldri lagrer halvveis (vedtak 1). Svaret er `{line, item}` i formen fra `GET /api/bom`. `PATCH /api/items/{id}` tar `on_hand` og de samme varedataene, også for nivå 0-varen, som ikke har noen BOM-linje. Begge rutene bruker de samme sjekkene.
+  - **Valgfrie felt (vedtak 4):** alle felt i kroppene er valgfrie, men minst ett må være med («Minst ett felt må være med.» med `loc` `["body"]`). Et utelatt felt endres ikke, mens `null` i et tallfelt avvises. `lot_quantity` sendes bare sammen med `lot_rule`.
+  - **Partiregel (vedtak 2 og 3):** flate felt `lot_rule` (`L4L` eller `FOQ`, sjekket i lag 2 for norsk melding) og `lot_quantity`. FOQ krever kvantum ≥ 1. L4L med et kvantum avvises, og ny regel uten kvantum fjerner det.
+  - **Kontrakter:** `GET /api/bom` gir også `lot_rule` og `lot_quantity` per vare (`testdata/bom-keys.json`), og nøklene i `GET` og `PATCH /api/items`, med `level_zero` og varedataene, er låst i `testdata/items-keys.json` (vedtak 5).
 
 ### AD-8 — Innlogging med sesjonscookie, påkrevd som standard [ADOPTED]
 

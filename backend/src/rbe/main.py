@@ -6,7 +6,17 @@ from fastapi import Depends, FastAPI
 from fastapi.exceptions import RequestValidationError
 from starlette.middleware.sessions import SessionMiddleware
 
-from rbe.api import auth, bom, health, items, mps_lines, mrp_runs, reset, scheduled_receipts
+from rbe.api import (
+    auth,
+    bom,
+    bom_lines,
+    health,
+    items,
+    mps_lines,
+    mrp_runs,
+    reset,
+    scheduled_receipts,
+)
 from rbe.api.cross_site import RejectCrossSiteWrites
 from rbe.api.deps import require_user
 from rbe.api.validation import validation_error_handler
@@ -70,6 +80,7 @@ def create_app() -> FastAPI:
         items.router,
         reset.router,
         bom.router,
+        bom_lines.router,
     ):
         app.include_router(protected, dependencies=[Depends(require_user)])
     return app

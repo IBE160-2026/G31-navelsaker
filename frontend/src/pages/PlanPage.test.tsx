@@ -141,6 +141,9 @@ function item(id: string, name: string, onHand: number): Item {
     source: "make",
     unit: "stk",
     on_hand: onHand,
+    lead_time_weeks: 2,
+    lot_rule: "L4L",
+    lot_quantity: null,
     level_zero: false,
   };
 }
