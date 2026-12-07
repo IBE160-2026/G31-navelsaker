@@ -82,9 +82,15 @@ def test_sm_c2_lead_time_17_gives_e1_for_gir_220(logged_in_client: TestClient, p
     """SM-C2: E1 kommer av ledetid lengre enn horisonten, ikke av at varen er MOT-210."""
     response = logged_in_client.patch(path, json={"lead_time_weeks": 17})
     assert response.status_code == 200, response.text
-    e1 = [
-        e for e in _run(logged_in_client)["exceptions"] if e["type"] == "LEAD_TIME_EXCEEDS_HORIZON"
+    exceptions = _run(logged_in_client)["exceptions"]
+    e2 = [
+        (e["item"], e["weeks_past_due"], e["earliest_receipt_week"])
+        for e in exceptions
+        if e["type"] == "PAST_DUE_RELEASE"
     ]
+    assert sorted(e2) == [("GIR-220", 6, 18), ("MOT-210", 9, 21), ("VIN-920", 1, 7)]
+    e1 = [e for e in exceptions if e["type"] == "LEAD_TIME_EXCEEDS_HORIZON"]
+    assert len(exceptions) == 5
     assert sorted(e1, key=lambda e: e["item"]) == [
         {
             "type": "LEAD_TIME_EXCEEDS_HORIZON",
@@ -132,6 +138,24 @@ def test_fr18_l4l_without_quantity_field_removes_quantity(logged_in_client: Test
     response = logged_in_client.patch(f"{ITEMS}/PLT-900", json={"lot_rule": "L4L"})
     assert response.status_code == 200, response.text
     assert (response.json()["lot_rule"], response.json()["lot_quantity"]) == ("L4L", None)
+
+
+def test_fr18_l4l_with_null_through_items_removes_quantity(logged_in_client: TestClient) -> None:
+    """Kroppen panelet sender for rotnoden ved L4L, med ``lot_quantity`` som ``null``."""
+    response = logged_in_client.patch(
+        f"{ITEMS}/PLT-900", json={"lead_time_weeks": 3, "lot_rule": "L4L", "lot_quantity": None}
+    )
+    assert response.status_code == 200, response.text
+    assert (response.json()["lot_rule"], response.json()["lot_quantity"]) == ("L4L", None)
+
+
+def test_fr18_omitted_fields_are_left_on_items(logged_in_client: TestClient) -> None:
+    """Vedtak 4: ``PATCH /api/items`` endrer bare feltene som er sendt."""
+    before = next(i for i in logged_in_client.get(ITEMS).json() if i["id"] == "PLT-900")
+    lead = logged_in_client.patch(f"{ITEMS}/PLT-900", json={"lead_time_weeks": 17}).json()
+    assert lead == before | {"lead_time_weeks": 17}
+    stock = logged_in_client.patch(f"{ITEMS}/PLT-900", json={"on_hand": 2}).json()
+    assert stock == before | {"lead_time_weeks": 17, "on_hand": 2}
 
 
 def test_fr18_edit_response_keys_match_contract(
@@ -194,6 +218,11 @@ def test_fr18_root_item_data_through_items(logged_in_client: TestClient) -> None
         pytest.param({"qty_per": 2_147_483_647}, "qty_per", id="FR-8-mengde-per-maks"),
         pytest.param({"lead_time_weeks": 2_147_483_647}, "lead_time_weeks", id="FR-8-ledetid-maks"),
         pytest.param({"lot_rule": "FOQ", "lot_quantity": 1}, "lot_quantity", id="FR-8-kvantum-1"),
+        pytest.param(
+            {"lot_rule": "FOQ", "lot_quantity": 2_147_483_647},
+            "lot_quantity",
+            id="FR-8-kvantum-maks",
+        ),
     ],
 )
 def test_fr8_bounds_are_accepted(
@@ -226,6 +255,11 @@ ITEM_DATA_CASES: list[tuple[str, dict[str, Any], Expected]] = [
         "kvantum-uten-regel",
         {"lot_quantity": 10},
         _value("lot_quantity", "Kvantum må sendes sammen med partiregel."),
+    ),
+    (
+        "foq-kvantum-null",
+        {"lot_rule": "FOQ", "lot_quantity": None},
+        _value("lot_quantity", "Kvantum må fylles ut ved FOQ."),
     ),
     (
         "l4l-med-kvantum",

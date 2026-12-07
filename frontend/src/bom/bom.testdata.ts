@@ -1,7 +1,7 @@
 /**
  * Svaret fra `GET /api/bom` for scenario A, slik backend gir det: varene og linjene sortert på
- * varenummer (vedtak 3), med LLC fra `expected.json` og partireglene fra `input.json` (bare PLT-900 har FOQ 25). Nøklene sjekkes mot
- * `testdata/bom-keys.json` i `bom.contract.test.ts`.
+ * varenummer (vedtak 3), med LLC fra `expected.json` og partireglene fra `input.json` (bare
+ * PLT-900 har FOQ 25). Nøklene sjekkes mot `testdata/bom-keys.json` i `bom.contract.test.ts`.
  */
 import type { Bom, BomItem } from "../api/bom";
 

@@ -21,9 +21,8 @@ from rbe.api.items import (
     apply_item_data,
     check_item_data,
     item_data_text,
-    omitted,
 )
-from rbe.api.validation import FieldErrors, check_not_empty, check_qty_per, not_found
+from rbe.api.validation import FieldErrors, check_not_empty, check_qty_per, not_found, omitted
 from rbe.db.models import BomLineRow, ItemRow
 from rbe.db.repository import read_input
 

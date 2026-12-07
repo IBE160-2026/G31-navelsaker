@@ -232,8 +232,17 @@ describe("UX-DR12: tastatur og valg i treet", () => {
 
 type Call = { url: string; method: string; body: unknown };
 
-/** Stubbet `fetch` som svarer etter adresse og metode, og husker kallene. */
-function stubApi(respondToPatch: (call: Call) => Response, bomAfter?: Bom) {
+/**
+ * Stubbet `fetch` som svarer etter adresse og metode, og husker kallene. `bomAfter` er treet
+ * etter en vellykket lagring, og `failGetAfterSave` gir 500 på hentingen etter lagringen.
+ */
+function stubApi(
+  respondToPatch: (call: Call) => Response | Promise<Response>,
+  {
+    bomAfter,
+    failGetAfterSave = false,
+  }: { bomAfter?: Bom; failGetAfterSave?: boolean } = {},
+) {
   const calls: Call[] = [];
   let saved = false;
   vi.stubGlobal(
@@ -245,9 +254,12 @@ function stubApi(respondToPatch: (call: Call) => Response, bomAfter?: Bom) {
         body: init?.body ? JSON.parse(String(init.body)) : undefined,
       };
       calls.push(call);
-      if (call.method === "GET")
+      if (call.method === "GET") {
+        if (saved && failGetAfterSave)
+          return json(500, { detail: "Intern feil" });
         return json(200, saved && bomAfter ? bomAfter : scenarioABom());
-      const response = respondToPatch(call);
+      }
+      const response = await respondToPatch(call);
       if (response.ok) saved = true;
       return response;
     }),
@@ -261,7 +273,25 @@ const field = (name: string) =>
   within(panel() as HTMLElement).getByLabelText(name) as
     | HTMLInputElement
     | HTMLSelectElement;
-const ok = () => json(200, {});
+/** Svaret backend gir på en lagring: verdiene fra kroppen i formen fra `GET /api/bom`. */
+function ok(call: Call): Response {
+  const body = call.body as Record<string, unknown>;
+  const parts = call.url.split("/").map(decodeURIComponent);
+  const id = parts[parts.length - 1];
+  const base = scenarioABom().items.find((item) => item.id === id);
+  const item = {
+    ...base,
+    lead_time_weeks: body.lead_time_weeks,
+    lot_rule: body.lot_rule,
+    lot_quantity: body.lot_quantity,
+  };
+  if (call.url.startsWith("/api/bom-lines/"))
+    return json(200, {
+      line: { parent: parts[3], child: id, qty_per: body.qty_per },
+      item,
+    });
+  return json(200, { ...item, unit: "stk", on_hand: 0, level_zero: false });
+}
 
 /** Åpner panelet for den `n`-te noden med varenummeret, med klikk. */
 async function openPanel(id: string, n = 0) {
@@ -337,9 +367,9 @@ describe("UX-DR13: redigeringspanelet", () => {
     after.lines = after.lines.map((line) =>
       line.child === "SEK-110" ? { ...line, qty_per: 5 } : line,
     );
-    const calls = stubApi(ok, after);
+    const calls = stubApi(ok, { bomAfter: after });
     await openPanel("SEK-110");
-    fireEvent.change(field("Mengde per SKR-100"), { target: { value: "5" } });
+    fireEvent.change(field("Mengde per SKR-100"), { target: { value: "05" } });
     fireEvent.click(screen.getByRole("button", { name: "Lagre" }));
     expect(await screen.findByText("✓ Lagret.")).toBeTruthy();
     expect(patches(calls)).toEqual([
@@ -357,6 +387,7 @@ describe("UX-DR13: redigeringspanelet", () => {
     await vi.waitFor(() => expect(label(node("SEK-110"))).toContain("× 5"));
     expect(gets(calls)).toHaveLength(2);
     expect(panel()).not.toBeNull();
+    expect(field("Mengde per SKR-100").value).toBe("5");
     expect(document.activeElement).toBe(
       screen.getByRole("button", { name: "Lagre" }),
     );
@@ -441,5 +472,91 @@ describe("UX-DR13: redigeringspanelet", () => {
     fireEvent.click(within(node("PLT-900", 2)).getByText("PLT-900"));
     expect(field("Mengde per SEK-110").value).toBe("6");
     expect(patches(calls)).toHaveLength(0);
+  });
+  it("feiler hentingen av treet etter lagring, vises feillinjen over treet, og treet og panelet står", async () => {
+    const calls = stubApi(ok, { failGetAfterSave: true });
+    await openPanel("GIR-220");
+    fireEvent.click(screen.getByRole("button", { name: "Lagre" }));
+    await screen.findByText("✓ Lagret.");
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain(SERVER_ERROR_TEXT);
+    expect(screen.getByRole("tree")).toBeTruthy();
+    expect(panel()).not.toBeNull();
+    fireEvent.click(within(alert).getByRole("button", { name: "Prøv igjen" }));
+    await vi.waitFor(() => expect(gets(calls)).toHaveLength(3));
+  });
+
+  it("mens panelet lagrer, er «Lagre» og «Avbryt» sperret, og Esc lukker ikke", async () => {
+    let answer: (response: Response) => void = () => {};
+    const calls = stubApi(
+      () =>
+        new Promise<Response>((resolve) => {
+          answer = resolve;
+        }),
+    );
+    await openPanel("GIR-220");
+    const save = screen.getByRole("button", { name: "Lagre" });
+    const cancel = screen.getByRole("button", { name: "Avbryt" });
+    fireEvent.click(save);
+    await vi.waitFor(() =>
+      expect(save.getAttribute("aria-disabled")).toBe("true"),
+    );
+    expect(cancel.getAttribute("aria-disabled")).toBe("true");
+    fireEvent.click(save);
+    fireEvent.click(cancel);
+    fireEvent.keyDown(field("Ledetid (uker)"), { key: "Escape" });
+    expect(panel()).not.toBeNull();
+    expect(patches(calls)).toHaveLength(1);
+    answer(ok(patches(calls)[0]));
+    expect(await screen.findByText("✓ Lagret.")).toBeTruthy();
+  });
+
+  it("byttes panelet til en annen node under lagringen, hentes treet likevel på nytt", async () => {
+    let answer: (response: Response) => void = () => {};
+    const calls = stubApi(
+      () =>
+        new Promise<Response>((resolve) => {
+          answer = resolve;
+        }),
+    );
+    await openPanel("GIR-220");
+    fireEvent.click(screen.getByRole("button", { name: "Lagre" }));
+    fireEvent.click(within(node("MOT-210")).getByText("MOT-210"));
+    answer(ok(patches(calls)[0]));
+    await vi.waitFor(() => expect(gets(calls)).toHaveLength(2));
+    expect(field("Mengde per MAS-200").value).toBe("1");
+    expect(screen.queryByText("✓ Lagret.")).toBeNull();
+  });
+
+  it("er noden skjult når panelet lukkes, går fokus til nærmeste synlige forfar", async () => {
+    stubApi(ok);
+    await openPanel("PLT-900", 2);
+    fireEvent.click(
+      node("SKR-100").querySelector(".bom-node__toggle") as HTMLElement,
+    );
+    expect(node("PLT-900", 2)).toBeUndefined();
+    const cancel = screen.getByRole("button", { name: "Avbryt" });
+    cancel.focus();
+    fireEvent.click(cancel);
+    expect(panel()).toBeNull();
+    expect(document.activeElement).toBe(node("SKR-100"));
+    expect(node("SKR-100").getAttribute("aria-selected")).toBe("true");
+  });
+
+  it("401 på lagring gir ingen feillinje i panelet, fordi AuthProvider sender til innlogging", async () => {
+    stubApi(() => json(401, { detail: "Ikke innlogget." }));
+    await openPanel("GIR-220");
+    fireEvent.change(field("Ledetid (uker)"), { target: { value: "9" } });
+    fireEvent.click(screen.getByRole("button", { name: "Lagre" }));
+    await vi.waitFor(() =>
+      expect(
+        screen
+          .getByRole("button", { name: "Lagre" })
+          .getAttribute("aria-disabled"),
+      ).toBe("false"),
+    );
+    expect(within(panel() as HTMLElement).queryByRole("alert")).toBeNull();
+    expect(screen.queryByText("✓ Lagret.")).toBeNull();
+    expect(field("Ledetid (uker)").value).toBe("9");
   });
 });

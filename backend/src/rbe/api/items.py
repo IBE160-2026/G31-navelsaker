@@ -10,10 +10,9 @@ regner nivåer selv (AD-7). Nøklene i ``ItemOut`` er låst i ``testdata/items-k
 """
 
 import logging
-from typing import Any
 
 from fastapi import APIRouter
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 from sqlalchemy import select
 
 from rbe.api.deps import CurrentUser, DbSession
@@ -26,6 +25,7 @@ from rbe.api.validation import (
     check_on_hand,
     level_zero_items,
     not_found,
+    omitted,
 )
 from rbe.db.models import ItemRow
 
@@ -34,13 +34,6 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/items", tags=["items"])
 
 ITEM_DATA_FIELDS = ("lead_time_weeks", "lot_rule", "lot_quantity")
-
-
-def omitted() -> Any:
-    """Et valgfritt felt. Standardverdien valideres ikke, så et utelatt felt blir ``None``,
-    mens ``null`` sendt i kroppen fortsatt avvises der typen er ``int``. Hvilke felt som ble
-    sendt, står i ``model_fields_set``."""
-    return Field(default=None)
 
 
 class ItemDataBody(StrictBody):

@@ -17,7 +17,7 @@ from typing import Any, cast
 from fastapi import HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import exists, select
 from sqlalchemy.orm import Session
 
@@ -43,6 +43,13 @@ class StrictBody(BaseModel):
     """Grunnklasse for kropper som skriver inndata: bare heltall som heltall, ingen ukjente felt."""
 
     model_config = ConfigDict(strict=True, extra="forbid")
+
+
+def omitted() -> Any:
+    """Et valgfritt felt i en ``PATCH`` (story 4.5, vedtak 4). Standardverdien valideres ikke,
+    så et utelatt felt blir ``None``, mens ``null`` sendt i kroppen fortsatt avvises der typen er
+    ``int``. Hvilke felt som ble sendt, står i ``model_fields_set``."""
+    return Field(default=None)
 
 
 def _error(error_type: str, loc: list[str | int], msg: str) -> dict[str, Any]:

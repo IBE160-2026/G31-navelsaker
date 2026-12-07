@@ -58,10 +58,18 @@ export function BomTree({
     elements.current.get(key)?.focus();
   }
 
+  // Er noden skjult fordi en forfar er foldet inn, går fokus til nærmeste synlige forfar.
   useEffect(() => {
-    if (focusRequest) {
-      setSelected(focusRequest.key);
-      elements.current.get(focusRequest.key)?.focus();
+    if (!focusRequest) return;
+    const path = focusRequest.key.split("/");
+    for (let length = path.length; length > 0; length--) {
+      const key = path.slice(0, length).join("/");
+      const element = elements.current.get(key);
+      if (element) {
+        setSelected(key);
+        element.focus();
+        return;
+      }
     }
   }, [focusRequest]);
 

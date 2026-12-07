@@ -1,6 +1,12 @@
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router";
-import { type ItemDataBody, patchBomLine, patchItemData } from "../api/bom";
+import {
+  type BomLineEdit,
+  type ItemDataBody,
+  patchBomLine,
+  patchItemData,
+} from "../api/bom";
+import type { Item } from "../api/plan";
 import { itemPath } from "../mrp/mrpTable";
 import { intInput, saveErrors } from "../plan/fields";
 import { useConfirmation } from "../plan/useConfirmation";
@@ -35,6 +41,17 @@ function initialValues(node: TreeNode): Values {
     lot_rule: node.item.lot_rule === "FOQ" ? "FOQ" : "L4L",
     lot_quantity:
       node.item.lot_quantity === null ? "" : String(node.item.lot_quantity),
+  };
+}
+
+/** Verdiene backend lagret, fra svaret på `PATCH` (vedtak 6). Rotnoden har ingen mengde per. */
+function savedValues(saved: BomLineEdit | Item, previous: Values): Values {
+  const item = "line" in saved ? saved.item : saved;
+  return {
+    qty_per: "line" in saved ? String(saved.line.qty_per) : previous.qty_per,
+    lead_time_weeks: String(item.lead_time_weeks),
+    lot_rule: item.lot_rule === "FOQ" ? "FOQ" : "L4L",
+    lot_quantity: item.lot_quantity === null ? "" : String(item.lot_quantity),
   };
 }
 
@@ -115,20 +132,20 @@ export function EditPanel({
     savingRef.current = true;
     setSaving(true);
     try {
-      if (parent) {
-        await patchBomLine(parent.item.id, item.id, {
-          qty_per: intInput(values.qty_per),
-          ...itemData(),
-        });
-      } else {
-        await patchItemData(item.id, itemData());
-      }
+      const saved = parent
+        ? await patchBomLine(parent.item.id, item.id, {
+            qty_per: intInput(values.qty_per),
+            ...itemData(),
+          })
+        : await patchItemData(item.id, itemData());
+      // Treet hentes på nytt også når panelet er byttet til en annen node under lagringen.
+      onSaved();
       if (!mounted.current) return;
+      setValues((previous) => savedValues(saved, previous));
       setFieldErrors({});
       setPanelError(null);
       confirm(SAVED);
       setFocusRequest({ id: saveId });
-      onSaved();
     } catch (caught: unknown) {
       if (!mounted.current) return;
       const errors = saveErrors(caught, fields);
