@@ -8,6 +8,7 @@ import {
 } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { Bom } from "../api/bom";
 import { scenarioABom } from "../bom/bom.testdata";
 import { SERVER_ERROR_TEXT } from "../mrp/proposals";
 import { BomPage } from "./BomPage";
@@ -52,6 +53,11 @@ function label(item: HTMLElement): string {
   for (const hidden of copy?.querySelectorAll('[aria-hidden="true"]') ?? [])
     hidden.remove();
   return copy?.textContent ?? "";
+}
+
+/** Redigeringspanelet, eller `null` når det er lukket. */
+function panel(): HTMLElement | null {
+  return document.querySelector(".bom-panel");
 }
 
 function press(key: string) {
@@ -187,14 +193,17 @@ describe("UX-DR12: tastatur og valg i treet", () => {
     expect(document.activeElement).toBe(node("RBE-000"));
   });
 
-  it("klikk velger noden, og klikk på foldepila folder inn med fokus på noden", async () => {
+  it("klikk velger noden og åpner panelet, og klikk på foldepila folder inn uten å åpne", async () => {
     stubFetch(() => json(200, scenarioABom()));
     await renderPage();
     fireEvent.click(screen.getAllByText("Stålplate 8 mm, 2000x6000")[2]);
     const plate = node("PLT-900", 2);
-    expect(document.activeElement).toBe(plate);
     expect(plate.getAttribute("aria-selected")).toBe("true");
     expect(node("SEK-110").getAttribute("aria-selected")).toBe("false");
+    expect(document.activeElement).toBe(
+      screen.getByRole("textbox", { name: "Mengde per SEK-110" }),
+    );
+    fireEvent.keyDown(document.activeElement as Element, { key: "Escape" });
 
     const toggle = node("SKR-100").querySelector(
       ".bom-node__toggle",
@@ -205,14 +214,232 @@ describe("UX-DR12: tastatur og valg i treet", () => {
     expect(document.activeElement).toBe(skr);
     expect(skr.getAttribute("aria-selected")).toBe("true");
     expect(skr.tabIndex).toBe(0);
+    expect(panel()).toBeNull();
   });
 
-  it("Enter velger noden med fokus og åpner ingenting (vedtak 4)", async () => {
+  it("Enter velger noden og åpner panelet, piltastene åpner ingenting (vedtak 7)", async () => {
     stubFetch(() => json(200, scenarioABom()));
     await renderPage();
     node("RBE-000").focus();
+    press("ArrowDown");
+    expect(panel()).toBeNull();
     press("Enter");
-    expect(node("RBE-000").getAttribute("aria-selected")).toBe("true");
-    expect(screen.queryByRole("link")).toBeNull();
+    expect(node("DEK-300").getAttribute("aria-selected")).toBe("true");
+    expect(panel()?.getAttribute("aria-labelledby")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Vis MRP-tabell" })).toBeTruthy();
+  });
+});
+
+type Call = { url: string; method: string; body: unknown };
+
+/** Stubbet `fetch` som svarer etter adresse og metode, og husker kallene. */
+function stubApi(respondToPatch: (call: Call) => Response, bomAfter?: Bom) {
+  const calls: Call[] = [];
+  let saved = false;
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const call = {
+        url: String(input),
+        method: init?.method ?? "GET",
+        body: init?.body ? JSON.parse(String(init.body)) : undefined,
+      };
+      calls.push(call);
+      if (call.method === "GET")
+        return json(200, saved && bomAfter ? bomAfter : scenarioABom());
+      const response = respondToPatch(call);
+      if (response.ok) saved = true;
+      return response;
+    }),
+  );
+  return calls;
+}
+
+const patches = (calls: Call[]) => calls.filter((c) => c.method === "PATCH");
+const gets = (calls: Call[]) => calls.filter((c) => c.method === "GET");
+const field = (name: string) =>
+  within(panel() as HTMLElement).getByLabelText(name) as
+    | HTMLInputElement
+    | HTMLSelectElement;
+const ok = () => json(200, {});
+
+/** Åpner panelet for den `n`-te noden med varenummeret, med klikk. */
+async function openPanel(id: string, n = 0) {
+  await renderPage();
+  fireEvent.click(
+    within(node(id, n)).getAllByText(id, { selector: "strong" })[0],
+  );
+  return panel() as HTMLElement;
+}
+
+describe("UX-DR13: redigeringspanelet", () => {
+  it("PLT-900 under SEK-110 viser linjen, varedataene, stedene og lenken, med fokus i mengde per", async () => {
+    stubApi(ok);
+    const opened = await openPanel("PLT-900", 2);
+    expect(
+      within(opened).getByRole("heading", {
+        name: "PLT-900 Stålplate 8 mm, 2000x6000",
+      }),
+    ).toBeTruthy();
+    expect(opened.textContent).toContain(
+      "Valgt under SEK-110 Skrogseksjon (blokk)",
+    );
+    expect(
+      within(opened).getByRole("group", { name: "Denne BOM-linjen" }),
+    ).toBeTruthy();
+    expect(
+      within(opened).getByRole("group", {
+        name: "Varedata (gjelder alle 3 steder varen brukes)",
+      }),
+    ).toBeTruthy();
+    expect(document.activeElement).toBe(field("Mengde per SEK-110"));
+    expect(field("Mengde per SEK-110").value).toBe("6");
+    expect(field("Ledetid (uker)").value).toBe("3");
+    expect(field("Partiregel").value).toBe("FOQ");
+    expect(field("Kvantum").value).toBe("25");
+    expect(
+      within(opened)
+        .getByRole("link", { name: "Vis MRP-tabell" })
+        .getAttribute("href"),
+    ).toBe("/mrp/PLT-900");
+  });
+
+  it("rotnoden viser bare varedataene, og en vare brukt ett sted får ingen tekst om stedene (vedtak 8)", async () => {
+    stubApi(ok);
+    const opened = await openPanel("RBE-000");
+    expect(opened.textContent).not.toContain("Valgt under");
+    expect(
+      within(opened).queryByRole("group", { name: "Denne BOM-linjen" }),
+    ).toBeNull();
+    expect(
+      within(opened).getByRole("group", { name: "Varedata" }),
+    ).toBeTruthy();
+    expect(document.activeElement).toBe(field("Ledetid (uker)"));
+    fireEvent.click(within(node("GIR-220")).getByText("GIR-220"));
+    expect(
+      within(panel() as HTMLElement).getByRole("group", { name: "Varedata" }),
+    ).toBeTruthy();
+  });
+
+  it("kvantum vises bare ved FOQ, og tomt når regelen byttes tilbake", async () => {
+    stubApi(ok);
+    await openPanel("PLT-900", 2);
+    fireEvent.change(field("Partiregel"), { target: { value: "L4L" } });
+    expect(
+      within(panel() as HTMLElement).queryByLabelText("Kvantum"),
+    ).toBeNull();
+    fireEvent.change(field("Partiregel"), { target: { value: "FOQ" } });
+    expect(field("Kvantum").value).toBe("");
+  });
+
+  it("Lagre sender linjen og varedataene i ett kall, viser «✓ Lagret.» og henter treet på nytt (vedtak 1 og 6)", async () => {
+    const after = scenarioABom();
+    after.lines = after.lines.map((line) =>
+      line.child === "SEK-110" ? { ...line, qty_per: 5 } : line,
+    );
+    const calls = stubApi(ok, after);
+    await openPanel("SEK-110");
+    fireEvent.change(field("Mengde per SKR-100"), { target: { value: "5" } });
+    fireEvent.click(screen.getByRole("button", { name: "Lagre" }));
+    expect(await screen.findByText("✓ Lagret.")).toBeTruthy();
+    expect(patches(calls)).toEqual([
+      {
+        url: "/api/bom-lines/SKR-100/SEK-110",
+        method: "PATCH",
+        body: {
+          qty_per: 5,
+          lead_time_weeks: 2,
+          lot_rule: "L4L",
+          lot_quantity: null,
+        },
+      },
+    ]);
+    await vi.waitFor(() => expect(label(node("SEK-110"))).toContain("× 5"));
+    expect(gets(calls)).toHaveLength(2);
+    expect(panel()).not.toBeNull();
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: "Lagre" }),
+    );
+  });
+
+  it("rotnoden lagres på varen, og tekst og tomt kvantum sendes så backend avgjør", async () => {
+    const calls = stubApi(ok);
+    await openPanel("RBE-000");
+    fireEvent.change(field("Ledetid (uker)"), { target: { value: "to" } });
+    fireEvent.change(field("Partiregel"), { target: { value: "FOQ" } });
+    fireEvent.keyDown(field("Ledetid (uker)"), { key: "Enter" });
+    await screen.findByText("✓ Lagret.");
+    expect(patches(calls)).toEqual([
+      {
+        url: "/api/items/RBE-000",
+        method: "PATCH",
+        body: { lead_time_weeks: "to", lot_rule: "FOQ", lot_quantity: null },
+      },
+    ]);
+  });
+
+  it("422 gir meldingen under feltet med rød kant og fokus, og verdiene beholdes (UX-DR15)", async () => {
+    const calls = stubApi(() =>
+      json(422, {
+        detail: [
+          {
+            type: "value_error",
+            loc: ["body", "lead_time_weeks"],
+            msg: "Ledetid kan ikke være negativ.",
+          },
+        ],
+      }),
+    );
+    await openPanel("GIR-220");
+    fireEvent.change(field("Ledetid (uker)"), { target: { value: "-1" } });
+    fireEvent.click(screen.getByRole("button", { name: "Lagre" }));
+    const message = await screen.findByText("Ledetid kan ikke være negativ.");
+    const leadTime = field("Ledetid (uker)");
+    expect(leadTime.getAttribute("aria-invalid")).toBe("true");
+    expect(leadTime.getAttribute("aria-describedby")).toBe(message.id);
+    expect(document.activeElement).toBe(leadTime);
+    expect(leadTime.value).toBe("-1");
+    expect(field("Mengde per MAS-200").hasAttribute("aria-invalid")).toBe(
+      false,
+    );
+    expect(screen.queryByText("✓ Lagret.")).toBeNull();
+    expect(gets(calls)).toHaveLength(1);
+  });
+
+  it("serverfeil gir feillinje i panelet, og verdiene beholdes", async () => {
+    stubApi(() => json(500, { detail: "Intern feil" }));
+    await openPanel("GIR-220");
+    fireEvent.change(field("Ledetid (uker)"), { target: { value: "9" } });
+    fireEvent.click(screen.getByRole("button", { name: "Lagre" }));
+    const alert = await within(panel() as HTMLElement).findByRole("alert");
+    expect(alert.textContent).toBe(SERVER_ERROR_TEXT);
+    expect(field("Ledetid (uker)").value).toBe("9");
+    expect(document.activeElement).toBe(field("Mengde per MAS-200"));
+  });
+
+  it("Esc og «Avbryt» lukker uten kall, med fokus tilbake til noden", async () => {
+    const calls = stubApi(ok);
+    await openPanel("PLT-900", 1);
+    fireEvent.change(field("Mengde per STY-310"), { target: { value: "9" } });
+    fireEvent.keyDown(field("Mengde per STY-310"), { key: "Escape" });
+    expect(panel()).toBeNull();
+    expect(document.activeElement).toBe(node("PLT-900", 1));
+    expect(node("PLT-900", 1).getAttribute("aria-selected")).toBe("true");
+    fireEvent.click(within(node("GIR-220")).getByText("GIR-220"));
+    fireEvent.click(screen.getByRole("button", { name: "Avbryt" }));
+    expect(panel()).toBeNull();
+    expect(document.activeElement).toBe(node("GIR-220"));
+    expect(patches(calls)).toHaveLength(0);
+  });
+
+  it("en annen node åpnet med klikk forkaster ulagrede endringer (vedtak 7)", async () => {
+    const calls = stubApi(ok);
+    await openPanel("PLT-900", 2);
+    fireEvent.change(field("Mengde per SEK-110"), { target: { value: "9" } });
+    fireEvent.click(within(node("PLT-900", 1)).getByText("PLT-900"));
+    expect(field("Mengde per STY-310").value).toBe("4");
+    fireEvent.click(within(node("PLT-900", 2)).getByText("PLT-900"));
+    expect(field("Mengde per SEK-110").value).toBe("6");
+    expect(patches(calls)).toHaveLength(0);
   });
 });

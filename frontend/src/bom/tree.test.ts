@@ -3,8 +3,10 @@ import { scenarioABom } from "./bom.testdata";
 import {
   bomSummary,
   buildTree,
+  findNode,
   keyAction,
   nodeMeta,
+  usesOf,
   visibleNodes,
 } from "./tree";
 
@@ -146,5 +148,22 @@ describe("UX-DR12: tastene i treet", () => {
   it("andre taster og en ukjent node gir ingenting", () => {
     expect(act("a", "RBE-000")).toBeNull();
     expect(act("ArrowDown", "FINNES-IKKE")).toBeNull();
+  });
+});
+
+describe("FR-18: noden til redigeringspanelet", () => {
+  it("findNode gir noden og forelderen, også når forelderen er foldet inn", () => {
+    const found = findNode(roots, "RBE-000/SKR-100/SEK-110/PLT-900");
+    expect(found?.node.qtyPer).toBe(6);
+    expect(found?.parent?.item.id).toBe("SEK-110");
+    expect(findNode(roots, "RBE-000")?.parent).toBeUndefined();
+    expect(findNode(roots, "RBE-000/XYZ")).toBeUndefined();
+  });
+
+  it("usesOf teller linjene varen er barn i", () => {
+    const bom = scenarioABom();
+    expect(usesOf(bom, "PLT-900")).toBe(3);
+    expect(usesOf(bom, "GIR-220")).toBe(1);
+    expect(usesOf(bom, "RBE-000")).toBe(0);
   });
 });

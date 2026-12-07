@@ -1,4 +1,4 @@
-/* BOM-tre (`/bom`, story 4.4): `tree-node` i DESIGN.md. Plassen til høyre er til panelet i 4.5. */
+/* BOM-tre (`/bom`, story 4.4 og 4.5): `tree-node` og `edit-panel` i DESIGN.md, med panelet (ca. 320 px) til høyre for treet. */
 .bom-tree {
   max-width: 820px;
   background: var(--color-surface);
@@ -62,4 +62,101 @@
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
   white-space: nowrap;
+}
+
+.bom__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 820px) 320px;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+/* `edit-panel` i DESIGN.md. */
+.bom-panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+}
+
+.bom-panel__title {
+  margin: 0;
+  font-size: var(--font-size-section-title);
+}
+
+.bom-panel__subtitle {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+}
+
+.bom-panel__group {
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.bom-panel__group legend {
+  padding: 0;
+  font-weight: var(--font-weight-body-strong);
+}
+
+.bom-panel__uses {
+  color: var(--color-text-muted);
+  font-weight: normal;
+}
+
+.bom-panel__field {
+  margin-top: var(--space-2);
+}
+
+.bom-panel__field label {
+  display: block;
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-body-strong);
+}
+
+.bom-panel__input {
+  display: block;
+  width: 100%;
+  min-height: 32px;
+  margin-top: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  font: inherit;
+}
+
+/* input-error: som på `/plan`. */
+.bom-panel__input[aria-invalid="true"] {
+  border-color: var(--color-danger);
+  box-shadow: 0 0 0 1px var(--color-danger);
+}
+
+.bom-panel__field-error {
+  margin: var(--space-1) 0 0;
+  color: var(--color-danger);
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-small);
+}
+
+.bom-panel .error-banner {
+  margin: var(--space-3) 0 0;
+}
+
+.bom-panel__actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.bom-panel__confirmation {
+  margin: var(--space-2) 0 0;
+  color: var(--color-success);
+  font-weight: var(--font-weight-body-strong);
+}
+
+.bom-panel__link {
+  display: inline-block;
+  margin-top: var(--space-3);
 }

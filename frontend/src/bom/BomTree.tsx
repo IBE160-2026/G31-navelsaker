@@ -1,4 +1,11 @@
-import { type KeyboardEvent, useId, useMemo, useRef, useState } from "react";
+import {
+  type KeyboardEvent,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import type { Bom } from "../api/bom";
 import {
   buildTree,
@@ -11,10 +18,20 @@ import {
 /**
  * BOM-treet (FR-4, UX-DR12, story 4.4): hele treet utfoldet ved start, med tre-semantikk etter
  * ARIA-mønsteret for tre. Treet er ett Tab-stopp (valgt node, ellers første rotnode). Valget
- * følger fokus: piltastene, Home, End, klikk og Enter gjør noden valgt og markert, og ingenting
- * mer (vedtak 4). Redigeringspanelet kommer i 4.5.
+ * følger fokus: piltastene, Home, End, klikk og Enter gjør noden valgt og markert (vedtak 4).
+ * Klikk og Enter åpner i tillegg redigeringspanelet med `onOpen`, mens piltastene bare flytter
+ * valget (story 4.5, vedtak 7). `focusRequest` gir fokus tilbake til noden når panelet lukkes.
  */
-export function BomTree({ bom }: { bom: Bom }) {
+export function BomTree({
+  bom,
+  onOpen,
+  focusRequest,
+}: {
+  bom: Bom;
+  onOpen: (key: string) => void;
+  /** Et nytt objekt for hver forespørsel, så fokus flyttes også til samme node igjen. */
+  focusRequest: { key: string } | null;
+}) {
   const roots = useMemo(() => buildTree(bom), [bom]);
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
   const [selected, setSelected] = useState<string | undefined>(undefined);
@@ -41,6 +58,13 @@ export function BomTree({ bom }: { bom: Bom }) {
     elements.current.get(key)?.focus();
   }
 
+  useEffect(() => {
+    if (focusRequest) {
+      setSelected(focusRequest.key);
+      elements.current.get(focusRequest.key)?.focus();
+    }
+  }, [focusRequest]);
+
   function setFolded(key: string, folded: boolean) {
     setCollapsed((previous) => {
       const next = new Set(previous);
@@ -59,6 +83,7 @@ export function BomTree({ bom }: { bom: Bom }) {
     if (event.key === "Enter") {
       event.preventDefault();
       select(current);
+      onOpen(current);
       return;
     }
     const action = keyAction(event.key, current, visible, collapsed);
@@ -96,8 +121,13 @@ export function BomTree({ bom }: { bom: Bom }) {
           const onToggle = (event.target as Element).closest(
             ".bom-node__toggle",
           );
-          if (onToggle && hasChildren) setFolded(node.key, expanded);
+          if (onToggle && hasChildren) {
+            setFolded(node.key, expanded);
+            select(node.key);
+            return;
+          }
           select(node.key);
+          onOpen(node.key);
         }}
       >
         <div
