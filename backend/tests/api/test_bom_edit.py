@@ -163,7 +163,7 @@ def test_fr18_edit_response_keys_match_contract(
 ) -> None:
     contract = json.loads((fixture_dir.parent / "bom-keys.json").read_text(encoding="utf-8"))
     body = logged_in_client.patch(f"{LINES}/SKR-100/SEK-110", json={"qty_per": 4}).json()
-    assert sorted(body) == ["item", "line"]
+    assert sorted(body) == contract["bom_line_edit"]
     assert sorted(body["line"]) == contract["line"]
     assert sorted(body["item"]) == contract["item"]
 

@@ -1,8 +1,12 @@
 {
-  "description": "Kontrakten mellom backend og frontend for BOM-treet (story 4.4, vedtak 5, partiregel og kvantum fra story 4.5, samme mønster som mrp-run-keys.json fra tiltak 14 i epic 3): nøkkelsettet på toppnivå, per vare og per BOM-linje i svaret fra GET /api/bom. Kildene er BomOut, BomItemOut og BomLineOut i api/bom.py i backend, og typene Bom, BomItem og BomLine i api/bom.ts i frontend. Fila endres bare i samme commit som disse. Backendtesten sjekker et ekte svar mot fila, og frontendtesten sjekker typene.",
+  "description": "Kontrakten mellom backend og frontend for BOM-treet (story 4.4, vedtak 5, partiregel og kvantum fra story 4.5, samme mønster som mrp-run-keys.json fra tiltak 14 i epic 3): nøkkelsettet på toppnivå, per vare og per BOM-linje i svaret fra GET /api/bom, og toppnivået i svaret fra PATCH /api/bom-lines (bom_line_edit, tiltak 20 fra retrospektiven av epic 4), der line og item har nøklene i line og item. Kildene er BomOut, BomItemOut og BomLineOut i api/bom.py og BomLineEditOut i api/bom_lines.py i backend, og typene Bom, BomItem, BomLine og BomLineEdit i api/bom.ts i frontend. Fila endres bare i samme commit som disse. Backendtesten sjekker et ekte svar mot fila, og frontendtesten sjekker typene.",
   "bom": [
     "items",
     "lines"
+  ],
+  "bom_line_edit": [
+    "item",
+    "line"
   ],
   "item": [
     "id",
