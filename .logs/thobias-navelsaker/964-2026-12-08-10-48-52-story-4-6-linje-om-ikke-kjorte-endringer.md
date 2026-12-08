@@ -60,6 +60,7 @@ Spørsmålet om de tre skjermbildene skulle stilles. Serverne skulle startes av 
   - Claude spurte før push, og Thobias svarte «Push og lag PR».
   - Thobias gikk gjennom PR-en med walkthrough og skrev observasjonen selv. Claude la den ordrett inn i PR-beskrivelsen.
   - Observasjonen førte ikke til flere endringer enn `7b00560`.
+  - Thobias flettet PR #31 med merge-commit `01b2e43` (2026-12-08). 4.6 settes til `done` når epic 4 avsluttes.
 - **Lukket i `issues.md`:**
   - tydelig melding ved gammel databasefil (2026-11-26)
   - skjermbildene av `/plan` og tilbakestillingsdialogen (2026-12-04 og 2026-12-05)
