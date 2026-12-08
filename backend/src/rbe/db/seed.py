@@ -22,6 +22,7 @@ from rbe.db.models import (
     ScheduledReceiptRow,
     UserRow,
 )
+from rbe.db.schema_check import check_schema
 from rbe.db.session import make_sessionmaker
 from rbe.fixture import FixtureError, load_input
 from rbe.mrp.types import MrpInput
@@ -81,7 +82,10 @@ def insert_input(session: Session, data: MrpInput) -> None:
     )
     session.merge(
         PlanningSettingsRow(
-            id=1, first_week=data.horizon.first_week, horizon_weeks=data.horizon.weeks
+            id=1,
+            first_week=data.horizon.first_week,
+            horizon_weeks=data.horizon.weeks,
+            input_revision=0,  # Seed og tilbakestilling starter telleren på 0 (AD-6).
         )
     )
 
@@ -109,12 +113,14 @@ def ensure_demo_user(session: Session, settings: Settings) -> str:
 
 
 def startup(engine: Engine, settings: Settings) -> None:
-    """Kjør oppstarten i fast rekkefølge: fasitsjekk, tabeller, seed og demobruker.
+    """Kjør oppstarten i fast rekkefølge: fasitsjekk, tabeller, skjemasjekk, seed og demobruker.
 
-    Mappa til SQLite-fila er allerede opprettet av ``make_engine``.
+    Mappa til SQLite-fila er allerede opprettet av ``make_engine``. En fil med eldre skjema
+    stopper oppstarten med ``OutdatedSchemaError`` før noe skrives (story 4.6, vedtak 4).
     """
     check_fixture(settings.fixture_path)
     Base.metadata.create_all(engine)
+    check_schema(engine)
     sessions = make_sessionmaker(engine)
 
     with sessions.begin() as session:

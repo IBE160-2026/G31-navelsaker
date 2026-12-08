@@ -1,9 +1,10 @@
 """Kjøring av MRP og siste kjøring (FR-9, AD-6).
 
 ``POST /api/mrp-runs`` leser inndataene, kjører kjernen og lagrer resultatet som én rad i
-``mrp_run``, alt i transaksjonen ``DbSession`` eier. ``GET /api/mrp-runs/latest`` gir siste
-kjøring, eller ``null`` uten kjøringer. Det finnes med vilje ingen rute for å endre eller slette
-en kjøring. Ruteren tas med med ``require_user`` i ``create_app()`` (AD-8).
+``mrp_run`` med revisjonen inndataene hadde, alt i transaksjonen ``DbSession`` eier. ``GET
+/api/mrp-runs/latest`` gir siste kjøring, eller ``null`` uten kjøringer. Det finnes med vilje ingen
+rute for å endre eller slette en kjøring. Ruteren tas med med ``require_user`` i ``create_app()``
+(AD-8).
 """
 
 import json
@@ -16,7 +17,7 @@ from pydantic import BaseModel
 
 from rbe.api.deps import CurrentUser, DbSession
 from rbe.db.models import MrpRunRow
-from rbe.db.repository import latest_run, read_input, save_run
+from rbe.db.repository import input_revision, latest_run, read_input, save_run
 from rbe.mrp import MrpInputError, result_to_dict, run_mrp
 
 logger = logging.getLogger(__name__)
@@ -51,7 +52,8 @@ def create_run(session: DbSession, user: CurrentUser) -> MrpRunOut:
             detail=f"Inndataene kan ikke kjøres: {error}",
         ) from error
     created_at = datetime.now(UTC).isoformat(timespec="seconds")
-    run = save_run(session, _result_json(result_to_dict(result)), created_at)
+    revision = input_revision(session)  # Samme transaksjon som lesingen av inndataene.
+    run = save_run(session, _result_json(result_to_dict(result)), created_at, revision)
     logger.info("«%s» kjørte MRP (kjøring %d).", user.username, run.id)
     return _out(run)
 

@@ -1,8 +1,8 @@
 """Hovedplanen: liste, legge til, endre og slette MPS-linjer (FR-5, FR-8, AD-7).
 
 Kroppen valideres i rekkefølgen lag 1 (Pydantic), 404 og lag 2 (``rbe.api.validation``), og
-ingenting skrives før lag 2 er godkjent. Ruteren tas med med ``require_user`` i
-``create_app()`` (AD-8).
+ingenting skrives før lag 2 er godkjent. Hver lagring øker revisjonstelleren (AD-6). Ruteren tas med
+med ``require_user`` i ``create_app()`` (AD-8).
 """
 
 import logging
@@ -24,6 +24,7 @@ from rbe.api.validation import (
     not_found,
 )
 from rbe.db.models import MpsLineRow
+from rbe.db.repository import bump_input_revision
 
 logger = logging.getLogger(__name__)
 
@@ -81,6 +82,7 @@ def create_mps_line(body: MpsLineIn, session: DbSession, user: CurrentUser) -> M
     row = MpsLineRow(**body.model_dump())
     session.add(row)
     session.flush()
+    bump_input_revision(session)
     logger.info("«%s» la til MPS-linje %d.", user.username, row.id)
     return _out(row)
 
@@ -94,6 +96,7 @@ def replace_mps_line(
     for field, value in body.model_dump().items():
         setattr(row, field, value)
     session.flush()
+    bump_input_revision(session)
     logger.info("«%s» endret MPS-linje %d.", user.username, row.id)
     return _out(row)
 
@@ -102,5 +105,6 @@ def replace_mps_line(
 def delete_mps_line(line_id: int, session: DbSession, user: CurrentUser) -> Response:
     session.delete(_get(session, line_id))
     session.flush()
+    bump_input_revision(session)
     logger.info("«%s» slettet MPS-linje %d.", user.username, line_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
