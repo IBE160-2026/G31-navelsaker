@@ -994,3 +994,47 @@ describe("R1: tilbakestilling og kjøring (vedtak 3 i tiltak 19)", () => {
     ).toHaveLength(2);
   });
 });
+
+describe("R4: bare svar på siste henting av en tabell brukes (vedtak 4 i tiltak 19)", () => {
+  it("«Prøv igjen» som svarer etter en lagring, overskriver ikke hovedplanen fra lagringen", async () => {
+    const retried = deferred<void>();
+    // Nummeret på hver henting av hovedplanen, satt når kallet kommer, før det venter.
+    const numbers = new Map<Call, number>();
+    const isMpsGet = ({ method, path }: Call) =>
+      method === "GET" && path === "/api/mps-lines";
+    fakeApi({
+      delay: (call) => {
+        if (!isMpsGet(call)) return undefined;
+        numbers.set(call, numbers.size + 1);
+        return numbers.get(call) === 3 ? retried.promise : undefined;
+      },
+      override: (call) => {
+        const number = numbers.get(call);
+        // Andre henting feiler, så «Prøv igjen» vises. Tredje er «Prøv igjen», med planen fra før.
+        if (number === 2) return json(500, { detail: "Intern feil" });
+        if (number === 3)
+          return json(200, [
+            { id: 1, item: "RBE-000", week: 12, quantity: 1, hull_no: 1 },
+            { id: 2, item: "RBE-000", week: 16, quantity: 1, hull_no: 2 },
+          ]);
+        return undefined;
+      },
+    });
+    await renderPage();
+    fireEvent.click(button(rowOf("Byggenr. 1"), "Endre"));
+    type("Leveringsuke for byggenr. 1", "11");
+    await press("Leveringsuke for byggenr. 1", "Enter");
+    const retry = await screen.findByRole("button", { name: "Prøv igjen" });
+    fireEvent.click(retry);
+    fireEvent.click(button(rowOf("Byggenr. 2"), "Endre"));
+    type("Leveringsuke for byggenr. 2", "14");
+    await press("Leveringsuke for byggenr. 2", "Enter");
+    await waitFor(() =>
+      expect(rowOf("Byggenr. 2").textContent).toContain("u14"),
+    );
+    await act(async () => retried.resolve());
+    expect(rowOf("Byggenr. 1").textContent).toContain("u11");
+    expect(rowOf("Byggenr. 2").textContent).toContain("u14");
+    expect(screen.queryByText(SERVER_ERROR_TEXT)).toBeNull();
+  });
+});

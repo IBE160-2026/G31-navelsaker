@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import {
   createMpsLine,
@@ -50,6 +50,8 @@ const LOADERS: { [T in Table]: () => Promise<PlanData[T]> } = {
   receipts: listScheduledReceipts,
 };
 
+const TABLES: Table[] = ["items", "mps", "receipts"];
+
 const rowId = (table: Table, key: string | number) => `plan-${table}-${key}`;
 const addId = (table: Table) => `plan-${table}-add`;
 
@@ -75,15 +77,47 @@ export function PlanPage() {
     items: confirmItems,
   };
 
+  // Ett nummer per tabell. Bare svar på siste henting av en tabell brukes, så `loadAll` fra
+  // «Prøv igjen» ikke overskriver en tabell som `reload` har hentet etterpå (R4, vedtak 4 i
+  // tiltak 19). En feil vises bare hvis minst én av tabellene ikke er hentet på nytt siden.
+  const generation = useRef<Record<Table, number>>({
+    items: 0,
+    mps: 0,
+    receipts: 0,
+  });
+
   const loadAll = useCallback(() => {
+    const started = { ...generation.current };
+    for (const table of TABLES) started[table] = ++generation.current[table];
+    const current = () =>
+      TABLES.filter((table) => generation.current[table] === started[table]);
     setLoadError(null);
     Promise.all([listItems(), listMpsLines(), listScheduledReceipts()]).then(
-      ([items, mps, receipts]) => setData({ items, mps, receipts }),
-      (caught: unknown) => setLoadError(errorText(caught)),
+      ([items, mps, receipts]) => {
+        const fresh: PlanData = { items, mps, receipts };
+        const tables = current();
+        setData((existing) =>
+          existing === undefined
+            ? fresh
+            : tables.reduce(
+                (next, table) => ({ ...next, [table]: fresh[table] }),
+                existing,
+              ),
+        );
+      },
+      (caught: unknown) => {
+        if (current().length > 0) setLoadError(errorText(caught));
+      },
     );
   }, []);
 
-  useEffect(loadAll, [loadAll]);
+  useEffect(() => {
+    loadAll();
+    const counters = generation.current;
+    return () => {
+      for (const table of TABLES) counters[table]++;
+    };
+  }, [loadAll]);
 
   useEffect(() => {
     if (focusId === null) return;
@@ -94,12 +128,15 @@ export function PlanPage() {
 
   /** Henter én tabell på nytt etter lagring eller sletting. */
   async function reload(table: Table) {
+    const started = ++generation.current[table];
     try {
       const rows = await LOADERS[table]();
+      if (generation.current[table] !== started) return;
       setData((current) => current && { ...current, [table]: rows });
       setLoadError(null);
     } catch (caught: unknown) {
-      setLoadError(errorText(caught));
+      if (generation.current[table] === started)
+        setLoadError(errorText(caught));
     }
   }
 

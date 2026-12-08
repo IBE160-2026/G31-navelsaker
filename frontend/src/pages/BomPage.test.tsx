@@ -706,3 +706,76 @@ describe("UX-DR16: linjen om ikke-kjørte endringer på /bom (story 4.6)", () =>
     expect(document.querySelector(".error-banner")).toBeNull();
   });
 });
+
+describe("R4: bare svaret på siste henting av treet brukes (vedtak 4 i tiltak 19)", () => {
+  /** Treet med mengde per for SKR-100 → SEK-110. */
+  function bomWith(qtyPer: number): Bom {
+    const bom = scenarioABom();
+    bom.lines = bom.lines.map((line) =>
+      line.child === "SEK-110" ? { ...line, qty_per: qtyPer } : line,
+    );
+    return bom;
+  }
+
+  /** `fetch` der andre henting av treet venter til `release` kalles, og svarer `second`. */
+  function stubSlowSecondGet(second: () => Response) {
+    let gets = 0;
+    let release: () => void = () => {};
+    const waiting = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    pending = pendingStub();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const served = servePending(input, pending);
+        if (served) return served;
+        if ((init?.method ?? "GET") !== "GET") {
+          const body = JSON.parse(String(init?.body));
+          return json(200, {
+            line: {
+              parent: "SKR-100",
+              child: "SEK-110",
+              qty_per: body.qty_per,
+            },
+            item: scenarioABom().items.find((item) => item.id === "SEK-110"),
+          });
+        }
+        gets++;
+        if (gets === 1) return json(200, bomWith(4));
+        if (gets === 2) {
+          await waiting;
+          return second();
+        }
+        return json(200, bomWith(6));
+      }),
+    );
+    return () => release();
+  }
+
+  async function saveTwice() {
+    await openPanel("SEK-110");
+    fireEvent.change(field("Mengde per SKR-100"), { target: { value: "5" } });
+    fireEvent.click(screen.getByRole("button", { name: "Lagre" }));
+    await screen.findByText("✓ Lagret.");
+    fireEvent.change(field("Mengde per SKR-100"), { target: { value: "6" } });
+    fireEvent.click(screen.getByRole("button", { name: "Lagre" }));
+    await vi.waitFor(() => expect(label(node("SEK-110"))).toContain("× 6"));
+  }
+
+  it("to lagringer der første henting svarer sist, viser treet fra andre", async () => {
+    const release = stubSlowSecondGet(() => json(200, bomWith(4)));
+    await saveTwice();
+    await act(async () => release());
+    expect(label(node("SEK-110"))).toContain("× 6");
+  });
+
+  it("feiler en henting som er forkastet, vises ingen feillinje", async () => {
+    const release = stubSlowSecondGet(() =>
+      json(500, { detail: "Intern feil" }),
+    );
+    await saveTwice();
+    await act(async () => release());
+    expect(screen.queryByText(SERVER_ERROR_TEXT)).toBeNull();
+  });
+});
