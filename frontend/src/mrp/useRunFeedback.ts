@@ -58,7 +58,8 @@ export function useRunFeedback(onRun: (run: MrpRun) => void): RunFeedback {
 /**
  * Kjøringen på en side med `RunPanel` (vedtak 3 i tiltak 19): den nye kjøringen vises med en
  * gang, og antallet ikke-kjørte endringer hentes på nytt. Siden eier kjøringen, så `/plan` kan
- * låse tilbakestillingen mens den pågår uten å montere `RunPanel` på nytt.
+ * låse tilbakestillingen mens den pågår uten å montere `RunPanel` på nytt. `/bom` har ingen
+ * `RunPanel` og ingen siste kjøring, så den bruker `useRunFeedback` direkte.
  */
 export function usePageRun(
   latest: LatestRun,

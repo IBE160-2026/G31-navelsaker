@@ -79,7 +79,8 @@ export function PlanPage() {
 
   // Ett nummer per tabell. Bare svar på siste henting av en tabell brukes, så `loadAll` fra
   // «Prøv igjen» ikke overskriver en tabell som `reload` har hentet etterpå (R4, vedtak 4 i
-  // tiltak 19). En feil vises bare hvis minst én av tabellene ikke er hentet på nytt siden.
+  // tiltak 19). `loadAll` tar hver tabell for seg: de som er hentet, vises, og en feil vises
+  // bare for en tabell som ikke er hentet på nytt siden.
   const generation = useRef<Record<Table, number>>({
     items: 0,
     mps: 0,
@@ -89,24 +90,26 @@ export function PlanPage() {
   const loadAll = useCallback(() => {
     const started = { ...generation.current };
     for (const table of TABLES) started[table] = ++generation.current[table];
-    const current = () =>
-      TABLES.filter((table) => generation.current[table] === started[table]);
     setLoadError(null);
-    Promise.all([listItems(), listMpsLines(), listScheduledReceipts()]).then(
-      ([items, mps, receipts]) => {
-        const fresh: PlanData = { items, mps, receipts };
-        const tables = current();
-        setData((existing) =>
-          existing === undefined
-            ? fresh
-            : tables.reduce(
-                (next, table) => ({ ...next, [table]: fresh[table] }),
-                existing,
-              ),
-        );
-      },
-      (caught: unknown) => {
-        if (current().length > 0) setLoadError(errorText(caught));
+    Promise.allSettled(TABLES.map((table) => LOADERS[table]())).then(
+      (results) => {
+        const fresh: Partial<PlanData> = {};
+        let failure: { reason: unknown } | null = null;
+        for (const [index, table] of TABLES.entries()) {
+          const result = results[index];
+          if (generation.current[table] !== started[table]) continue;
+          if (result.status === "fulfilled")
+            Object.assign(fresh, { [table]: result.value });
+          else failure ??= { reason: result.reason };
+        }
+        setData((existing) => {
+          if (existing !== undefined) return { ...existing, ...fresh };
+          // Første henting: tabellene vises bare når alle tre er hentet.
+          return TABLES.every((table) => table in fresh)
+            ? (fresh as PlanData)
+            : undefined;
+        });
+        if (failure) setLoadError(errorText(failure.reason));
       },
     );
   }, []);

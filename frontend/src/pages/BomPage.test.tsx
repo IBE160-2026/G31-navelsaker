@@ -12,6 +12,7 @@ import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Bom } from "../api/bom";
 import { scenarioABom } from "../bom/bom.testdata";
+import { NO_CHANGES } from "../bom/EditPanel";
 import { pendingStub, servePending } from "../mrp/pending.testutil";
 import { SERVER_ERROR_TEXT } from "../mrp/proposals";
 import { scenarioARun } from "../mrp/scenarios.testdata";
@@ -453,7 +454,9 @@ describe("UX-DR13: redigeringspanelet", () => {
     fireEvent.change(field("Ledetid (uker)"), { target: { value: "9" } });
     fireEvent.change(field("Ledetid (uker)"), { target: { value: "8" } });
     fireEvent.click(screen.getByRole("button", { name: "Lagre" }));
-    expect(await screen.findByText("Ingen endringer å lagre.")).toBeTruthy();
+    const note = await screen.findByText(NO_CHANGES);
+    // Grå, ikke grønn som «✓ Lagret.» (UX-DR17).
+    expect(note.className).toBe("bom-panel__note");
     expect(patches(calls)).toHaveLength(0);
   });
 
@@ -728,6 +731,13 @@ describe("UX-DR16: linjen om ikke-kjørte endringer på /bom (story 4.6)", () =>
     fireEvent.click(screen.getByRole("button", { name: "Lagre" }));
     await screen.findByText(
       "Du har 1 endring som ikke er tatt med i MRP ennå.",
+    );
+    // Panelet flytter fokus til «Lagre» i en effekt etter lagringen (vedtak 6). Vent på den,
+    // så den ikke tar fokus fra knappen i linjen.
+    await waitFor(() =>
+      expect(document.activeElement).toBe(
+        screen.getByRole("button", { name: "Lagre" }),
+      ),
     );
 
     const small = within(line() as HTMLElement).getByRole("button");

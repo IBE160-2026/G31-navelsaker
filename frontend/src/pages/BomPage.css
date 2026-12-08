@@ -157,6 +157,12 @@
   font-weight: var(--font-weight-body-strong);
 }
 
+/* «Ingen endringer å lagre.» er ingen bekreftelse, så den er grå, ikke grønn (UX-DR17). */
+.bom-panel__note {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+}
+
 .bom-panel__link {
   display: inline-block;
   margin-top: var(--space-3);

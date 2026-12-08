@@ -994,56 +994,120 @@ describe("R1: tilbakestilling og kjøring (vedtak 3 i tiltak 19)", () => {
     });
     await screen.findByText(RESET_DONE);
     expect(screen.queryByText(/^MRP er kjørt kl\./)).toBeNull();
+    const runCalls = () =>
+      api.writes().filter((call) => call.path === "/api/mrp-runs").length;
+    const before = runCalls();
     const top = screen.getByRole("button", { name: "Kjør MRP" });
     fireEvent.click(top);
     fireEvent.click(top);
     await act(async () => created.resolve());
-    expect(
-      api.writes().filter((call) => call.path === "/api/mrp-runs"),
-    ).toHaveLength(2);
+    expect(runCalls() - before).toBe(1);
   });
-});
 
-describe("R4: bare svar på siste henting av en tabell brukes (vedtak 4 i tiltak 19)", () => {
-  it("«Prøv igjen» som svarer etter en lagring, overskriver ikke hovedplanen fra lagringen", async () => {
-    const retried = deferred<void>();
-    // Nummeret på hver henting av hovedplanen, satt når kallet kommer, før det venter.
-    const numbers = new Map<Call, number>();
-    const isMpsGet = ({ method, path }: Call) =>
-      method === "GET" && path === "/api/mps-lines";
+  it("feillinjen fra en kjøring som feilet, er borte etter tilbakestilling", async () => {
     fakeApi({
-      delay: (call) => {
-        if (!isMpsGet(call)) return undefined;
-        numbers.set(call, numbers.size + 1);
-        return numbers.get(call) === 3 ? retried.promise : undefined;
-      },
       override: (call) => {
-        const number = numbers.get(call);
-        // Andre henting feiler, så «Prøv igjen» vises. Tredje er «Prøv igjen», med planen fra før.
-        if (number === 2) return json(500, { detail: "Intern feil" });
-        if (number === 3)
-          return json(200, [
-            { id: 1, item: "RBE-000", week: 12, quantity: 1, hull_no: 1 },
-            { id: 2, item: "RBE-000", week: 16, quantity: 1, hull_no: 2 },
-          ]);
+        if (isRun(call)) return json(500, { detail: "Intern feil" });
+        if (call.method === "POST" && call.path === "/api/reset")
+          return json(204, undefined);
         return undefined;
       },
     });
     await renderPage();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Kjør MRP" }));
+    });
+    expect(screen.getByText(SERVER_ERROR_TEXT)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: RESET_OPENER }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Tilbakestill" }));
+    });
+    await screen.findByText(RESET_DONE);
+    expect(screen.queryByText(SERVER_ERROR_TEXT)).toBeNull();
+  });
+});
+
+describe("R4: bare svar på siste henting av en tabell brukes (vedtak 4 i tiltak 19)", () => {
+  const isGet =
+    (path: string) =>
+    ({ method, path: called }: Call) =>
+      method === "GET" && called === path;
+  const isMpsGet = isGet("/api/mps-lines");
+  const isReceiptsGet = isGet("/api/scheduled-receipts");
+
+  /**
+   * Andre henting av hovedplanen feiler, så «Prøv igjen» vises. Tredje er «Prøv igjen», som
+   * venter til `retried` innfris og svarer `retriedMps`. «Prøv igjen» henter de åpne ordrene
+   * med mottak i uke 9, så det synes om de blir vist.
+   */
+  function retryAnsweringLate(retriedMps: () => Response) {
+    const retried = deferred<void>();
+    // Nummeret på hver henting, satt når kallet kommer, før det venter.
+    const numbers = new Map<Call, number>();
+    let mpsGets = 0;
+    let receiptsGets = 0;
+    fakeApi({
+      delay: (call) => {
+        if (isMpsGet(call)) numbers.set(call, ++mpsGets);
+        if (isReceiptsGet(call)) numbers.set(call, ++receiptsGets);
+        return isMpsGet(call) && numbers.get(call) === 3
+          ? retried.promise
+          : undefined;
+      },
+      override: (call) => {
+        const number = numbers.get(call);
+        if (isReceiptsGet(call) && number === 2)
+          return json(200, [
+            { id: 1, item: "MOT-210", week: 9, quantity: 1, note: "Bekreftet" },
+          ] satisfies ScheduledReceipt[]);
+        if (!isMpsGet(call)) return undefined;
+        if (number === 2) return json(500, { detail: "Intern feil" });
+        if (number === 3) return retriedMps();
+        return undefined;
+      },
+    });
+    return retried;
+  }
+
+  async function retryThenSave() {
+    await renderPage();
     fireEvent.click(button(rowOf("Byggenr. 1"), "Endre"));
     type("Leveringsuke for byggenr. 1", "11");
     await press("Leveringsuke for byggenr. 1", "Enter");
-    const retry = await screen.findByRole("button", { name: "Prøv igjen" });
-    fireEvent.click(retry);
+    fireEvent.click(await screen.findByRole("button", { name: "Prøv igjen" }));
     fireEvent.click(button(rowOf("Byggenr. 2"), "Endre"));
     type("Leveringsuke for byggenr. 2", "14");
     await press("Leveringsuke for byggenr. 2", "Enter");
     await waitFor(() =>
       expect(rowOf("Byggenr. 2").textContent).toContain("u14"),
     );
-    await act(async () => retried.resolve());
+  }
+
+  function expectSavedPlanAndRetriedReceipts() {
     expect(rowOf("Byggenr. 1").textContent).toContain("u11");
     expect(rowOf("Byggenr. 2").textContent).toContain("u14");
+    expect(rowOf("MOT-210", receiptsSection).textContent).toContain("u9");
     expect(screen.queryByText(SERVER_ERROR_TEXT)).toBeNull();
+  }
+
+  it("«Prøv igjen» som svarer etter en lagring, overskriver ikke hovedplanen, men viser de andre tabellene", async () => {
+    const retried = retryAnsweringLate(() =>
+      json(200, [
+        { id: 1, item: "RBE-000", week: 12, quantity: 1, hull_no: 1 },
+        { id: 2, item: "RBE-000", week: 16, quantity: 1, hull_no: 2 },
+      ] satisfies MpsLine[]),
+    );
+    await retryThenSave();
+    await act(async () => retried.resolve());
+    expectSavedPlanAndRetriedReceipts();
+  });
+
+  it("feiler hovedplanen i en «Prøv igjen» som er forkastet, vises ingen feillinje", async () => {
+    const retried = retryAnsweringLate(() =>
+      json(500, { detail: "Intern feil" }),
+    );
+    await retryThenSave();
+    await act(async () => retried.resolve());
+    expectSavedPlanAndRetriedReceipts();
   });
 });

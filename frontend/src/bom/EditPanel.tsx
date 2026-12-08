@@ -63,8 +63,9 @@ function savedValues(saved: BomLineEdit | Item, previous: Values): Values {
  *
  * «Lagre» sender i ett kall bare feltene som er endret siden panelet åpnet eller siste lagring
  * (vedtak 1 i tiltak 19), så et panel som er åpnet fra et gammelt tre, ikke skriver gamle
- * varedata tilbake. Uten endringer sendes ikke noe kall (vedtak 2 i tiltak 19). Etter lagring blir panelet stående med «✓ Lagret.»,
- * og fokus går til «Lagre» (vedtak 6). En feil med `loc` på et felt står under feltet, og fokus
+ * varedata tilbake. Uten endringer sendes ikke noe kall, og «Ingen endringer å lagre.» står i
+ * grått (vedtak 2 i tiltak 19). Etter lagring blir panelet stående med «✓ Lagret.», og fokus
+ * går til «Lagre» (vedtak 6). En feil med `loc` på et felt står under feltet, og fokus
  * går til første felt med feil. Andre feil står i en feillinje. Verdiene beholdes. Esc og
  * «Avbryt» lukker uten kall. Siden gir panelet `key` etter noden, så ulagrede endringer
  * forkastes når en annen node åpnes (vedtak 7).
@@ -333,7 +334,15 @@ export function EditPanel({
       </div>
       <div aria-live="polite">
         {confirmation && (
-          <p className="bom-panel__confirmation">{confirmation}</p>
+          <p
+            className={
+              confirmation === NO_CHANGES
+                ? "bom-panel__note"
+                : "bom-panel__confirmation"
+            }
+          >
+            {confirmation}
+          </p>
         )}
       </div>
       <Link to={itemPath(item.id)} className="bom-panel__link">
