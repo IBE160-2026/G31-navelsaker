@@ -1,6 +1,6 @@
 """FR-5: liste, legge til, endre og slette MPS-linjer gjennom API-et (AD-7).
 
-Radene i matrisen uten 422. Valideringen står i ``test_validation.py``. Scenario B går
+Radene i matrisen uten 422. Valideringen står i ``test_validation.py``. Scenario B og D går
 gjennom ``PUT`` og sammenlignes med ``expected.json`` direkte.
 """
 
@@ -134,3 +134,18 @@ def test_fr5_scenario_b_through_api(logged_in_client: TestClient, expected: dict
     assert set(result["items"]) == set(expected["B"]["items"])
     assert fasit_deviations(result, expected["B"]) == []
     assert exception_counter(result["exceptions"]) == exception_counter(expected["B"]["exceptions"])
+
+
+def test_fr5_scenario_d_through_api(logged_in_client: TestClient, expected: dict[str, Any]) -> None:
+    """Scenario D (tiltak 20, R11): fra seedet A flyttes byggenr. 1 til uke 4 med ``PUT``, og
+    kjøringen er D, med forfalte produksjonsordrer (FR-12). Før ble D bare lagt rett i
+    databasen, utenom valideringen i API-et."""
+    line = _line_for_hull(logged_in_client, 1)
+    body = {"item": "RBE-000", "week": 4, "quantity": 1, "hull_no": 1}
+    assert logged_in_client.put(f"{MPS}/{line['id']}", json=body).status_code == 200
+    response = logged_in_client.post(RUNS)
+    assert response.status_code == 201, response.text
+    result = response.json()["result"]
+    assert set(result["items"]) == set(expected["D"]["items"])
+    assert fasit_deviations(result, expected["D"]) == []
+    assert exception_counter(result["exceptions"]) == exception_counter(expected["D"]["exceptions"])
