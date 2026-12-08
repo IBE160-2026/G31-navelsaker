@@ -4,6 +4,8 @@ Radene i matrisen uten 422. Valideringen står i ``test_validation.py``. Scenari
 gjennom ``PUT`` og sammenlignes med ``expected.json`` direkte.
 """
 
+import json
+from pathlib import Path
 from typing import Any
 
 from fastapi.testclient import TestClient
@@ -18,6 +20,22 @@ RUNS = "/api/mrp-runs"
 def _line_for_hull(client: TestClient, hull_no: int) -> dict[str, Any]:
     (line,) = [line for line in client.get(MPS).json() if line["hull_no"] == hull_no]
     return line
+
+
+def test_fr5_keys_match_contract(logged_in_client: TestClient, fixture_dir: Path) -> None:
+    """Tiltak 20 (R9): nøklene per linje i ``GET``, ``POST`` og ``PUT`` er de samme som i
+    ``testdata/mps-lines-keys.json``, som frontendtesten også sjekker mot."""
+    path = fixture_dir.parent / "mps-lines-keys.json"
+    keys = json.loads(path.read_text(encoding="utf-8"))["mps_line"]
+    lines = logged_in_client.get(MPS).json()
+    assert lines and all(sorted(line) == keys for line in lines)
+    body = {"item": "RBE-000", "week": 9, "quantity": 1, "hull_no": 3}
+    created = logged_in_client.post(MPS, json=body)
+    assert created.status_code == 201, created.text
+    assert sorted(created.json()) == keys
+    replaced = logged_in_client.put(f"{MPS}/{created.json()['id']}", json=body | {"week": 10})
+    assert replaced.status_code == 200, replaced.text
+    assert sorted(replaced.json()) == keys
 
 
 def test_fr5_list_is_sorted_by_week_and_hull(logged_in_client: TestClient) -> None:

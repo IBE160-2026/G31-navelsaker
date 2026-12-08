@@ -1,0 +1,10 @@
+{
+  "description": "Kontrakten mellom backend og frontend for hovedplanen (tiltak 20 fra retrospektiven av epic 4, samme mønster som items-keys.json): nøkkelsettet per MPS-linje i svarene fra GET, POST og PUT på /api/mps-lines. Kilden er MpsLineOut i api/mps_lines.py i backend, og typen MpsLine i api/plan.ts i frontend. Fila endres bare i samme commit som disse. Backendtesten sjekker ekte svar mot fila, og frontendtesten sjekker typen.",
+  "mps_line": [
+    "hull_no",
+    "id",
+    "item",
+    "quantity",
+    "week"
+  ]
+}
