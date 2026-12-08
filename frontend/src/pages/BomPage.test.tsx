@@ -670,14 +670,20 @@ describe("UX-DR16: linjen om ikke-kjørte endringer på /bom (story 4.6)", () =>
       "Du har 1 endring som ikke er tatt med i MRP ennå.",
     );
 
+    const small = within(line() as HTMLElement).getByRole("button");
+    small.focus();
     await act(async () => {
-      fireEvent.click(within(line() as HTMLElement).getByRole("button"));
+      fireEvent.click(small);
     });
     expect(runs(calls)).toEqual([
       { url: "/api/mrp-runs", method: "POST", body: undefined },
     ]);
     await waitFor(() => expect(line()).toBeNull());
     expect(screen.getByText(/^MRP er kjørt kl\./)).toBeTruthy();
+    // R2, vedtak 5 i tiltak 19: fokus til H1, ikke til `body`.
+    expect(document.activeElement).toBe(
+      screen.getByRole("heading", { level: 1, name: "BOM-tre" }),
+    );
   });
 
   it("står ved feil på kjøringen, med feillinjen", async () => {
@@ -687,13 +693,16 @@ describe("UX-DR16: linjen om ikke-kjørte endringer på /bom (story 4.6)", () =>
     await screen.findByText(
       "Du har 2 endringer som ikke er tatt med i MRP ennå.",
     );
+    const small = within(line() as HTMLElement).getByRole("button", {
+      name: "Kjør MRP",
+    });
+    small.focus();
     await act(async () => {
-      fireEvent.click(
-        within(line() as HTMLElement).getByRole("button", { name: "Kjør MRP" }),
-      );
+      fireEvent.click(small);
     });
     expect(screen.getByText(SERVER_ERROR_TEXT)).toBeTruthy();
     expect(line()).not.toBeNull();
+    expect(document.activeElement).toBe(small);
   });
 
   it("vises ikke når hentingen av antallet feiler (vedtak 5)", async () => {

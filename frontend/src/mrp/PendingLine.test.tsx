@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { PendingLine, pendingText } from "./PendingLine";
 
 const noop = () => {};
@@ -44,5 +44,55 @@ describe("UX-DR16: linjen om ikke-kjørte endringer (story 4.6)", () => {
     render(<PendingLine count={1} running={false} onRun={noop} />);
     const line = document.querySelector(".pending-line");
     expect(line?.closest("[aria-live]")).toBeNull();
+  });
+
+  it("forsvinner linjen med fokus inne i seg, kalles onFocusLost (R2, vedtak 5 i tiltak 19)", () => {
+    const onFocusLost = vi.fn();
+    const { rerender } = render(
+      <PendingLine
+        count={1}
+        running={false}
+        onRun={noop}
+        onFocusLost={onFocusLost}
+      />,
+    );
+    screen.getByRole("button", { name: "Kjør MRP" }).focus();
+    rerender(
+      <PendingLine
+        count={0}
+        running={false}
+        onRun={noop}
+        onFocusLost={onFocusLost}
+      />,
+    );
+    expect(onFocusLost).toHaveBeenCalledTimes(1);
+  });
+
+  it("forsvinner linjen mens fokus er et annet sted, kalles ikke onFocusLost", () => {
+    const onFocusLost = vi.fn();
+    const { rerender } = render(
+      <>
+        <button type="button">Annet</button>
+        <PendingLine
+          count={1}
+          running={false}
+          onRun={noop}
+          onFocusLost={onFocusLost}
+        />
+      </>,
+    );
+    screen.getByRole("button", { name: "Annet" }).focus();
+    rerender(
+      <>
+        <button type="button">Annet</button>
+        <PendingLine
+          count={null}
+          running={false}
+          onRun={noop}
+          onFocusLost={onFocusLost}
+        />
+      </>,
+    );
+    expect(onFocusLost).not.toHaveBeenCalled();
   });
 });

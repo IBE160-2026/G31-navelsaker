@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useLayoutEffect, useRef } from "react";
 import { RunMrpButton, type RunMrpButtonProps } from "./RunMrpButton";
 import "./PendingLine.css";
 
@@ -11,6 +11,11 @@ export function pendingText(count: number): string {
 type PendingLineProps = RunMrpButtonProps & {
   /** Antallet fra `usePendingChanges`. Ingen linje ved 0 eller `null`. */
   count: number | null;
+  /**
+   * Kalles når linjen forsvinner mens fokus er inne i den, så siden kan flytte fokus til et
+   * element som finnes (R2, vedtak 5 i tiltak 19). Ellers ville fokus falt til `body`.
+   */
+  onFocusLost?: () => void;
 };
 
 /**
@@ -19,11 +24,31 @@ type PendingLineProps = RunMrpButtonProps & {
  * kan skilles fra knappen øverst på `/plan`. Linjen leses ikke opp når den kommer, fordi
  * «✓ Lagret.» allerede sier fra om lagringen (vedtak 7).
  */
-export function PendingLine({ count, ...button }: PendingLineProps) {
-  const textId = useId();
+export function PendingLine({ count, ...rest }: PendingLineProps) {
   if (count === null || count < 1) return null;
+  return <Line count={count} {...rest} />;
+}
+
+function Line({
+  count,
+  onFocusLost,
+  ...button
+}: Omit<PendingLineProps, "count"> & { count: number }) {
+  const textId = useId();
+  const ref = useRef<HTMLDivElement>(null);
+  const onFocusLostRef = useRef(onFocusLost);
+  onFocusLostRef.current = onFocusLost;
+
+  // Oppryddingen kjører før React fjerner linjen fra DOM, så fokus kan fortsatt sjekkes.
+  useLayoutEffect(() => {
+    const line = ref.current;
+    return () => {
+      if (line?.contains(document.activeElement)) onFocusLostRef.current?.();
+    };
+  }, []);
+
   return (
-    <div className="pending-line">
+    <div className="pending-line" ref={ref}>
       <p id={textId}>{pendingText(count)}</p>
       <RunMrpButton {...button} small describedBy={textId} />
     </div>

@@ -835,12 +835,18 @@ describe("UX-DR16: linjen om ikke-kjørte endringer på /plan (story 4.6)", () =
       "Du har 2 endringer som ikke er tatt med i MRP ennå.",
     );
 
+    const small = button(line() as HTMLElement, "Kjør MRP");
+    small.focus();
     await act(async () => {
-      fireEvent.click(button(line() as HTMLElement, "Kjør MRP"));
+      fireEvent.click(small);
     });
     await waitFor(() => expect(line()).toBeNull());
     expect(screen.getByText(/^MRP er kjørt kl\./)).toBeTruthy();
     expect(screen.getByText(/^Siste kjøring:/)).toBeTruthy();
+    // R2, vedtak 5 i tiltak 19: fokus til «Kjør MRP» øverst, ikke til `body`.
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: "Kjør MRP" }),
+    );
   });
 
   it("står ved feil på kjøringen fra linjen, med feillinjen øverst", async () => {
@@ -853,11 +859,14 @@ describe("UX-DR16: linjen om ikke-kjørte endringer på /plan (story 4.6)", () =
     pending.count = 2;
     await renderPage();
     await screen.findByText(LINE);
+    const small = button(line() as HTMLElement, "Kjør MRP");
+    small.focus();
     await act(async () => {
-      fireEvent.click(button(line() as HTMLElement, "Kjør MRP"));
+      fireEvent.click(small);
     });
     expect(screen.getByText(SERVER_ERROR_TEXT)).toBeTruthy();
     expect(line()?.textContent).toContain("2 endringer");
+    expect(document.activeElement).toBe(small);
   });
 
   it("vises etter sletting av en rad", async () => {

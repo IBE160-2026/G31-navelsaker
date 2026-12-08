@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 import type { MrpRun } from "../api/mrp";
 import { PageTitle } from "../components/PageTitle";
 import { PendingLine } from "./PendingLine";
@@ -79,6 +79,7 @@ export function RunPanel({
   feedback,
   notice,
 }: RunPanelProps) {
+  const topButton = useRef<HTMLButtonElement>(null);
   const { runError, confirmation } = feedback;
   const button = { running: feedback.running, onRun: feedback.run };
 
@@ -97,10 +98,16 @@ export function RunPanel({
           )}
           {stale && <p className="page-header__status">{STALE_INPUT}</p>}
         </div>
-        <RunMrpButton {...button} />
+        <RunMrpButton {...button} ref={topButton} />
       </div>
 
-      {notice === "line" && <PendingLine count={pending.count} {...button} />}
+      {notice === "line" && (
+        <PendingLine
+          count={pending.count}
+          {...button}
+          onFocusLost={() => topButton.current?.focus()}
+        />
+      )}
 
       <RunMessages
         error={runError ?? latest.error}

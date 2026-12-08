@@ -25,6 +25,7 @@ export function BomPage() {
   const [open, setOpen] = useState<{ key: string; request: number } | null>(
     null,
   );
+  const header = useRef<HTMLDivElement>(null);
   const [treeFocus, setTreeFocus] = useState<{ key: string } | null>(null);
   const pending = usePendingChanges();
   const { running, run, runError, confirmation } = useRunFeedback(
@@ -74,13 +75,20 @@ export function BomPage() {
 
   return (
     <div className="page bom">
-      <div className="page-header">
+      <div className="page-header" ref={header}>
         <div>
           <PageTitle title="BOM-tre" />
           {bom && <p className="page-header__status">{bomSummary(bom)}</p>}
         </div>
       </div>
-      <PendingLine count={pending.count} running={running} onRun={run} />
+      <PendingLine
+        count={pending.count}
+        running={running}
+        onRun={run}
+        onFocusLost={() =>
+          header.current?.querySelector<HTMLElement>("h1")?.focus()
+        }
+      />
       <RunMessages error={runError} confirmation={confirmation} />
       {bom ? (
         <>
