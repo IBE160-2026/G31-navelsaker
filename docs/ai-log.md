@@ -1018,3 +1018,39 @@ Legg til én ny oppføring under **Logg** etter en KI-sesjon som endrer kode, te
   - Thobias valgte accepted-with-open-items, at tiltak 19 og 20 gjøres i en egen PR før epic 5, og at tiltak 13 og 18 settes til `done`. Alle tre var anbefalingen.
   - `detect-epic` viste 4.6 som uferdig, fordi den sto på `review` etter flettingen. Claude satte den til `done` i retrospektivcommiten, som for 3.4 i retrospektiven av epic 3.
 - **Commit**: `fb87b6c` (flettehashen for PR #31), `e46e2c3` (retrospektiven og sprintstatus), pluss dokumentasjonscommiten som inneholder denne oppføringen.
+
+## 2026-12-08 — Tiltak 19 og 20 fra retrospektiven av epic 4
+
+- **Hvorfor**: Retrospektiven av epic 4 fant at feilene lå på grensene mellom storiene, som ingen gjennomgang av én story så: tilbakestilling midt i en kjøring (R1), fokus som falt til `body` (R2), et panel som kunne skrive over varedata (R3), henting uten vakt mot svar i feil rekkefølge (R4, V4) og kvantum som ble tømt (R7). I tillegg manglet kontrakter for hovedplan, åpne ordre og svaret fra `PATCH /api/bom-lines`, scenario D gjennom API-et og en ekte 422 på rotnoden (R9–R12). Thobias bestemte at tiltak 19 og 20 skulle gjøres i en egen PR før epic 5.
+- **Prompt(er)**: Thobias ba Claude lese CLAUDE.md, `issues.md`, retrospektiven, tiltakene i sprintstatus og `deferred-work.md`, lage `tiltak/epic-4-retro` fra `main` med `31d76d5`, og skrive en spec med åpne valg som spørsmål (tiltak 17). Rekkefølgen i tiltak 19 var a–e. Det skulle være én commit per tiltak og dokumentasjonen samlet til slutt. Claude skulle slette `rbe.db` og starte serverne før testingen (tiltak 18), gi steg som sier side og sted, stoppe hele prosesstreet og sjekke portene etterpå (tiltak 22), og spørre før push. Deretter: «alle anbefalte», «ja, kjør gjennomgangen», «Hva anbefaler du?», «ok», «alle steg OK», «ja, push og opprett PR-en», «Hva er neste steg», `bmad-walkthrough`, «Neste» (to ganger), «Hva anbefaler du?», «Gi meg informasjon til observasjon og til refleksjonsnotat», og observasjonen og notatet.
+- **Verktøy/modell**: Claude Code (Opus 5.5) med `bmad-code-review`, `bmad-walkthrough` og `sesjonslogg`. Fire underagenter gikk gjennom koden (Blind Hunter, Edge Case Hunter, Verification Gap og Acceptance Auditor). Koden ble skrevet av Claude selv, uten underagent. `sprint_status.py` oppdaterte tiltakene.
+- **Endringer**:
+  - `frontend/src/bom/EditPanel.tsx` og `api/bom.ts`: `baseline` og `changes()`, så bare endrede felt sendes. «Ingen endringer å lagre.» i grått uten kall, og kvantumet beholdes ved L4L (19a, 19e).
+  - `frontend/src/mrp/useRunFeedback.ts` (`clear()` og `usePageRun`), `RunPanel.tsx` (`feedback` som prop) og sidene `PlanPage`, `ProposalsPage` og `MrpPage`. `ResetPanel` er låst mens en kjøring pågår (19b).
+  - `frontend/src/pages/BomPage.tsx` og `PlanPage.tsx`: generasjonsteller, med ett nummer per tabell og `Promise.allSettled` i `loadAll` på `/plan` (19c).
+  - `frontend/src/mrp/PendingLine.tsx` (`onFocusLost` med opprydding i `useLayoutEffect`) og `RunMrpButton.tsx` (`ref`) (19d).
+  - `testdata/mps-lines-keys.json` og `testdata/scheduled-receipts-keys.json` (nye), `bom_line_edit` i `testdata/bom-keys.json`, og `frontend/src/api/plan.contract.test.ts` (ny) (20a, 20b).
+  - `backend/tests/api/test_mps.py` (kontrakt og scenario D), `test_scheduled_receipts.py` og `test_bom_edit.py`. Testene for sidene og `PendingLine` er utvidet (20a–20d).
+  - `docs/testplan.md`: ny seksjon «Tiltak 19» med 8 steg, og steg 2 under «Redigeringspanel» og steg 8 under «Ikke-kjørte endringer» skrevet om.
+  - Ført tilbake: Spec Change Log i specen for 4.5 og presisering i AD-7 i arkitekturen. To utsatte funn i `deferred-work.md`.
+  - `sprint-status.yaml`: tiltak 19 og 20 `in-progress`, så `done`.
+- **Verifisering**:
+  - Backend: 1008 tester består (1005 før), og Ruff er ren. Frontend: 300 tester består (282 før), og build og Biome er rene. Hele frontendsettet besto 10 av 10 kjøringer etter rettingen.
+  - Vaktprøver: hver retting ble tatt bort midlertidig, og testen for den feilte. Tabellen står i Implementation Notes i specen.
+  - Før specen ble kroppen fra R12 prøvd mot backend. Den ga én feltfeil, ikke to.
+  - Kodegjennomgangen ga 17 funn: 10 rettet i `d51ca8f`, 3 utsatt og 4 avvist.
+  - Thobias gjennomførte de 8 nye stegene og 2 steg på nytt på en ny databasefil, med resultat OK. Begge prosesstrærne ble stoppet med `taskkill /T`, og port 8000 og 5173 var ledige.
+- **Brukerens styring**:
+  - Specen hadde sju spørsmål (S1–S7). Thobias valgte anbefalingen i alle med «alle anbefalte».
+  - Thobias spurte hva Claude anbefalte for patch-funnene og for godkjenningen, og fulgte anbefalingen begge gangene.
+  - Valg Claude tok uten å spørre: `Promise.allSettled` i `loadAll` (i rettingen), grå farge på «Ingen endringer å lagre.», og at fokustesten skulle vente på panelets fokuseffekt. Thobias var enig i oppførselen til «Prøv igjen» i observasjonen.
+  - Feil fra Claude som ble fanget:
+    - Funn 17 ble avvist uten å sjekke koden, og var reelt.
+    - Biome-feilen før commiten for 19b ble skjult av `| tail`.
+    - Docstrings i `backend/src` ble endret mot specen, og tatt tilbake.
+    - En test brukte feil ledetid for GIR-220.
+    - Den første R4-testen på `/plan` testet ikke det den skulle, fordi telleren ble lest etter at kallet hadde ventet. Vaktprøven viste det.
+  - Claude spurte før push, som Thobias hadde bedt om.
+  - Thobias ba om fakta til observasjonen og refleksjonsnotatet og skrev begge selv. Observasjonen står ordrett i PR #33.
+- **Commit**: `daa5f0f` (spec), `fa69139` (19a), `fb504c8` (19b), `dfac55f` (19c), `91473ff` (19d), `120d9a2` (19e), `7269df5` (20a), `a6e2fe7` (20b), `a174a44` (20c), `ca64438` (20d), `d51ca8f` (retting), pluss dokumentasjonscommiten som inneholder denne oppføringen.
+

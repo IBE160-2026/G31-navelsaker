@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-24-2026 15:36
-last_updated: 12-08-2026 14:19
+last_updated: 12-08-2026 15:43
 project: Red Ball Express
 project_key: NOKEY
 tracking_system: file-system
@@ -214,7 +214,7 @@ action_items:
       i load på /bom og loadAll og reload på /plan, og behold FOQ-kvantumet (R1–R4,
       R7, V4)"
     owner: "Claude"
-    status: in-progress
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-4-retro-2026-12-08.md"
   - id: "epic-4-retro-item-20-las-kontraktene-og-testene"
     epic: 4
@@ -222,7 +222,7 @@ action_items:
       fra begge ender, bom_line_edit i bom-keys.json, scenario D gjennom API-et, og
       422 med to feltfeil i stubben for rotnoden i BomPage.test.tsx (R9–R12)"
     owner: "Claude"
-    status: in-progress
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-4-retro-2026-12-08.md"
   - id: "epic-4-retro-item-21-ta-inn-i-specen-for-5-2-at-antallet"
     epic: 4

@@ -87,3 +87,14 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-4-4-bom-tre.md`
   summary: `GET /api/bom` gir 500 i stedet for 422 med en forklaring hvis BOM-en har en sykel eller er ugyldig på annen måte, fordi `MrpInputError` fra `low_level_codes` ikke fanges i `backend/src/rbe/api/bom.py`. Ta det opp igjen hvis en senere endring lar planleggeren lage nye BOM-linjer.
   evidence: Thobias sin observasjon i PR #29, og nr. 1 i triageloggen for 4.4. I v1 stopper primærnøkkelen like linjer og fremmednøklene ukjente varer, og 4.5 endrer bare mengde per på linjer som finnes, så tilstanden kan ikke nås.
+
+## Deferred from: code review of spec-tiltak-epic-4-19-20-grenser-og-kontrakter.md (2026-12-08)
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-tiltak-epic-4-19-20-grenser-og-kontrakter.md`
+  summary: Panelet i BOM-treet sammenligner med verdiene det åpnet med (vedtak 1 i tiltak 19). Er treet ikke hentet på nytt etter en lagring, er de gamle. Skrives ledetiden fram og tilbake til den gamle verdien, gir det «Ingen endringer å lagre.» selv om backend har en annen. Endres bare kvantumet ved FOQ, sendes også den gamle regelen, fordi backend krever regel og kvantum sammen (`check_lot_sizing`), og det kan skrive over en L4L som nettopp er lagret. Ta det opp igjen hvis panelet skal bytte startverdiene når et nytt tre kommer, eller hvis backend skal ta kvantum uten regel.
+  evidence: Kodegjennomgangen av tiltak 19 og 20, nr. 10 (blind-hunter og edge-case-hunter). Bare når samme vare står flere steder i treet, og hentingen etter lagringen ikke har kommet eller har feilet.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-tiltak-epic-4-19-20-grenser-og-kontrakter.md`
+  summary: På `/plan` fjerner en vellykket `reload(table)` etter en lagring også en feil fra `loadAll`, selv om de andre tabellene ikke er hentet på nytt. Feilen kan nøkles per tabell hvis det blir et problem.
+  evidence: Kodegjennomgangen av tiltak 19 og 20, nr. 11. Fantes før tiltaket (`setLoadError(null)` i `reload` i `daa5f0f`). De gamle radene står, så ingenting vises feil, men «Prøv igjen» forsvinner.
+

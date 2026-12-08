@@ -173,3 +173,10 @@ Det lønte seg å få de åpne valgene lagt fram som spørsmål før koden ble s
 Det som overrasket meg mest, var at de tre alvorligste feilene lå mellom storiene: hver story fikk sin egen grundige gjennomgang, men ingen av dem så begge sider av en grense, og PlanPage.tsx vokste seg stor uten at noen enkelt commit gjorde det. Små stories gjør arbeidet lettere å styre og følge opp, men de trenger i tillegg en gjennomgang på tvers. At serverne ble startet riktig hver gang mens prosesser likevel ble stående på portene i fem av seks stories, viste meg at en regel bare dekker det den faktisk sier, og derfor er stoppingen nå en egen regel.
 
 *(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*
+
+## 2026-12-08 — Tiltak 19 og 20 fra retrospektiven av epic 4 ([sesjonslogg](../.logs/thobias-navelsaker/962-2026-12-08-15-42-39-tiltak-19-20-grenser-og-kontrakter.md))
+
+Jeg valgte anbefalingen på alle syv spørsmålene, og jeg må passe på at det er fordi jeg har vurdert alternativene, ikke bare fordi jeg stoler på KI. KI tok også flere valg uten å spørre meg og gjorde feil, for eksempel et funn som ble avvist uten sjekk og en feil som ble skjult i utdataene, så jeg kan ikke ta det den sier for gitt. Kodegjennomgangen i fire lag, vaktprøvene og tydeligere testinstrukser fanget likevel det meste, så det er de sjekkene som gjør at jeg kan stole på resultatet.
+
+*(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*
+
