@@ -140,6 +140,25 @@ Story 4.5. FR-18, FR-8, AD-7, UX-DR13, UX-DR15, SM-C2, NFR-6. Andre trinn i UJ-2
 
 Ikke prøvd manuelt, bare automatisk: 404 for en BOM-linje som ikke finnes, at L4L med kvantum avvises, 403 fra en annen side, og serverfeil i panelet (`test_bom_edit.py`, `BomPage.test.tsx`).
 
+## Ikke-kjørte endringer (`/plan`, `/bom`, `/forslag`), UJ-1
+
+Story 4.6. UX-DR16, AD-6, AD-5. Trinnet i UJ-1 mellom endringen og kjøringen: planleggeren ser at resultatet er utdatert. Start med ny databasefil (se «Før du starter»).
+
+| Steg | FR | Forventet | Resultat |
+| --- | --- | --- | --- |
+| 1. Åpne `/plan` og `/bom` før noen endring. | UX-DR16 | Ingen linje om ikke-kjørte endringer på noen av sidene. (`test_ad6_seeded_database_has_no_pending_changes`) | |
+| 2. På `/forslag`: trykk «Kjør MRP». Gå til `/plan`, flytt byggenr. 2 til uke 14 og trykk Enter. | UX-DR16, AD-6 | «Du har 1 endring som ikke er tatt med i MRP ennå.» med en liten «Kjør MRP» under sidetoppen, hvit med stiplet kant og uten farge. Linjen kommer uten at siden lastes på nytt. | |
+| 3. Endre lager for GIR-220 til 1 (samme verdi) og lagre. | AD-6 | «Du har 2 endringer …» i flertall. En lagring med samme verdi telles også (vedtak 2). (`test_ad6_unchanged_save_is_counted`) | |
+| 4. Skriv −1 i lager for GIR-220 og trykk Enter. Trykk Esc. | AD-6, FR-8 | Feilmeldingen ved feltet, og linjen sier fortsatt «2 endringer». En avvist endring telles ikke. (`test_ad6_rejected_change_leaves_revision`) | |
+| 5. Åpne `/forslag` og `/mrp`. | UX-DR16 | «Inndata er endret etter siste kjøring.» under «Siste kjøring: …» på begge sidene, og resultatet er fortsatt kjøringen fra steg 2. Ingen linje med antall her. | |
+| 6. Gå til `/bom`. | UX-DR16 | Samme linje som på `/plan`: «Du har 2 endringer …». | |
+| 7. Trykk den lille «Kjør MRP» i linjen. | UX-DR16, FR-9 | «Kjører …», så forsvinner linjen og «MRP er kjørt kl. HH:MM.» vises. Gå til `/forslag`: statuslinjen om endrede inndata er borte, og siste rad i forslagene er RBE-000 med frigivelse u12 og mottak u14 (scenario B). | |
+| 8. På `/bom`: åpne SEK-110 under SKR-100, lagre uten endringer. På `/plan`: trykk «Kjør MRP» i linjen. | UX-DR16 | Linjen «1 endring» på `/bom` etter lagringen og på `/plan`. På `/plan` vises «MRP er kjørt kl. …» øverst, på samme sted som for knappen i sidetoppen (vedtak 3), og linjen forsvinner. | |
+| 9. Lagre én endring, så «Tilbakestill til testdata …» på `/plan`. | AD-6, FR-3 | Linjen forsvinner etter tilbakestillingen. (`test_fr3_reset_sets_revision_to_zero`) | |
+| 10. Stopp backend. Kopier `backend/data/rbe-for-4-6.db` (en databasefil fra før story 4.6, som Claude har tatt vare på) over `backend/data/rbe.db`, og start backend. | AD-5 | Backend starter ikke. Terminal 1 viser «Databasefila … har et eldre skjema. Den mangler kolonnen mrp_run.input_revision, …» og «Slett fila og start backend på nytt.» Fila er ikke slettet. Slett den og start backend igjen. (`test_schema_check.py`) | |
+
+Ikke prøvd manuelt, bare automatisk: at hver skrivende rute øker telleren med nøyaktig 1, 403 fra en annen side og 401, at en kjøring som feiler ikke endrer antallet, at `TABLES_TO_CLEAR` har alle tabellene, og at linjen ikke vises når hentingen av antallet feiler (`test_pending_changes.py`, `PlanPage.test.tsx`, `BomPage.test.tsx`).
+
 ## Innlogging (`/logg-inn`)
 
 Story 1.5. FR-1, NFR-6. Punktet fra 1.5 i [utsatt arbeid](../_bmad-output/implementation-artifacts/deferred-work.md).

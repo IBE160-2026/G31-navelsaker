@@ -5,14 +5,18 @@ import { EditPanel } from "../bom/EditPanel";
 import { bomSummary, buildTree, findNode, usesOf } from "../bom/tree";
 import { LoadError } from "../components/LoadError";
 import { PageTitle } from "../components/PageTitle";
+import { PendingLine } from "../mrp/PendingLine";
 import { errorText } from "../mrp/proposals";
+import { RunMessages, useRunFeedback } from "../mrp/RunPanel";
+import { usePendingChanges } from "../mrp/usePendingChanges";
 import "./BomPage.css";
 
 /**
  * BOM-tre, `/bom` (FR-4, FR-18, UX-DR12, UX-DR13): produktstrukturen med LLC fra backend (AD-7),
  * og redigeringspanelet til høyre for noden som er åpnet med klikk eller Enter (story 4.5).
  * Etter en lagring hentes treet på nytt, og det gamle treet står mens svaret kommer (vedtak 6).
- * Ingen «Kjør MRP» her (EXPERIENCE.md).
+ * «Kjør MRP» finnes her bare i linjen om ikke-kjørte endringer (EXPERIENCE.md, UX-DR16), som
+ * hentes på nytt etter hver lagring og kjøring (story 4.6).
  */
 export function BomPage() {
   const [bom, setBom] = useState<Bom | undefined>(undefined);
@@ -21,6 +25,10 @@ export function BomPage() {
     null,
   );
   const [treeFocus, setTreeFocus] = useState<{ key: string } | null>(null);
+  const pending = usePendingChanges();
+  const { runError, confirmation, ...runButton } = useRunFeedback(
+    pending.reload,
+  );
 
   const load = useCallback(() => {
     setLoadError(null);
@@ -30,6 +38,11 @@ export function BomPage() {
   }, []);
 
   useEffect(load, [load]);
+
+  const afterSave = useCallback(() => {
+    pending.reload();
+    load();
+  }, [pending.reload, load]);
 
   const roots = useMemo(() => (bom ? buildTree(bom) : []), [bom]);
   const found = open ? findNode(roots, open.key) : undefined;
@@ -51,6 +64,8 @@ export function BomPage() {
           {bom && <p className="page-header__status">{bomSummary(bom)}</p>}
         </div>
       </div>
+      <PendingLine count={pending.count} {...runButton} />
+      <RunMessages error={runError} confirmation={confirmation} />
       {bom ? (
         <>
           {loadError !== null && (
@@ -65,7 +80,7 @@ export function BomPage() {
                 parent={found.parent}
                 uses={usesOf(bom, found.node.item.id)}
                 openRequest={open.request}
-                onSaved={load}
+                onSaved={afterSave}
                 onClose={closePanel}
               />
             )}

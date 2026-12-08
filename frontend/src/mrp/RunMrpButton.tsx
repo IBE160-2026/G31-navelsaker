@@ -2,13 +2,18 @@ import { type MouseEvent, useRef, useState } from "react";
 import { createRun, type MrpRun } from "../api/mrp";
 import { errorText } from "./proposals";
 
-type RunMrpButtonProps = {
+export type RunMrpButtonProps = {
   /** Kalles ved trykk, før kallet sendes. Siden fjerner da bekreftelse og feillinje. */
   onStart: () => void;
   /** Den nye kjøringen fra 201-svaret. */
   onSuccess: (run: MrpRun) => void;
   /** Feilteksten, eller `null` ved 401, der `AuthProvider` sender til innlogging. */
   onError: (message: string | null) => void;
+};
+
+type Props = RunMrpButtonProps & {
+  /** Den lille varianten i linjen om ikke-kjørte endringer (UX-DR16). */
+  small?: boolean;
 };
 
 /**
@@ -21,7 +26,8 @@ export function RunMrpButton({
   onStart,
   onSuccess,
   onError,
-}: RunMrpButtonProps) {
+  small = false,
+}: Props) {
   const [running, setRunning] = useState(false);
   const runningRef = useRef(false);
 
@@ -43,7 +49,9 @@ export function RunMrpButton({
 
   return (
     <button
-      className="button-primary"
+      className={
+        small ? "button-primary button-primary--small" : "button-primary"
+      }
       type="button"
       aria-disabled={running}
       onClick={handleClick}

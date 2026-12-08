@@ -5,7 +5,7 @@
   evidence: `database_url` peker på `backend/data/rbe.db`, men mappa er gitignorert og blir ikke opprettet, så SQLite feiler på en ren klone. `fixture_path` valideres ikke før seed leser den (gjennomgang av story 1.1, punkt 11–12).
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-1-3-database-og-seed-ved-tom-database.md`
-  summary: Når skjemaet endres (første gang i story 4.6 med `input_revision`), bør oppstarten oppdage en gammel databasefil og gi en tydelig melding om å slette den, i stedet for en uklar feil ved første spørring.
+  summary: Når skjemaet endres (første gang i story 4.6 med `input_revision`), bør oppstarten oppdage en gammel databasefil og gi en tydelig melding om å slette den, i stedet for en uklar feil ved første spørring. *Løst i story 4.6 (2026-12-08):* etter `create_all` sammenligner `check_schema` i `backend/src/rbe/db/schema_check.py` kolonner og CHECK-navn i fila med modellene og stopper oppstarten med `OutdatedSchemaError`, som nevner fila og det som mangler og sier at fila må slettes (vedtak 4). `test_schema_check.py` prøver en fil uten `input_revision` og en fil uten CHECK-begrensningene fra 4.1.
   evidence: `create_all` legger ikke til nye kolonner i tabeller som allerede finnes. AD-5 sier at fila slettes ved skjemaendring, men ingenting forteller utvikleren det (gjennomgang av story 1.3, funn 7).
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-1-5-frontend-oppsett-designtokens-og-innloggingsside.md`
@@ -69,7 +69,7 @@
   evidence: Thobias sin observasjon i PR #26. `test_fr7_put_replaces_row_including_note` viser at notatet tømmes når feltet ikke sendes. Regelen står i AD-7.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-4-1-api-for-mps-apne-ordre-og-lagerbeholdning-med-validering.md`
-  summary: Sjekken i 4.6 for gammel databasefil må også dekke CHECK-begrensningene fra 4.1, ikke bare den nye kolonnen `input_revision`.
+  summary: Sjekken i 4.6 for gammel databasefil må også dekke CHECK-begrensningene fra 4.1, ikke bare den nye kolonnen `input_revision`. *Løst i story 4.6 (2026-12-08):* sjekken sammenligner også navnene på CHECK-begrensningene (`test_ad5_file_without_checks_from_4_1_stops_startup`).
   evidence: Thobias sin observasjon i PR #26 og vedtak 2 i specen for 4.1. `create_all` legger ikke CHECK-begrensninger til i tabeller som finnes, så en `rbe.db` fra før 4.1 virker uten dem, og ingenting sier fra.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-4-2-skjermbildet-mps-og-lager.md`
@@ -77,7 +77,7 @@
   evidence: Thobias sin observasjon i PR #27. I dag er feltet bare låst av `test_fr5_level_zero_marks_only_the_vessel` i backend og typen `Item` i `frontend/src/api/plan.ts`, så et omdøpt felt i én ende fanges ikke av en test i den andre.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-4-3-tilbakestill-til-testdata.md`
-  summary: Story 4.6 må sette `input_revision` til 0 ved tilbakestilling (AD-6), og en ny tabell med inndata i en senere story må legges til i `TABLES_TO_CLEAR` i `backend/src/rbe/api/reset.py`, ellers blir den stående etter tilbakestillingen.
+  summary: Story 4.6 må sette `input_revision` til 0 ved tilbakestilling (AD-6), og en ny tabell med inndata i en senere story må legges til i `TABLES_TO_CLEAR` i `backend/src/rbe/api/reset.py`, ellers blir den stående etter tilbakestillingen. *Løst i story 4.6 (2026-12-08):* `insert_input` setter telleren til 0, så seed og tilbakestilling gir samme tilstand (`test_fr3_reset_sets_revision_to_zero`). `test_fr3_tables_to_clear_has_every_table_but_users` feiler hvis en tabell i modellene mangler i `TABLES_TO_CLEAR`.
   evidence: Thobias sin observasjon i PR #28 og risikopunktet i gjennomgangen. Lista er fast, og ingen test feiler hvis en ny tabell mangler i den. `planning_settings`, der telleren skal ligge, er allerede med, så `insert_input` må sette telleren.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-4-4-bom-tre.md`

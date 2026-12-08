@@ -11,6 +11,7 @@ import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { MrpRun } from "../api/mrp";
 import { AuthProvider, RequireAuth } from "../auth/AuthProvider";
+import { pendingStub, servePending } from "../mrp/pending.testutil";
 import { SERVER_ERROR_TEXT } from "../mrp/proposals";
 import { scenarioARun, scenarioCRun } from "../mrp/scenarios.testdata";
 import { LoginPage } from "./LoginPage";
@@ -25,12 +26,18 @@ function json(status: number, body: unknown): Response {
   });
 }
 
-/** Erstatter `fetch` med svar per sti, og gir loggen over kall som «METODE sti». */
+let pending = pendingStub();
+
+/** Erstatter `fetch` med svar per sti, og gir loggen over kall som «METODE sti». Antallet
+ * ikke-kjørte endringer kommer fra `pending` og er ikke med i loggen. */
 function stubApi(routes: Record<string, Handler>): string[] {
   const calls: string[] = [];
+  pending = pendingStub();
   vi.stubGlobal(
     "fetch",
     vi.fn(async (path: string, init?: RequestInit) => {
+      const served = servePending(path, pending);
+      if (served) return served;
       const method = init?.method ?? "GET";
       calls.push(`${method} ${path}`);
       const handler = routes[path];
@@ -611,3 +618,43 @@ function renderWithAuth() {
     </MemoryRouter>,
   );
 }
+
+describe("UX-DR16: statuslinjen om endrede inndata (story 4.6)", () => {
+  const STALE = "Inndata er endret etter siste kjøring.";
+
+  it("vises under «Siste kjøring» når det finnes ikke-kjørte endringer, og forsvinner etter kjøring", async () => {
+    stubApi({
+      [LATEST]: () => json(200, scenarioARun(1)),
+      [RUNS]: () => {
+        pending.count = 0;
+        return json(201, scenarioARun(2));
+      },
+    });
+    pending.count = 2;
+    renderPage();
+    expect(await screen.findByText(STALE)).toBeTruthy();
+    expect(screen.queryByText(/som ikke er tatt med i MRP/)).toBeNull();
+
+    await act(async () => {
+      fireEvent.click(runButton());
+    });
+    await waitFor(() => expect(screen.queryByText(STALE)).toBeNull());
+    expect(pending.fetches).toBe(2);
+  });
+
+  it("vises ikke uten kjøring, og ikke uten endringer", async () => {
+    stubApi({ [LATEST]: () => json(200, null) });
+    pending.count = 3;
+    renderPage();
+    await screen.findByText(/Ingen MRP-kjøring ennå\./);
+    await waitFor(() => expect(pending.fetches).toBe(1));
+    expect(screen.queryByText(STALE)).toBeNull();
+    cleanup();
+
+    stubApi({ [LATEST]: () => json(200, scenarioARun(1)) });
+    renderPage();
+    await screen.findByText(/^Siste kjøring:/);
+    await waitFor(() => expect(pending.fetches).toBe(1));
+    expect(screen.queryByText(STALE)).toBeNull();
+  });
+});

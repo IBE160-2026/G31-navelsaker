@@ -1,16 +1,20 @@
 // @vitest-environment jsdom
 import {
+  act,
   cleanup,
   fireEvent,
   render,
   screen,
+  waitFor,
   within,
 } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Bom } from "../api/bom";
 import { scenarioABom } from "../bom/bom.testdata";
+import { pendingStub, servePending } from "../mrp/pending.testutil";
 import { SERVER_ERROR_TEXT } from "../mrp/proposals";
+import { scenarioARun } from "../mrp/scenarios.testdata";
 import { BomPage } from "./BomPage";
 
 function json(status: number, body: unknown): Response {
@@ -20,9 +24,18 @@ function json(status: number, body: unknown): Response {
   });
 }
 
+let pending = pendingStub();
+
+/** `fetch` som svarer med `respond`. Antallet ikke-kjørte endringer kommer fra `pending`, og
+ * hentingene av det er ikke med i `fetchMock`. */
 function stubFetch(respond: () => Response) {
+  pending = pendingStub();
   const fetchMock = vi.fn(async (_input: RequestInfo | URL) => respond());
-  vi.stubGlobal("fetch", fetchMock);
+  vi.stubGlobal(
+    "fetch",
+    async (input: RequestInfo | URL) =>
+      servePending(input, pending) ?? fetchMock(input),
+  );
   return fetchMock;
 }
 
@@ -245,9 +258,12 @@ function stubApi(
 ) {
   const calls: Call[] = [];
   let saved = false;
+  pending = pendingStub();
   vi.stubGlobal(
     "fetch",
     vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const served = servePending(input, pending);
+      if (served) return served;
       const call = {
         url: String(input),
         method: init?.method ?? "GET",
@@ -558,5 +574,64 @@ describe("UX-DR13: redigeringspanelet", () => {
     expect(within(panel() as HTMLElement).queryByRole("alert")).toBeNull();
     expect(screen.queryByText("✓ Lagret.")).toBeNull();
     expect(field("Ledetid (uker)").value).toBe("9");
+  });
+});
+
+describe("UX-DR16: linjen om ikke-kjørte endringer på /bom (story 4.6)", () => {
+  const line = () => document.querySelector<HTMLElement>(".pending-line");
+  const runs = (calls: Call[]) =>
+    calls.filter((call) => call.url === "/api/mrp-runs");
+
+  it("vises etter en lagring i panelet, og «Kjør MRP» i linjen fjerner den med bekreftelsen", async () => {
+    const calls = stubApi((call) => {
+      if (call.url === "/api/mrp-runs") {
+        pending.count = 0;
+        return json(201, scenarioARun(1));
+      }
+      pending.count++;
+      return ok(call);
+    });
+    await openPanel("SEK-110");
+    expect(line()).toBeNull();
+    fireEvent.change(field("Mengde per SKR-100"), { target: { value: "5" } });
+    fireEvent.click(screen.getByRole("button", { name: "Lagre" }));
+    await screen.findByText(
+      "Du har 1 endring som ikke er tatt med i MRP ennå.",
+    );
+
+    await act(async () => {
+      fireEvent.click(within(line() as HTMLElement).getByRole("button"));
+    });
+    expect(runs(calls)).toEqual([
+      { url: "/api/mrp-runs", method: "POST", body: undefined },
+    ]);
+    await waitFor(() => expect(line()).toBeNull());
+    expect(screen.getByText(/^MRP er kjørt kl\./)).toBeTruthy();
+  });
+
+  it("står ved feil på kjøringen, med feillinjen", async () => {
+    stubApi(() => json(500, { detail: "Intern feil" }));
+    pending.count = 2;
+    await renderPage();
+    await screen.findByText(
+      "Du har 2 endringer som ikke er tatt med i MRP ennå.",
+    );
+    await act(async () => {
+      fireEvent.click(
+        within(line() as HTMLElement).getByRole("button", { name: "Kjør MRP" }),
+      );
+    });
+    expect(screen.getByText(SERVER_ERROR_TEXT)).toBeTruthy();
+    expect(line()).not.toBeNull();
+  });
+
+  it("vises ikke når hentingen av antallet feiler (vedtak 5)", async () => {
+    stubApi(ok);
+    pending.count = 2;
+    pending.fail = true;
+    await renderPage();
+    await waitFor(() => expect(pending.fetches).toBe(1));
+    expect(line()).toBeNull();
+    expect(document.querySelector(".error-banner")).toBeNull();
   });
 });

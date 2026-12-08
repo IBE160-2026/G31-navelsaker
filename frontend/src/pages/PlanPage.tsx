@@ -20,6 +20,7 @@ import { itemPath } from "../mrp/mrpTable";
 import { errorText, weekLabel } from "../mrp/proposals";
 import { RunPanel } from "../mrp/RunPanel";
 import { useLatestRun } from "../mrp/useLatestRun";
+import { usePendingChanges } from "../mrp/usePendingChanges";
 import { type Cell, EditRow } from "../plan/EditRow";
 import { intInput, saveErrors } from "../plan/fields";
 import { ResetPanel } from "../plan/ResetPanel";
@@ -57,6 +58,7 @@ const addId = (table: Table) => `plan-${table}-add`;
  */
 export function PlanPage() {
   const latest = useLatestRun();
+  const pending = usePendingChanges();
   const [data, setData] = useState<PlanData | undefined>(undefined);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [active, setActive] = useState<Active>(null);
@@ -102,6 +104,7 @@ export function PlanPage() {
   }
 
   async function finish(table: Table, message: string, focus: string) {
+    pending.reload();
     await reload(table);
     setActive(null);
     setDeleteError(null);
@@ -149,13 +152,20 @@ export function PlanPage() {
   function afterReset() {
     setResets((count) => count + 1);
     latest.reload();
+    pending.reload();
     loadAll();
   }
 
   if (data === undefined) {
     return (
       <div className="page plan">
-        <RunPanel key={resets} title={TITLE} latest={latest} />
+        <RunPanel
+          key={resets}
+          title={TITLE}
+          latest={latest}
+          pending={pending}
+          notice="line"
+        />
         {loadError === null ? (
           <p className="muted">Henter …</p>
         ) : (
@@ -494,7 +504,13 @@ export function PlanPage() {
 
   return (
     <div className="page plan">
-      <RunPanel key={resets} title={TITLE} latest={latest} />
+      <RunPanel
+        key={resets}
+        title={TITLE}
+        latest={latest}
+        pending={pending}
+        notice="line"
+      />
       {loadError !== null && (
         <LoadError
           message={loadError}

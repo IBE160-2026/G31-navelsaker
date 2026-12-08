@@ -6,6 +6,7 @@ import { MrpItemTable } from "../mrp/MrpItemTable";
 import { itemGroups, itemPath } from "../mrp/mrpTable";
 import { RunContent, RunPanel } from "../mrp/RunPanel";
 import { useLatestRun } from "../mrp/useLatestRun";
+import { usePendingChanges } from "../mrp/usePendingChanges";
 import "./MrpPage.css";
 
 const TITLE = "MRP-tabell";
@@ -25,6 +26,7 @@ function findItem(run: MrpRun | null | undefined, id: string | undefined) {
 export function MrpPage() {
   const { vare } = useParams();
   const latest = useLatestRun();
+  const pending = usePendingChanges();
   const item = findItem(latest.run, vare);
   const documentTitle = item
     ? `${TITLE}: ${vare} – Red Ball Express`
@@ -32,7 +34,13 @@ export function MrpPage() {
 
   return (
     <div className="page mrp">
-      <RunPanel title={TITLE} documentTitle={documentTitle} latest={latest} />
+      <RunPanel
+        title={TITLE}
+        documentTitle={documentTitle}
+        latest={latest}
+        pending={pending}
+        notice="status"
+      />
       <RunContent latest={latest}>
         {(run) => {
           const groups = itemGroups(run.result);
