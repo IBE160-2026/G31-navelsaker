@@ -12,6 +12,7 @@ import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Bom } from "../api/bom";
 import { scenarioABom } from "../bom/bom.testdata";
+import { NO_CHANGES } from "../bom/EditPanel";
 import { pendingStub, servePending } from "../mrp/pending.testutil";
 import { SERVER_ERROR_TEXT } from "../mrp/proposals";
 import { scenarioARun } from "../mrp/scenarios.testdata";
@@ -289,23 +290,25 @@ const field = (name: string) =>
   within(panel() as HTMLElement).getByLabelText(name) as
     | HTMLInputElement
     | HTMLSelectElement;
-/** Svaret backend gir på en lagring: verdiene fra kroppen i formen fra `GET /api/bom`. */
+/**
+ * Svaret backend gir på en lagring, i formen fra `GET /api/bom`: feltene i kroppen, og
+ * verdiene fra scenario A for feltene som ikke er sendt (vedtak 1 i tiltak 19).
+ */
 function ok(call: Call): Response {
   const body = call.body as Record<string, unknown>;
   const parts = call.url.split("/").map(decodeURIComponent);
   const id = parts[parts.length - 1];
-  const base = scenarioABom().items.find((item) => item.id === id);
-  const item = {
-    ...base,
-    lead_time_weeks: body.lead_time_weeks,
-    lot_rule: body.lot_rule,
-    lot_quantity: body.lot_quantity,
-  };
-  if (call.url.startsWith("/api/bom-lines/"))
+  const bom = scenarioABom();
+  const item = { ...bom.items.find((row) => row.id === id) };
+  for (const key of ["lead_time_weeks", "lot_rule", "lot_quantity"] as const)
+    if (key in body) Object.assign(item, { [key]: body[key] });
+  if (call.url.startsWith("/api/bom-lines/")) {
+    const line = bom.lines.find((l) => l.parent === parts[3] && l.child === id);
     return json(200, {
-      line: { parent: parts[3], child: id, qty_per: body.qty_per },
+      line: { ...line, ...("qty_per" in body && { qty_per: body.qty_per }) },
       item,
     });
+  }
   return json(200, { ...item, unit: "stk", on_hand: 0, level_zero: false });
 }
 
@@ -367,7 +370,7 @@ describe("UX-DR13: redigeringspanelet", () => {
     ).toBeTruthy();
   });
 
-  it("kvantum vises bare ved FOQ, og tomt når regelen byttes tilbake", async () => {
+  it("kvantum vises bare ved FOQ, og er der igjen når regelen byttes tilbake før lagring (R7, tiltak 19e)", async () => {
     stubApi(ok);
     await openPanel("PLT-900", 2);
     fireEvent.change(field("Partiregel"), { target: { value: "L4L" } });
@@ -375,10 +378,20 @@ describe("UX-DR13: redigeringspanelet", () => {
       within(panel() as HTMLElement).queryByLabelText("Kvantum"),
     ).toBeNull();
     fireEvent.change(field("Partiregel"), { target: { value: "FOQ" } });
+    expect(field("Kvantum").value).toBe("25");
+  });
+
+  it("etter lagring med L4L er kvantum tomt når regelen byttes til FOQ (tiltak 19e)", async () => {
+    stubApi(ok);
+    await openPanel("PLT-900", 2);
+    fireEvent.change(field("Partiregel"), { target: { value: "L4L" } });
+    fireEvent.click(screen.getByRole("button", { name: "Lagre" }));
+    await screen.findByText("✓ Lagret.");
+    fireEvent.change(field("Partiregel"), { target: { value: "FOQ" } });
     expect(field("Kvantum").value).toBe("");
   });
 
-  it("Lagre sender linjen og varedataene i ett kall, viser «✓ Lagret.» og henter treet på nytt (vedtak 1 og 6)", async () => {
+  it("Lagre sender bare det endrede feltet, viser «✓ Lagret.» og henter treet på nytt (vedtak 6, vedtak 1 i tiltak 19)", async () => {
     const after = scenarioABom();
     after.lines = after.lines.map((line) =>
       line.child === "SEK-110" ? { ...line, qty_per: 5 } : line,
@@ -392,12 +405,7 @@ describe("UX-DR13: redigeringspanelet", () => {
       {
         url: "/api/bom-lines/SKR-100/SEK-110",
         method: "PATCH",
-        body: {
-          qty_per: 5,
-          lead_time_weeks: 2,
-          lot_rule: "L4L",
-          lot_quantity: null,
-        },
+        body: { qty_per: 5 },
       },
     ]);
     await vi.waitFor(() => expect(label(node("SEK-110"))).toContain("× 5"));
@@ -409,13 +417,97 @@ describe("UX-DR13: redigeringspanelet", () => {
     );
   });
 
-  it("rotnoden lagres på varen, og tekst og tomt kvantum sendes så backend avgjør", async () => {
+  it("et panel åpnet fra et gammelt tre sender ikke de gamle varedataene (R3, vedtak 1 i tiltak 19)", async () => {
+    const calls = stubApi(
+      (call) => {
+        const response = ok(call);
+        if (!call.url.endsWith("/STY-310/PLT-900")) return response;
+        // Backend har ledetiden fra første lagring.
+        return response
+          .json()
+          .then((body) =>
+            json(200, { ...body, item: { ...body.item, lead_time_weeks: 5 } }),
+          );
+      },
+      { failGetAfterSave: true },
+    );
+    await openPanel("PLT-900", 2);
+    fireEvent.change(field("Ledetid (uker)"), { target: { value: "5" } });
+    fireEvent.click(screen.getByRole("button", { name: "Lagre" }));
+    await screen.findByText("✓ Lagret.");
+    await screen.findByRole("alert");
+    fireEvent.click(within(node("PLT-900", 1)).getByText("PLT-900"));
+    expect(field("Ledetid (uker)").value).toBe("3");
+    fireEvent.change(field("Mengde per STY-310"), { target: { value: "5" } });
+    fireEvent.click(screen.getByRole("button", { name: "Lagre" }));
+    await screen.findByText("✓ Lagret.");
+    expect(patches(calls).map((call) => call.body)).toEqual([
+      { lead_time_weeks: 5 },
+      { qty_per: 5 },
+    ]);
+    expect(field("Ledetid (uker)").value).toBe("5");
+  });
+
+  it("Lagre uten endringer sender ikke noe kall (vedtak 2 i tiltak 19)", async () => {
     const calls = stubApi(ok);
+    await openPanel("GIR-220");
+    fireEvent.change(field("Ledetid (uker)"), { target: { value: "9" } });
+    fireEvent.change(field("Ledetid (uker)"), { target: { value: "8" } });
+    fireEvent.click(screen.getByRole("button", { name: "Lagre" }));
+    const note = await screen.findByText(NO_CHANGES);
+    // Grå, ikke grønn som «✓ Lagret.» (UX-DR17).
+    expect(note.className).toBe("bom-panel__note");
+    expect(patches(calls)).toHaveLength(0);
+  });
+
+  it("andre lagring sender bare det som er endret etter første (vedtak 1 i tiltak 19)", async () => {
+    const calls = stubApi(ok);
+    await openPanel("GIR-220");
+    fireEvent.change(field("Ledetid (uker)"), { target: { value: "9" } });
+    fireEvent.click(screen.getByRole("button", { name: "Lagre" }));
+    await screen.findByText("✓ Lagret.");
+    fireEvent.change(field("Mengde per MAS-200"), { target: { value: "2" } });
+    fireEvent.click(screen.getByRole("button", { name: "Lagre" }));
+    await vi.waitFor(() => expect(patches(calls)).toHaveLength(2));
+    expect(patches(calls).map((call) => call.body)).toEqual([
+      { lead_time_weeks: 9 },
+      { qty_per: 2 },
+    ]);
+  });
+
+  it("endret kvantum sender regel og kvantum, og L4L sender null (vedtak 1 i tiltak 19)", async () => {
+    const calls = stubApi(ok);
+    await openPanel("PLT-900", 2);
+    fireEvent.change(field("Kvantum"), { target: { value: "30" } });
+    fireEvent.click(screen.getByRole("button", { name: "Lagre" }));
+    await screen.findByText("✓ Lagret.");
+    fireEvent.change(field("Partiregel"), { target: { value: "L4L" } });
+    fireEvent.click(screen.getByRole("button", { name: "Lagre" }));
+    await vi.waitFor(() => expect(patches(calls)).toHaveLength(2));
+    expect(patches(calls).map((call) => call.body)).toEqual([
+      { lot_rule: "FOQ", lot_quantity: 30 },
+      { lot_rule: "L4L", lot_quantity: null },
+    ]);
+  });
+
+  it("rotnoden lagres på varen, og tekst og tomt kvantum sendes så backend avgjør (vedtak 6 i tiltak 19)", async () => {
+    // Det backend svarer: «to» stopper i lag 1, så lag 2 (kvantumet) sjekkes ikke.
+    const calls = stubApi(() =>
+      json(422, {
+        detail: [
+          {
+            type: "int_type",
+            loc: ["body", "lead_time_weeks"],
+            msg: "Må være et heltall.",
+          },
+        ],
+      }),
+    );
     await openPanel("RBE-000");
     fireEvent.change(field("Ledetid (uker)"), { target: { value: "to" } });
     fireEvent.change(field("Partiregel"), { target: { value: "FOQ" } });
     fireEvent.keyDown(field("Ledetid (uker)"), { key: "Enter" });
-    await screen.findByText("✓ Lagret.");
+    expect(await screen.findByText("Må være et heltall.")).toBeTruthy();
     expect(patches(calls)).toEqual([
       {
         url: "/api/items/RBE-000",
@@ -423,6 +515,45 @@ describe("UX-DR13: redigeringspanelet", () => {
         body: { lead_time_weeks: "to", lot_rule: "FOQ", lot_quantity: null },
       },
     ]);
+    expect(field("Ledetid (uker)").getAttribute("aria-invalid")).toBe("true");
+    expect(field("Kvantum").hasAttribute("aria-invalid")).toBe(false);
+    expect(screen.queryByText("✓ Lagret.")).toBeNull();
+  });
+
+  it("rotnoden med to feltfeil viser meldingen under hvert felt, med fokus i det første (R12, vedtak 6 i tiltak 19)", async () => {
+    stubApi(() =>
+      json(422, {
+        detail: [
+          {
+            type: "value_error",
+            loc: ["body", "lead_time_weeks"],
+            msg: "Ledetid kan ikke være negativ.",
+          },
+          {
+            type: "value_error",
+            loc: ["body", "lot_quantity"],
+            msg: "Kvantum må fylles ut ved FOQ.",
+          },
+        ],
+      }),
+    );
+    await openPanel("RBE-000");
+    fireEvent.change(field("Ledetid (uker)"), { target: { value: "-1" } });
+    fireEvent.change(field("Partiregel"), { target: { value: "FOQ" } });
+    fireEvent.click(screen.getByRole("button", { name: "Lagre" }));
+    const leadMessage = await screen.findByText(
+      "Ledetid kan ikke være negativ.",
+    );
+    const quantityMessage = screen.getByText("Kvantum må fylles ut ved FOQ.");
+    const leadTime = field("Ledetid (uker)");
+    const quantity = field("Kvantum");
+    expect(leadTime.getAttribute("aria-invalid")).toBe("true");
+    expect(leadTime.getAttribute("aria-describedby")).toBe(leadMessage.id);
+    expect(quantity.getAttribute("aria-invalid")).toBe("true");
+    expect(quantity.getAttribute("aria-describedby")).toBe(quantityMessage.id);
+    expect(document.activeElement).toBe(leadTime);
+    expect(leadTime.value).toBe("-1");
+    expect(screen.queryByText("✓ Lagret.")).toBeNull();
   });
 
   it("422 gir meldingen under feltet med rød kant og fokus, og verdiene beholdes (UX-DR15)", async () => {
@@ -492,6 +623,7 @@ describe("UX-DR13: redigeringspanelet", () => {
   it("feiler hentingen av treet etter lagring, vises feillinjen over treet, og treet og panelet står", async () => {
     const calls = stubApi(ok, { failGetAfterSave: true });
     await openPanel("GIR-220");
+    fireEvent.change(field("Ledetid (uker)"), { target: { value: "9" } });
     fireEvent.click(screen.getByRole("button", { name: "Lagre" }));
     await screen.findByText("✓ Lagret.");
     const alert = await screen.findByRole("alert");
@@ -511,6 +643,7 @@ describe("UX-DR13: redigeringspanelet", () => {
         }),
     );
     await openPanel("GIR-220");
+    fireEvent.change(field("Ledetid (uker)"), { target: { value: "9" } });
     const save = screen.getByRole("button", { name: "Lagre" });
     const cancel = screen.getByRole("button", { name: "Avbryt" });
     fireEvent.click(save);
@@ -536,6 +669,7 @@ describe("UX-DR13: redigeringspanelet", () => {
         }),
     );
     await openPanel("GIR-220");
+    fireEvent.change(field("Ledetid (uker)"), { target: { value: "9" } });
     fireEvent.click(screen.getByRole("button", { name: "Lagre" }));
     fireEvent.click(within(node("MOT-210")).getByText("MOT-210"));
     answer(ok(patches(calls)[0]));
@@ -598,15 +732,28 @@ describe("UX-DR16: linjen om ikke-kjørte endringer på /bom (story 4.6)", () =>
     await screen.findByText(
       "Du har 1 endring som ikke er tatt med i MRP ennå.",
     );
+    // Panelet flytter fokus til «Lagre» i en effekt etter lagringen (vedtak 6). Vent på den,
+    // så den ikke tar fokus fra knappen i linjen.
+    await waitFor(() =>
+      expect(document.activeElement).toBe(
+        screen.getByRole("button", { name: "Lagre" }),
+      ),
+    );
 
+    const small = within(line() as HTMLElement).getByRole("button");
+    small.focus();
     await act(async () => {
-      fireEvent.click(within(line() as HTMLElement).getByRole("button"));
+      fireEvent.click(small);
     });
     expect(runs(calls)).toEqual([
       { url: "/api/mrp-runs", method: "POST", body: undefined },
     ]);
     await waitFor(() => expect(line()).toBeNull());
     expect(screen.getByText(/^MRP er kjørt kl\./)).toBeTruthy();
+    // R2, vedtak 5 i tiltak 19: fokus til H1, ikke til `body`.
+    expect(document.activeElement).toBe(
+      screen.getByRole("heading", { level: 1, name: "BOM-tre" }),
+    );
   });
 
   it("står ved feil på kjøringen, med feillinjen", async () => {
@@ -616,13 +763,16 @@ describe("UX-DR16: linjen om ikke-kjørte endringer på /bom (story 4.6)", () =>
     await screen.findByText(
       "Du har 2 endringer som ikke er tatt med i MRP ennå.",
     );
+    const small = within(line() as HTMLElement).getByRole("button", {
+      name: "Kjør MRP",
+    });
+    small.focus();
     await act(async () => {
-      fireEvent.click(
-        within(line() as HTMLElement).getByRole("button", { name: "Kjør MRP" }),
-      );
+      fireEvent.click(small);
     });
     expect(screen.getByText(SERVER_ERROR_TEXT)).toBeTruthy();
     expect(line()).not.toBeNull();
+    expect(document.activeElement).toBe(small);
   });
 
   it("vises ikke når hentingen av antallet feiler (vedtak 5)", async () => {
@@ -633,5 +783,78 @@ describe("UX-DR16: linjen om ikke-kjørte endringer på /bom (story 4.6)", () =>
     await waitFor(() => expect(pending.fetches).toBe(1));
     expect(line()).toBeNull();
     expect(document.querySelector(".error-banner")).toBeNull();
+  });
+});
+
+describe("R4: bare svaret på siste henting av treet brukes (vedtak 4 i tiltak 19)", () => {
+  /** Treet med mengde per for SKR-100 → SEK-110. */
+  function bomWith(qtyPer: number): Bom {
+    const bom = scenarioABom();
+    bom.lines = bom.lines.map((line) =>
+      line.child === "SEK-110" ? { ...line, qty_per: qtyPer } : line,
+    );
+    return bom;
+  }
+
+  /** `fetch` der andre henting av treet venter til `release` kalles, og svarer `second`. */
+  function stubSlowSecondGet(second: () => Response) {
+    let gets = 0;
+    let release: () => void = () => {};
+    const waiting = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    pending = pendingStub();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const served = servePending(input, pending);
+        if (served) return served;
+        if ((init?.method ?? "GET") !== "GET") {
+          const body = JSON.parse(String(init?.body));
+          return json(200, {
+            line: {
+              parent: "SKR-100",
+              child: "SEK-110",
+              qty_per: body.qty_per,
+            },
+            item: scenarioABom().items.find((item) => item.id === "SEK-110"),
+          });
+        }
+        gets++;
+        if (gets === 1) return json(200, bomWith(4));
+        if (gets === 2) {
+          await waiting;
+          return second();
+        }
+        return json(200, bomWith(6));
+      }),
+    );
+    return () => release();
+  }
+
+  async function saveTwice() {
+    await openPanel("SEK-110");
+    fireEvent.change(field("Mengde per SKR-100"), { target: { value: "5" } });
+    fireEvent.click(screen.getByRole("button", { name: "Lagre" }));
+    await screen.findByText("✓ Lagret.");
+    fireEvent.change(field("Mengde per SKR-100"), { target: { value: "6" } });
+    fireEvent.click(screen.getByRole("button", { name: "Lagre" }));
+    await vi.waitFor(() => expect(label(node("SEK-110"))).toContain("× 6"));
+  }
+
+  it("to lagringer der første henting svarer sist, viser treet fra andre", async () => {
+    const release = stubSlowSecondGet(() => json(200, bomWith(4)));
+    await saveTwice();
+    await act(async () => release());
+    expect(label(node("SEK-110"))).toContain("× 6");
+  });
+
+  it("feiler en henting som er forkastet, vises ingen feillinje", async () => {
+    const release = stubSlowSecondGet(() =>
+      json(500, { detail: "Intern feil" }),
+    );
+    await saveTwice();
+    await act(async () => release());
+    expect(screen.queryByText(SERVER_ERROR_TEXT)).toBeNull();
   });
 });

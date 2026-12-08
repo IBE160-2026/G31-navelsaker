@@ -1,0 +1,10 @@
+{
+  "description": "Kontrakten mellom backend og frontend for åpne ordre (tiltak 20 fra retrospektiven av epic 4, samme mønster som items-keys.json): nøkkelsettet per åpen ordre i svarene fra GET, POST og PUT på /api/scheduled-receipts. Kilden er ScheduledReceiptOut i api/scheduled_receipts.py i backend, og typen ScheduledReceipt i api/plan.ts i frontend. Fila endres bare i samme commit som disse. Backendtesten sjekker ekte svar mot fila, og frontendtesten sjekker typen.",
+  "scheduled_receipt": [
+    "id",
+    "item",
+    "note",
+    "quantity",
+    "week"
+  ]
+}

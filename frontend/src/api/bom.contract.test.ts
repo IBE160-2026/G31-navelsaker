@@ -1,12 +1,14 @@
 /**
  * Vedtak 5 i story 4.4: typene for `GET /api/bom` og testdataene har de samme nøklene som
  * `testdata/bom-keys.json`. Backendtesten `test_fr4_keys_match_contract` sjekker et ekte svar
- * mot den samme fila, så et feltnavn kan ikke endres i bare én ende.
+ * mot den samme fila, så et feltnavn kan ikke endres i bare én ende. Typen for svaret fra
+ * `PATCH /api/bom-lines` er bundet til `bom_line_edit` (tiltak 20, R10), som
+ * `test_fr18_edit_response_keys_match_contract` også sjekker.
  */
 import { describe, expect, it } from "vitest";
 import contract from "../../../testdata/bom-keys.json";
 import { scenarioABom } from "../bom/bom.testdata";
-import type { Bom, BomItem, BomLine } from "./bom";
+import type { Bom, BomItem, BomLine, BomLineEdit } from "./bom";
 
 /**
  * Alle nøklene i typene. `satisfies` gjør at typesjekken i `npm run build` feiler hvis en type
@@ -27,6 +29,11 @@ const LINE_KEYS = {
   child: true,
   qty_per: true,
 } satisfies Record<keyof BomLine, true>;
+/** Svaret fra `PATCH /api/bom-lines` (tiltak 20, R10). `line` og `item` sjekkes over. */
+const LINE_EDIT_KEYS = {
+  line: true,
+  item: true,
+} satisfies Record<keyof BomLineEdit, true>;
 
 const keys = (value: object) => Object.keys(value).sort();
 
@@ -35,6 +42,7 @@ describe("FR-4: kontrakten for BOM-treet (testdata/bom-keys.json)", () => {
     expect(keys(BOM_KEYS)).toEqual([...contract.bom].sort());
     expect(keys(ITEM_KEYS)).toEqual([...contract.item].sort());
     expect(keys(LINE_KEYS)).toEqual([...contract.line].sort());
+    expect(keys(LINE_EDIT_KEYS)).toEqual([...contract.bom_line_edit].sort());
   });
 
   it("testdataene for scenario A har nøklene i fila", () => {

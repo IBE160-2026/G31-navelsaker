@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import {
   createMpsLine,
@@ -21,6 +21,7 @@ import { errorText, weekLabel } from "../mrp/proposals";
 import { RunPanel } from "../mrp/RunPanel";
 import { useLatestRun } from "../mrp/useLatestRun";
 import { usePendingChanges } from "../mrp/usePendingChanges";
+import { usePageRun } from "../mrp/useRunFeedback";
 import { type Cell, EditRow } from "../plan/EditRow";
 import { intInput, saveErrors } from "../plan/fields";
 import { ResetPanel } from "../plan/ResetPanel";
@@ -49,6 +50,8 @@ const LOADERS: { [T in Table]: () => Promise<PlanData[T]> } = {
   receipts: listScheduledReceipts,
 };
 
+const TABLES: Table[] = ["items", "mps", "receipts"];
+
 const rowId = (table: Table, key: string | number) => `plan-${table}-${key}`;
 const addId = (table: Table) => `plan-${table}-add`;
 
@@ -59,13 +62,12 @@ const addId = (table: Table) => `plan-${table}-add`;
 export function PlanPage() {
   const latest = useLatestRun();
   const pending = usePendingChanges();
+  const feedback = usePageRun(latest, pending);
   const [data, setData] = useState<PlanData | undefined>(undefined);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [active, setActive] = useState<Active>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
-  // Økes etter tilbakestilling, så `RunPanel` mister «MRP er kjørt kl. …» (story 4.3).
-  const [resets, setResets] = useState(0);
   const [mpsConfirmation, confirmMps] = useConfirmation();
   const [receiptsConfirmation, confirmReceipts] = useConfirmation();
   const [itemsConfirmation, confirmItems] = useConfirmation();
@@ -75,15 +77,50 @@ export function PlanPage() {
     items: confirmItems,
   };
 
+  // Ett nummer per tabell. Bare svar på siste henting av en tabell brukes, så `loadAll` fra
+  // «Prøv igjen» ikke overskriver en tabell som `reload` har hentet etterpå (R4, vedtak 4 i
+  // tiltak 19). `loadAll` tar hver tabell for seg: de som er hentet, vises, og en feil vises
+  // bare for en tabell som ikke er hentet på nytt siden.
+  const generation = useRef<Record<Table, number>>({
+    items: 0,
+    mps: 0,
+    receipts: 0,
+  });
+
   const loadAll = useCallback(() => {
+    const started = { ...generation.current };
+    for (const table of TABLES) started[table] = ++generation.current[table];
     setLoadError(null);
-    Promise.all([listItems(), listMpsLines(), listScheduledReceipts()]).then(
-      ([items, mps, receipts]) => setData({ items, mps, receipts }),
-      (caught: unknown) => setLoadError(errorText(caught)),
+    Promise.allSettled(TABLES.map((table) => LOADERS[table]())).then(
+      (results) => {
+        const fresh: Partial<PlanData> = {};
+        let failure: { reason: unknown } | null = null;
+        for (const [index, table] of TABLES.entries()) {
+          const result = results[index];
+          if (generation.current[table] !== started[table]) continue;
+          if (result.status === "fulfilled")
+            Object.assign(fresh, { [table]: result.value });
+          else failure ??= { reason: result.reason };
+        }
+        setData((existing) => {
+          if (existing !== undefined) return { ...existing, ...fresh };
+          // Første henting: tabellene vises bare når alle tre er hentet.
+          return TABLES.every((table) => table in fresh)
+            ? (fresh as PlanData)
+            : undefined;
+        });
+        if (failure) setLoadError(errorText(failure.reason));
+      },
     );
   }, []);
 
-  useEffect(loadAll, [loadAll]);
+  useEffect(() => {
+    loadAll();
+    const counters = generation.current;
+    return () => {
+      for (const table of TABLES) counters[table]++;
+    };
+  }, [loadAll]);
 
   useEffect(() => {
     if (focusId === null) return;
@@ -94,12 +131,15 @@ export function PlanPage() {
 
   /** Henter én tabell på nytt etter lagring eller sletting. */
   async function reload(table: Table) {
+    const started = ++generation.current[table];
     try {
       const rows = await LOADERS[table]();
+      if (generation.current[table] !== started) return;
       setData((current) => current && { ...current, [table]: rows });
       setLoadError(null);
     } catch (caught: unknown) {
-      setLoadError(errorText(caught));
+      if (generation.current[table] === started)
+        setLoadError(errorText(caught));
     }
   }
 
@@ -148,9 +188,13 @@ export function PlanPage() {
     await finish(table, DELETED, addId(table));
   }
 
-  /** Etter tilbakestilling: tabellene og siste kjøring hentes på nytt (FR-3). */
+  /**
+   * Etter tilbakestilling: tabellene og siste kjøring hentes på nytt (FR-3), og «MRP er kjørt
+   * kl. …» fjernes (story 4.3). `RunPanel` monteres ikke på nytt, så vakten mot to kjøringer
+   * står (vedtak 3 i tiltak 19).
+   */
   function afterReset() {
-    setResets((count) => count + 1);
+    feedback.clear();
     latest.reload();
     pending.reload();
     loadAll();
@@ -160,10 +204,10 @@ export function PlanPage() {
     return (
       <div className="page plan">
         <RunPanel
-          key={resets}
           title={TITLE}
           latest={latest}
           pending={pending}
+          feedback={feedback}
           notice="line"
         />
         {loadError === null ? (
@@ -505,10 +549,10 @@ export function PlanPage() {
   return (
     <div className="page plan">
       <RunPanel
-        key={resets}
         title={TITLE}
         latest={latest}
         pending={pending}
+        feedback={feedback}
         notice="line"
       />
       {loadError !== null && (
@@ -613,7 +657,7 @@ export function PlanPage() {
         <Confirmation message={itemsConfirmation} />
       </section>
 
-      <ResetPanel disabled={locked} onReset={afterReset} />
+      <ResetPanel disabled={locked || feedback.running} onReset={afterReset} />
     </div>
   );
 }

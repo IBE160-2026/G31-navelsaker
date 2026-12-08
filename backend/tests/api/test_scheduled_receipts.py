@@ -3,9 +3,30 @@
 Radene i matrisen uten 422. Valideringen står i ``test_validation.py``.
 """
 
+import json
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 
 RECEIPTS = "/api/scheduled-receipts"
+
+
+def test_fr7_keys_match_contract(logged_in_client: TestClient, fixture_dir: Path) -> None:
+    """Tiltak 20 (R9): nøklene per åpen ordre i ``GET``, ``POST`` og ``PUT`` er de samme som i
+    ``testdata/scheduled-receipts-keys.json``, som frontendtesten også sjekker mot."""
+    path = fixture_dir.parent / "scheduled-receipts-keys.json"
+    keys = json.loads(path.read_text(encoding="utf-8"))["scheduled_receipt"]
+    receipts = logged_in_client.get(RECEIPTS).json()
+    assert receipts and all(sorted(receipt) == keys for receipt in receipts)
+    body = {"item": "VIN-920", "week": 9, "quantity": 2, "note": ""}
+    created = logged_in_client.post(RECEIPTS, json=body)
+    assert created.status_code == 201, created.text
+    assert sorted(created.json()) == keys
+    replaced = logged_in_client.put(
+        f"{RECEIPTS}/{created.json()['id']}", json=body | {"quantity": 3}
+    )
+    assert replaced.status_code == 200, replaced.text
+    assert sorted(replaced.json()) == keys
 
 
 def test_fr7_list_is_sorted_by_week_item_and_id(logged_in_client: TestClient) -> None:

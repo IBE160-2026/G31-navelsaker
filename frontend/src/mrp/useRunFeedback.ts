@@ -1,6 +1,8 @@
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { createRun, type MrpRun } from "../api/mrp";
 import { clockTime, errorText } from "./proposals";
+import type { LatestRun } from "./useLatestRun";
+import type { PendingChanges } from "./usePendingChanges";
 
 export type RunFeedback = {
   /** Kjøringen pågår. Alle knappene på siden viser «Kjører …» og er låst. */
@@ -11,6 +13,8 @@ export type RunFeedback = {
   runError: string | null;
   /** «MRP er kjørt kl. HH:MM.» etter siste vellykkede kjøring, eller `null`. */
   confirmation: string | null;
+  /** Fjerner feillinjen og bekreftelsen, for eksempel etter tilbakestilling. Vakten står. */
+  clear: () => void;
 };
 
 /**
@@ -43,5 +47,28 @@ export function useRunFeedback(onRun: (run: MrpRun) => void): RunFeedback {
     }
   }
 
-  return { running, run, runError, confirmation };
+  const clear = useCallback(() => {
+    setRunError(null);
+    setConfirmation(null);
+  }, []);
+
+  return { running, run, runError, confirmation, clear };
+}
+
+/**
+ * Kjøringen på en side med `RunPanel` (vedtak 3 i tiltak 19): den nye kjøringen vises med en
+ * gang, og antallet ikke-kjørte endringer hentes på nytt. Siden eier kjøringen, så `/plan` kan
+ * låse tilbakestillingen mens den pågår uten å montere `RunPanel` på nytt. `/bom` har ingen
+ * `RunPanel` og ingen siste kjøring, så den bruker `useRunFeedback` direkte.
+ */
+export function usePageRun(
+  latest: LatestRun,
+  pending: PendingChanges,
+): RunFeedback {
+  const { showRun } = latest;
+  const { reload } = pending;
+  return useRunFeedback((run) => {
+    showRun(run);
+    reload();
+  });
 }

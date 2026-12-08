@@ -113,6 +113,10 @@ context:
 
 ## Spec Change Log
 
+- 2026-12-08, etter flettingen, tiltak 19 fra retrospektiven av epic 4 ([spec-tiltak-epic-4-19-20-grenser-og-kontrakter.md](spec-tiltak-epic-4-19-20-grenser-og-kontrakter.md)). Den låste delen over er ikke endret, men to ting gjelder ikke lenger:
+  - Panelet sender bare feltene som er endret siden det åpnet eller siste lagring, ikke alle varedataene (vedtak 1 der). Uten endringer sendes ikke noe kall (vedtak 2 der). Grunnen er R3: et panel som var åpnet fra et gammelt tre, kunne skrive varedata som nettopp var lagret, tilbake.
+  - Raden «Bytte regel» i matrisen («vises igjen tomt»): kvantumet blir nå stående når regelen byttes til L4L og tilbake til FOQ før lagring (19e, R7).
+
 ## Review Triage Log
 
 **Kodegjennomgang (2026-12-07, fire lag: Blind Hunter (BH), Edge Case Hunter (EC), Verification Gap (VG) og Acceptance Auditor (AA)).** Diff `7700ca7..e75b3fd`. AA fant ingen brudd på intensjonen eller Never-lista. Ingen funn krever et valg fra Thobias eller endring i specen. Thobias valgte å rette alle 13 som var vurdert som patch.

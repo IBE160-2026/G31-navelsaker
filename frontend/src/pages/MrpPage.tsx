@@ -7,6 +7,7 @@ import { itemGroups, itemPath } from "../mrp/mrpTable";
 import { RunContent, RunPanel } from "../mrp/RunPanel";
 import { useLatestRun } from "../mrp/useLatestRun";
 import { usePendingChanges } from "../mrp/usePendingChanges";
+import { usePageRun } from "../mrp/useRunFeedback";
 import "./MrpPage.css";
 
 const TITLE = "MRP-tabell";
@@ -27,6 +28,7 @@ export function MrpPage() {
   const { vare } = useParams();
   const latest = useLatestRun();
   const pending = usePendingChanges();
+  const feedback = usePageRun(latest, pending);
   const item = findItem(latest.run, vare);
   const documentTitle = item
     ? `${TITLE}: ${vare} – Red Ball Express`
@@ -39,6 +41,7 @@ export function MrpPage() {
         documentTitle={documentTitle}
         latest={latest}
         pending={pending}
+        feedback={feedback}
         notice="status"
       />
       <RunContent latest={latest}>

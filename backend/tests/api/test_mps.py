@@ -1,9 +1,11 @@
 """FR-5: liste, legge til, endre og slette MPS-linjer gjennom API-et (AD-7).
 
-Radene i matrisen uten 422. Valideringen står i ``test_validation.py``. Scenario B går
+Radene i matrisen uten 422. Valideringen står i ``test_validation.py``. Scenario B og D går
 gjennom ``PUT`` og sammenlignes med ``expected.json`` direkte.
 """
 
+import json
+from pathlib import Path
 from typing import Any
 
 from fastapi.testclient import TestClient
@@ -18,6 +20,22 @@ RUNS = "/api/mrp-runs"
 def _line_for_hull(client: TestClient, hull_no: int) -> dict[str, Any]:
     (line,) = [line for line in client.get(MPS).json() if line["hull_no"] == hull_no]
     return line
+
+
+def test_fr5_keys_match_contract(logged_in_client: TestClient, fixture_dir: Path) -> None:
+    """Tiltak 20 (R9): nøklene per linje i ``GET``, ``POST`` og ``PUT`` er de samme som i
+    ``testdata/mps-lines-keys.json``, som frontendtesten også sjekker mot."""
+    path = fixture_dir.parent / "mps-lines-keys.json"
+    keys = json.loads(path.read_text(encoding="utf-8"))["mps_line"]
+    lines = logged_in_client.get(MPS).json()
+    assert lines and all(sorted(line) == keys for line in lines)
+    body = {"item": "RBE-000", "week": 9, "quantity": 1, "hull_no": 3}
+    created = logged_in_client.post(MPS, json=body)
+    assert created.status_code == 201, created.text
+    assert sorted(created.json()) == keys
+    replaced = logged_in_client.put(f"{MPS}/{created.json()['id']}", json=body | {"week": 10})
+    assert replaced.status_code == 200, replaced.text
+    assert sorted(replaced.json()) == keys
 
 
 def test_fr5_list_is_sorted_by_week_and_hull(logged_in_client: TestClient) -> None:
@@ -116,3 +134,18 @@ def test_fr5_scenario_b_through_api(logged_in_client: TestClient, expected: dict
     assert set(result["items"]) == set(expected["B"]["items"])
     assert fasit_deviations(result, expected["B"]) == []
     assert exception_counter(result["exceptions"]) == exception_counter(expected["B"]["exceptions"])
+
+
+def test_fr5_scenario_d_through_api(logged_in_client: TestClient, expected: dict[str, Any]) -> None:
+    """Scenario D (tiltak 20, R11): fra seedet A flyttes byggenr. 1 til uke 4 med ``PUT``, og
+    kjøringen er D, med forfalte produksjonsordrer (FR-12). Før ble D bare lagt rett i
+    databasen, utenom valideringen i API-et."""
+    line = _line_for_hull(logged_in_client, 1)
+    body = {"item": "RBE-000", "week": 4, "quantity": 1, "hull_no": 1}
+    assert logged_in_client.put(f"{MPS}/{line['id']}", json=body).status_code == 200
+    response = logged_in_client.post(RUNS)
+    assert response.status_code == 201, response.text
+    result = response.json()["result"]
+    assert set(result["items"]) == set(expected["D"]["items"])
+    assert fasit_deviations(result, expected["D"]) == []
+    assert exception_counter(result["exceptions"]) == exception_counter(expected["D"]["exceptions"])

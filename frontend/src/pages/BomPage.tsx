@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type Bom, fetchBom } from "../api/bom";
 import { BomTree } from "../bom/BomTree";
 import { EditPanel } from "../bom/EditPanel";
@@ -25,20 +25,36 @@ export function BomPage() {
   const [open, setOpen] = useState<{ key: string; request: number } | null>(
     null,
   );
+  const header = useRef<HTMLDivElement>(null);
   const [treeFocus, setTreeFocus] = useState<{ key: string } | null>(null);
   const pending = usePendingChanges();
   const { running, run, runError, confirmation } = useRunFeedback(
     pending.reload,
   );
 
+  // Bare svaret på siste henting brukes, så et eldre tre ikke overskriver et nyere når to
+  // lagringer eller «Prøv igjen» og en lagring henter samtidig (R4, vedtak 4 i tiltak 19).
+  const generation = useRef(0);
+
   const load = useCallback(() => {
+    const current = ++generation.current;
     setLoadError(null);
-    fetchBom().then(setBom, (caught: unknown) =>
-      setLoadError(errorText(caught)),
+    fetchBom().then(
+      (next) => {
+        if (generation.current === current) setBom(next);
+      },
+      (caught: unknown) => {
+        if (generation.current === current) setLoadError(errorText(caught));
+      },
     );
   }, []);
 
-  useEffect(load, [load]);
+  useEffect(() => {
+    load();
+    return () => {
+      generation.current++;
+    };
+  }, [load]);
 
   const afterSave = useCallback(() => {
     pending.reload();
@@ -59,13 +75,20 @@ export function BomPage() {
 
   return (
     <div className="page bom">
-      <div className="page-header">
+      <div className="page-header" ref={header}>
         <div>
           <PageTitle title="BOM-tre" />
           {bom && <p className="page-header__status">{bomSummary(bom)}</p>}
         </div>
       </div>
-      <PendingLine count={pending.count} running={running} onRun={run} />
+      <PendingLine
+        count={pending.count}
+        running={running}
+        onRun={run}
+        onFocusLost={() =>
+          header.current?.querySelector<HTMLElement>("h1")?.focus()
+        }
+      />
       <RunMessages error={runError} confirmation={confirmation} />
       {bom ? (
         <>

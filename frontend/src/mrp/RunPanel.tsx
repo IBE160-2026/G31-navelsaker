@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 import type { MrpRun } from "../api/mrp";
 import { PageTitle } from "../components/PageTitle";
 import { PendingLine } from "./PendingLine";
@@ -6,7 +6,7 @@ import { formatRunTime } from "./proposals";
 import { RunMrpButton } from "./RunMrpButton";
 import type { LatestRun } from "./useLatestRun";
 import type { PendingChanges } from "./usePendingChanges";
-import { useRunFeedback } from "./useRunFeedback";
+import type { RunFeedback } from "./useRunFeedback";
 import "./RunPanel.css";
 
 export const STALE_INPUT = "Inndata er endret etter siste kjøring.";
@@ -56,6 +56,8 @@ type RunPanelProps = {
   latest: LatestRun;
   /** Antallet ikke-kjørte endringer fra `usePendingChanges`, som siden selv eier. */
   pending: PendingChanges;
+  /** Kjøringen fra `usePageRun`, som siden selv eier (vedtak 3 i tiltak 19). */
+  feedback: RunFeedback;
   /**
    * `"line"` på `/plan`: linjen om ikke-kjørte endringer med en liten «Kjør MRP».
    * `"status"` på resultatsidene: statuslinjen «Inndata er endret etter siste kjøring.»
@@ -74,12 +76,10 @@ export function RunPanel({
   documentTitle,
   latest,
   pending,
+  feedback,
   notice,
 }: RunPanelProps) {
-  const feedback = useRunFeedback((run) => {
-    latest.showRun(run);
-    pending.reload();
-  });
+  const topButton = useRef<HTMLButtonElement>(null);
   const { runError, confirmation } = feedback;
   const button = { running: feedback.running, onRun: feedback.run };
 
@@ -98,10 +98,16 @@ export function RunPanel({
           )}
           {stale && <p className="page-header__status">{STALE_INPUT}</p>}
         </div>
-        <RunMrpButton {...button} />
+        <RunMrpButton {...button} ref={topButton} />
       </div>
 
-      {notice === "line" && <PendingLine count={pending.count} {...button} />}
+      {notice === "line" && (
+        <PendingLine
+          count={pending.count}
+          {...button}
+          onFocusLost={() => topButton.current?.focus()}
+        />
+      )}
 
       <RunMessages
         error={runError ?? latest.error}

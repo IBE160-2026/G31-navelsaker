@@ -18,7 +18,10 @@ export function resetErrorText(error: unknown): string | null {
 }
 
 type ResetPanelProps = {
-  /** Låst mens en rad redigeres eller skal bekrefte sletting (vedtak 3, UX-DR14). */
+  /**
+   * Låst mens en rad redigeres eller skal bekrefte sletting (vedtak 3, UX-DR14), og mens en
+   * kjøring pågår (R1, vedtak 3 i tiltak 19).
+   */
   disabled: boolean;
   /** Kalles etter vellykket tilbakestilling, så siden kan hente alt på nytt. */
   onReset: () => void;

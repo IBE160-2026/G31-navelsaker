@@ -1,4 +1,4 @@
-import type { MouseEvent } from "react";
+import type { MouseEvent, Ref } from "react";
 
 export type RunMrpButtonProps = {
   /** Kjøringen pågår, fra `useRunFeedback`. */
@@ -12,6 +12,7 @@ type Props = RunMrpButtonProps & {
   small?: boolean;
   /** Id-en til teksten som skiller knappen fra en annen «Kjør MRP» på siden. */
   describedBy?: string;
+  ref?: Ref<HTMLButtonElement>;
 };
 
 /**
@@ -26,6 +27,7 @@ export function RunMrpButton({
   onRun,
   small = false,
   describedBy,
+  ref,
 }: Props) {
   function handleClick(event: MouseEvent<HTMLButtonElement>) {
     event.preventDefault();
@@ -34,6 +36,7 @@ export function RunMrpButton({
 
   return (
     <button
+      ref={ref}
       className={
         small ? "button-primary button-primary--small" : "button-primary"
       }
