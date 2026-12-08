@@ -1000,3 +1000,21 @@ Legg til én ny oppføring under **Logg** etter en KI-sesjon som endrer kode, te
   - Thobias tok et skjermopptak i full skjerm, og Claude hentet de tre skjermbildene fra det. Vite sto igjen på port 5173 etter at oppgaven var stoppet, og ble stoppet for seg.
   - Thobias ba om fakta til observasjonen og refleksjonsnotatet og skrev begge selv. Observasjonen står ordrett i PR #31.
 - **Commit**: `550d205` (spec), `0cc0648` (AD-6, teller og skjemasjekk), `bff36d5` (UX-DR16, linjen og statuslinjen), `cf2f19a` (retting), `7b00560` (testplan og skjermbilder etter gjennomgangen til Thobias), pluss dokumentasjonscommiten som inneholder denne oppføringen.
+
+## 2026-12-08 — Retrospektiv av epic 4
+
+- **Hvorfor**: Epic 4 var ferdig da PR #31 ble flettet. CLAUDE.md sier at `bmad-retrospective` kjøres før neste epic, og at tiltakene føres i sprintstatus med skillens skript.
+- **Prompt(er)**: «PR 31 er flettet. bmad-retrospective», og svarene på de tre spørsmålene om vurderingen, når tiltak 19 og 20 skal gjøres, og om tiltak 13 og 18 skal settes til `done`.
+- **Verktøy/modell**: Claude Code (Opus 5.5) med `bmad-retrospective`, `bmad-review` og `sesjonslogg`. Tre underagenter gikk gjennom kodediffen med hver sin linse (adversarial, edge-case og verification-gap). `git_evidence.py` ga commitene og filendringene, og `sprint_status.py` oppdaterte sprintstatus.
+- **Endringer**:
+  - `_bmad-output/implementation-artifacts/epic-4-retro-2026-12-08.md` (ny): sammendrag, 5 samlede visninger, 12 funn fra kodediffen, prøve av atferden, 8 funn om prosessen, oppfølging av tiltak 13, 16, 17 og 18, tiltak 19–22 og vurderingen.
+  - `sprint-status.yaml`: 4.6, epic 4 og retrospektiven `done`, tiltak 19–22 lagt inn, og tiltak 13 fra epic 2 og 18 fra epic 3 satt til `done`.
+  - Sesjonslogg 964: flettehashen for PR #31 (`fb87b6c`, på `main` før branchen).
+- **Verifisering**:
+  - Backend: 1005 tester består, og Ruff er ren. Frontend: 282 tester består, og `npm run build` og Biome er rene.
+  - Mot ekte backend på en database i scratchpad: flyttingen av byggenr. 2 ga antall 1, uke 0 ga 422 uten å endre antallet, kjøringen var lik scenario B i `expected.json`, og tilbakestillingen ga antall 0 og ingen kjøring. Port 8765, 8000 og 5173 var ledige etterpå.
+  - Funnene fra underagentene ble sjekket mot koden før de ble ført. Ett funn ble utelatt fordi det var avvist som nr. 17 i 4.6. Ett ble beholdt selv om det lignet nr. 14 i 4.3, fordi vakten det gjelder, kom først i 4.6.
+- **Brukerens styring**:
+  - Thobias valgte accepted-with-open-items, at tiltak 19 og 20 gjøres i en egen PR før epic 5, og at tiltak 13 og 18 settes til `done`. Alle tre var anbefalingen.
+  - `detect-epic` viste 4.6 som uferdig, fordi den sto på `review` etter flettingen. Claude satte den til `done` i retrospektivcommiten, som for 3.4 i retrospektiven av epic 3.
+- **Commit**: `fb87b6c` (flettehashen for PR #31), `e46e2c3` (retrospektiven og sprintstatus), pluss dokumentasjonscommiten som inneholder denne oppføringen.

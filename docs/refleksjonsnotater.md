@@ -167,3 +167,9 @@ Jeg lærte at en test bare beviser noe hvis den oppfører seg slik en ekte bruke
 Det lønte seg å få de åpne valgene lagt fram som spørsmål før koden ble skrevet, men jeg må også følge med på valg som tas uten at jeg blir spurt. Riktige data hjelper ikke hvis jeg som tester ikke finner dem, så en testinstruks må si hvor på siden jeg skal se, ikke bare hva jeg skal se. Gjennomgangen i flere lag og sjekken av portene var verdt tiden, for de fant feil som testene ikke fanget.
 
 *(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*
+
+## 2026-12-08 — Retrospektiv av epic 4 ([sesjonslogg](../.logs/thobias-navelsaker/963-2026-12-08-11-25-29-retro-epic-4.md))
+
+Det som overrasket meg mest, var at de tre alvorligste feilene lå mellom storiene: hver story fikk sin egen grundige gjennomgang, men ingen av dem så begge sider av en grense, og PlanPage.tsx vokste seg stor uten at noen enkelt commit gjorde det. Små stories gjør arbeidet lettere å styre og følge opp, men de trenger i tillegg en gjennomgang på tvers. At serverne ble startet riktig hver gang mens prosesser likevel ble stående på portene i fem av seks stories, viste meg at en regel bare dekker det den faktisk sier, og derfor er stoppingen nå en egen regel.
+
+*(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*
