@@ -930,3 +930,67 @@ describe("UX-DR16: linjen om ikke-kjørte endringer på /plan (story 4.6)", () =
     expect(document.querySelector(".error-banner")).toBeNull();
   });
 });
+
+describe("R1: tilbakestilling og kjøring (vedtak 3 i tiltak 19)", () => {
+  const isRun = ({ method, path }: Call) =>
+    method === "POST" && path === "/api/mrp-runs";
+
+  it.each([
+    ["lykkes", 201],
+    ["feiler", 500],
+  ])(
+    "tilbakestillingen er låst mens kjøringen pågår, og låses opp når den %s",
+    async (_, status) => {
+      const created = deferred<void>();
+      fakeApi({
+        delay: (call) => (isRun(call) ? created.promise : undefined),
+        override: (call) =>
+          isRun(call)
+            ? status === 201
+              ? json(201, scenarioARun(1))
+              : json(500, { detail: "Intern feil" })
+            : undefined,
+      });
+      await renderPage();
+      const opener = screen.getByRole("button", { name: RESET_OPENER });
+      expect(opener.hasAttribute("disabled")).toBe(false);
+      fireEvent.click(screen.getByRole("button", { name: "Kjør MRP" }));
+      expect(opener.hasAttribute("disabled")).toBe(true);
+      await act(async () => created.resolve());
+      expect(opener.hasAttribute("disabled")).toBe(false);
+    },
+  );
+
+  it("etter tilbakestilling gir to raske trykk på «Kjør MRP» ett kall, og bekreftelsen fra før er borte", async () => {
+    const created = deferred<void>();
+    let runs = 0;
+    const api = fakeApi({
+      delay: (call) =>
+        isRun(call) && runs === 1 ? created.promise : undefined,
+      override: (call) => {
+        if (isRun(call)) return json(201, scenarioARun(++runs));
+        if (call.method === "POST" && call.path === "/api/reset")
+          return json(204, undefined);
+        return undefined;
+      },
+    });
+    await renderPage();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Kjør MRP" }));
+    });
+    expect(screen.getByText(/^MRP er kjørt kl\./)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: RESET_OPENER }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Tilbakestill" }));
+    });
+    await screen.findByText(RESET_DONE);
+    expect(screen.queryByText(/^MRP er kjørt kl\./)).toBeNull();
+    const top = screen.getByRole("button", { name: "Kjør MRP" });
+    fireEvent.click(top);
+    fireEvent.click(top);
+    await act(async () => created.resolve());
+    expect(
+      api.writes().filter((call) => call.path === "/api/mrp-runs"),
+    ).toHaveLength(2);
+  });
+});

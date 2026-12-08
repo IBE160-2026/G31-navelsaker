@@ -21,6 +21,7 @@ import { errorText, weekLabel } from "../mrp/proposals";
 import { RunPanel } from "../mrp/RunPanel";
 import { useLatestRun } from "../mrp/useLatestRun";
 import { usePendingChanges } from "../mrp/usePendingChanges";
+import { usePageRun } from "../mrp/useRunFeedback";
 import { type Cell, EditRow } from "../plan/EditRow";
 import { intInput, saveErrors } from "../plan/fields";
 import { ResetPanel } from "../plan/ResetPanel";
@@ -59,13 +60,12 @@ const addId = (table: Table) => `plan-${table}-add`;
 export function PlanPage() {
   const latest = useLatestRun();
   const pending = usePendingChanges();
+  const feedback = usePageRun(latest, pending);
   const [data, setData] = useState<PlanData | undefined>(undefined);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [active, setActive] = useState<Active>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
-  // Økes etter tilbakestilling, så `RunPanel` mister «MRP er kjørt kl. …» (story 4.3).
-  const [resets, setResets] = useState(0);
   const [mpsConfirmation, confirmMps] = useConfirmation();
   const [receiptsConfirmation, confirmReceipts] = useConfirmation();
   const [itemsConfirmation, confirmItems] = useConfirmation();
@@ -148,9 +148,13 @@ export function PlanPage() {
     await finish(table, DELETED, addId(table));
   }
 
-  /** Etter tilbakestilling: tabellene og siste kjøring hentes på nytt (FR-3). */
+  /**
+   * Etter tilbakestilling: tabellene og siste kjøring hentes på nytt (FR-3), og «MRP er kjørt
+   * kl. …» fjernes (story 4.3). `RunPanel` monteres ikke på nytt, så vakten mot to kjøringer
+   * står (vedtak 3 i tiltak 19).
+   */
   function afterReset() {
-    setResets((count) => count + 1);
+    feedback.clear();
     latest.reload();
     pending.reload();
     loadAll();
@@ -160,10 +164,10 @@ export function PlanPage() {
     return (
       <div className="page plan">
         <RunPanel
-          key={resets}
           title={TITLE}
           latest={latest}
           pending={pending}
+          feedback={feedback}
           notice="line"
         />
         {loadError === null ? (
@@ -505,10 +509,10 @@ export function PlanPage() {
   return (
     <div className="page plan">
       <RunPanel
-        key={resets}
         title={TITLE}
         latest={latest}
         pending={pending}
+        feedback={feedback}
         notice="line"
       />
       {loadError !== null && (
@@ -613,7 +617,7 @@ export function PlanPage() {
         <Confirmation message={itemsConfirmation} />
       </section>
 
-      <ResetPanel disabled={locked} onReset={afterReset} />
+      <ResetPanel disabled={locked || feedback.running} onReset={afterReset} />
     </div>
   );
 }
