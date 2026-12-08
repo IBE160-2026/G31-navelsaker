@@ -161,3 +161,9 @@ Jeg lærte at problemer som utsettes, bare blir løst hvis noen faktisk følger 
 Jeg lærte at en test bare beviser noe hvis den oppfører seg slik en ekte bruker gjør. Prosessregler kan glippe selv når de står skrevet ned og ble fulgt forrige gang, så jeg må fortsatt følge med på hva KI-en faktisk gjør. Gjennomganger og min egen testing fanger feil som de automatiske testene overser.
 
 *(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*
+
+## 2026-12-08 — Story 4.6: linje om ikke-kjørte endringer ([sesjonslogg](../.logs/thobias-navelsaker/964-2026-12-08-10-48-52-story-4-6-linje-om-ikke-kjorte-endringer.md))
+
+Det lønte seg å få de åpne valgene lagt fram som spørsmål før koden ble skrevet, men jeg må også følge med på valg som tas uten at jeg blir spurt. Riktige data hjelper ikke hvis jeg som tester ikke finner dem, så en testinstruks må si hvor på siden jeg skal se, ikke bare hva jeg skal se. Gjennomgangen i flere lag og sjekken av portene var verdt tiden, for de fant feil som testene ikke fanget.
+
+*(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*

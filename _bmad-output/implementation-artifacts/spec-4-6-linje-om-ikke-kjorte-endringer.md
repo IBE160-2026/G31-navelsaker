@@ -2,7 +2,7 @@
 title: 'Story 4.6: Linje om ikke-kjørte endringer'
 type: 'feature'
 created: '2026-12-08'
-status: 'in-progress'
+status: 'in-review'
 baseline_commit: '5758173'
 route: 'dispatch'
 review_loop_iteration: 0
@@ -42,6 +42,7 @@ context:
 - **Vedtak 4 (Thobias, 2026-12-08):** et gammelt skjema stopper oppstarten. Utvikleren sletter fila selv.
 - **Vedtak 5 (Thobias, 2026-12-08):** feiler hentingen av antallet, vises ingen linje og ingen feilmelding.
 - **Vedtak 6 (Thobias, 2026-12-08):** skjermbildene `bom-tre` (med panelet åpent), `mps-og-lager` og `tilbakestill-dialog` tas i denne storyen, fra Thobias sitt skjermopptak i full skjerm mens appen kjører for testplanen.
+- **Vedtak 7 (Thobias, 2026-12-08, fra kodegjennomgangen, nr. 15):** linjen leses ikke opp av skjermleseren når den kommer. «✓ Lagret.» sier allerede fra om lagringen, og linjen nås med Tab.
 
 **Never:**
 - Ingen migrering og ingen automatisk sletting av databasefila (AD-5).
@@ -93,25 +94,52 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `backend/src/rbe/db/models.py`, `seed.py` -- kolonnene med CHECK, telleren 0 i `insert_input` -- AD-6.
-- [ ] `backend/src/rbe/db/schema_check.py` (ny), `seed.py` -- sjekken av gammel databasefil (vedtak 4) -- AD-5.
-- [ ] `backend/src/rbe/db/repository.py` og de fire ruterne for inndata -- økningen etter `flush()` -- AD-6.
-- [ ] `backend/src/rbe/api/mrp_runs.py` `backend/src/rbe/api/pending_changes.py` (ny), `main.py`, `testdata/pending-changes-keys.json` -- vedtak 1 -- AD-6.
-- [ ] `backend/tests/api/test_pending_changes.py` -- radene for backend, vakttesten for økningen og vakttesten for `TABLES_TO_CLEAR`.
-- [ ] `backend/tests/db/test_schema_check.py` (ny) -- gammel fil uten kolonnen, uten CHECK, og ny fil.
-- [ ] `frontend/src/api/` og en hook for antallet, `frontend/src/mrp/PendingLine.tsx` (ny) -- linjen og statuslinjen -- UX-DR16.
-- [ ] `PlanPage.tsx`, `BomPage.tsx`, `RunPanel.tsx` og testene deres -- radene for frontend med stubbet `fetch`.
-- [ ] `docs/testplan.md` -- UJ-1 til og med linjen: flytt byggenr. 2, se linjen, kjør fra linjen, se statuslinjen på `/forslag` før kjøring. Og steget for gammel databasefil.
-- [ ] `docs/media/` -- skjermbildene etter vedtak 6, beskåret, uten cursor og komprimert.
-- [ ] `README.md` -- under «Feilsøking»: meldingen om gammelt skjema og at fila slettes.
-- [ ] `ARCHITECTURE-SPINE.md` -- AD-6: kolonnene, ruten for antallet og sjekken av skjemaet.
-- [ ] `deferred-work.md` -- punktene fra 1.3, 4.1 og 4.3 markeres som løst.
+- [x] `backend/src/rbe/db/models.py`, `seed.py` -- kolonnene med CHECK, telleren 0 i `insert_input` -- AD-6.
+- [x] `backend/src/rbe/db/schema_check.py` (ny), `seed.py` -- sjekken av gammel databasefil (vedtak 4) -- AD-5.
+- [x] `backend/src/rbe/db/repository.py` og de fire ruterne for inndata -- økningen etter `flush()` -- AD-6.
+- [x] `backend/src/rbe/api/mrp_runs.py`, `backend/src/rbe/api/pending_changes.py` (ny), `main.py`, `testdata/pending-changes-keys.json` -- vedtak 1 -- AD-6.
+- [x] `backend/tests/api/test_pending_changes.py` -- radene for backend, vakttesten for økningen og vakttesten for `TABLES_TO_CLEAR`.
+- [x] `backend/tests/db/test_schema_check.py` (ny) -- gammel fil uten kolonnen, uten CHECK, og ny fil.
+- [x] `frontend/src/api/` og en hook for antallet, `frontend/src/mrp/PendingLine.tsx` (ny) -- linjen og statuslinjen -- UX-DR16.
+- [x] `PlanPage.tsx`, `BomPage.tsx`, `RunPanel.tsx` og testene deres -- radene for frontend med stubbet `fetch`.
+- [x] `docs/testplan.md` -- UJ-1 til og med linjen: flytt byggenr. 2, se linjen, kjør fra linjen, se statuslinjen på `/forslag` før kjøring. Og steget for gammel databasefil.
+- [x] `docs/media/` -- skjermbildene etter vedtak 6, beskåret, uten cursor og komprimert.
+- [x] `README.md` -- under «Feilsøking»: meldingen om gammelt skjema og at fila slettes.
+- [x] `ARCHITECTURE-SPINE.md` -- AD-6: kolonnene, ruten for antallet og sjekken av skjemaet.
+- [x] `deferred-work.md` -- punktene fra 1.3, 4.1 og 4.3 markeres som løst.
 
 **Acceptance Criteria:** matrisen over. Felles krav (tester, Biome, Ruff, rutetest) står i `epics.md` under «Felles for alle stories».
 
 ## Spec Change Log
 
+- **2026-12-08, kodegjennomgangen nr. 5:** skjemasjekken kjører før `create_all`, ikke etter som regelen «Sjekk av gammel databasefil» sier, og hopper over tabeller som ikke finnes ennå. Da er en gammel fil helt urørt når oppstarten stopper (vedtak 4). Regelen er ellers uendret.
+
 ## Review Triage Log
+
+**Kodegjennomgang (2026-12-08, fire lag: Blind Hunter (BH), Edge Case Hunter (EC), Verification Gap (VG) og Acceptance Auditor (AA)).** Diff `550d205..bff36d5`. AA fant ingen brudd på matrisen, Always/Never eller vedtak 1–6. Én sak krevde et valg fra Thobias (nr. 15, vedtak 7). Thobias valgte å rette alle 13 som var vurdert som patch.
+
+| # | Lag | Funn | Vurdering | Utfall |
+|---|---|---|---|---|
+| 1 | EC, AA | De to «Kjør MRP» på `/plan` har hver sin vakt mot dobbelttrykk. Trykk øverst og så i linjen mens kjøringen pågår, gir to `POST /api/mrp-runs` og to like kjøringer, som epic 5 vil sammenligne | middels | patch: én felles vakt og `aria-disabled` i `useRunFeedback`, rettet i `cf2f19a` |
+| 2 | EC, BH | `bump_input_revision` sjekker ikke at raden i `planning_settings` finnes | lav | Avvist: seed og tilbakestilling legger alltid inn raden i samme transaksjon, så tilstanden kan ikke nås. Vakten gir mer kode for en tilstand som ikke finnes |
+| 3 | EC, BH | Skjemasjekken sammenligner bare navn, men docstringen og AD-6 sier at den «fanger også neste skjemaendring». Endret CHECK-uttrykk, type, `NOT NULL` eller en kolonne som er fjernet fra modellene, fanges ikke | lav | patch: teksten sier hva sjekken fanger (kolonner og CHECK-navn som mangler), rettet i `cf2f19a` |
+| 4 | EC | `_rebuild` i `test_schema_check.py` gir nytt navn til `items`, og SQLite 3.53 skriver da om fremmednøklene i andre tabeller til `items_ny`, så testfila ikke ligner en ekte gammel fil | lav | patch: `PRAGMA legacy_alter_table=ON` før omdøpingen, rettet i `cf2f19a` |
+| 5 | EC | `create_all` kjører før skjemasjekken og kan legge til tabeller som mangler i en gammel fil, selv om docstringen sier «før noe skrives» | lav | patch: sjekken kjører før `create_all` og hopper over tabeller som ikke finnes ennå, rettet i `cf2f19a` |
+| 6 | VG, AA, BH | `MrpPage.test.tsx` svarer ikke på `/api/pending-changes`, så statuslinjen på `/mrp` er ikke testet. Raden «Henting feiler» er heller ikke testet på en resultatside | lav | patch: `servePending` i `MrpPage.test.tsx`, test av statuslinjen der, og feil ved henting på `/forslag`, rettet i `cf2f19a` |
+| 7 | VG | Ingen test for at `getPendingChanges` avviser et svar uten heltall ≥ 0 | lav | patch, rettet i `cf2f19a` |
+| 8 | VG | Ingen test for at et eldre svar i `usePendingChanges` forkastes når et nyere har kommet | lav | patch, rettet i `cf2f19a` |
+| 9 | AA | Ingen test for at antallet hentes på nytt etter sletting på `/plan` | lav | patch, rettet i `cf2f19a` |
+| 10 | AA | `test_ad6_rejected_change_leaves_revision` gir bare én av 404 og 422 per rute | false | `input_snapshot` har med `planning_settings`, så de eksisterende 404- og 422-testene i `test_validation.py`, `test_mps.py`, `test_bom_edit.py` med flere sjekker nå også telleren |
+| 11 | AA | `NOT_INPUT` lister `login` og `logout` og ikke prefikset `/api/auth/*` | false | Strengere enn specen: en ny rute under `/api/auth` må tas stilling til. AD-6 beskriver lista slik |
+| 12 | BH | Steg 10 i testplanen bruker en fil bare Claude har, så andre kan ikke gjenta det | lav | patch: oppskrift for å lage en gammel fil fra commit `5758173`, rettet i `cf2f19a` |
+| 13 | BH | `pending_changes()` kan bli negativ hvis en kjøring har høyere revisjon enn telleren | lav | Avvist: tilbakestilling sletter kjøringene når telleren blir 0, og telleren går aldri ned ellers, så det krever en endring for hånd i databasen |
+| 14 | BH | Ingen test for at telleren rulles tilbake når ruten feiler etter økningen | lav | patch, rettet i `cf2f19a` |
+| 15 | BH | Linjen ligger utenfor `aria-live`, så skjermleseren sier ikke fra når den kommer etter en lagring | lav | Vedtak 7 (Thobias): ikke lest opp. Testen «ligger ikke i en live-region» i `PendingLine.test.tsx` låser det |
+| 16 | BH | `/plan` har to knapper med samme navn «Kjør MRP», og i en liste over knapper kan de ikke skilles | lav | patch: den lille knappen får `aria-describedby` til teksten i linjen (vedtak 3 beholdes), rettet i `cf2f19a` |
+| 17 | BH | Antallet hentes ikke på nytt når fanen får fokus, så en annen fane kan vise for lavt antall | lav | Avvist: én planlegger i v1, og lyttere på `focus` gir mer kode for et tilfelle som sjelden oppstår |
+| 18 | BH | `servePending` kjenner bare igjen adresser som tekst | false | `apiFetch` sender alltid relative adresser som tekst |
+| 19 | BH | README forklarer ikke linjen eller at en lagring med samme verdi telles | lav | Avvist: README beskriver oppstart og feilsøking, ikke skjermbildene. Steg 3 i testplanen og AD-6 forklarer vedtak 2 |
+| 20 | BH | `PendingLine.test.tsx` sjekker hele `className` | lav | patch: sjekk `classList.contains`, rettet i `cf2f19a` |
 
 ## Verification
 
