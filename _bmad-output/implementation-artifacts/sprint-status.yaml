@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-24-2026 15:36
-last_updated: 12-08-2026 10:50
+last_updated: 12-08-2026 11:25
 project: Red Ball Express
 project_key: NOKEY
 tracking_system: file-system
@@ -60,14 +60,14 @@ development_status:
   3-4-mrp-tabell-per-vare: done
   epic-3-retrospective: done
 
-  epic-4: in-progress
+  epic-4: done
   4-1-api-for-mps-åpne-ordre-og-lagerbeholdning-med-validering: done
   4-2-skjermbildet-mps-og-lager: done
   4-3-tilbakestill-til-testdata: done
   4-4-bom-tre: done
   4-5-justere-mengde-per-ledetid-og-partiregel: done
-  4-6-linje-om-ikke-kjørte-endringer: review
-  epic-4-retrospective: optional
+  4-6-linje-om-ikke-kjørte-endringer: done
+  epic-4-retrospective: done
 
   epic-5: backlog
   5-1-sammenligning-av-kjøringer-i-kjernen: backlog
@@ -167,7 +167,7 @@ action_items:
     action: "Les både beskrivelse og kommentarer i en PR før det sies noe om status
       eller observasjoner (P7)"
     owner: "Claude"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-2-retro-2026-11-28.md"
   - id: "epic-3-retro-item-14-test-kontrakten-mellom-backend-og-fronte"
     epic: 3
@@ -204,5 +204,37 @@ action_items:
     action: "Start backend og frontend selv før Thobias skal gjennomføre stegene i
       testplanen i nettleseren (P6)"
     owner: "Claude"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-3-retro-2026-12-03.md"
+  - id: "epic-4-retro-item-19-rydd-opp-etter-grensene-mellom-storiene"
+    epic: 4
+    action: "Rydd opp etter grensene mellom storiene i frontend: lås tilbakestillingen
+      mens en kjøring pågår uten å miste vakten, flytt fokus før linjen med Kjør MRP
+      forsvinner, la panelet sende bare endrede felt eller vente på treet, generasjonsteller
+      i load på /bom og loadAll og reload på /plan, og behold FOQ-kvantumet (R1–R4,
+      R7, V4)"
+    owner: "Claude"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-4-retro-2026-12-08.md"
+  - id: "epic-4-retro-item-20-las-kontraktene-og-testene"
+    epic: 4
+    action: "Lås kontraktene og testene: mps-lines-keys.json og scheduled-receipts-keys.json
+      fra begge ender, bom_line_edit i bom-keys.json, scenario D gjennom API-et, og
+      422 med to feltfeil i stubben for rotnoden i BomPage.test.tsx (R9–R12)"
+    owner: "Claude"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-4-retro-2026-12-08.md"
+  - id: "epic-4-retro-item-21-ta-inn-i-specen-for-5-2-at-antallet"
+    epic: 4
+    action: "Ta inn i specen for 5.2 at antallet ikke-kjørte endringer settes til
+      0 når en kjøring lykkes, sammen med tiltak 16 (R5)"
+    owner: "Claude"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-4-retro-2026-12-08.md"
+  - id: "epic-4-retro-item-22-stopp-hele-prosesstreet"
+    epic: 4
+    action: "Stopp hele prosesstreet når serverne stoppes etter testingen, og sjekk
+      at port 8000 og 5173 er ledige, med en fast fremgangsmåte (P4)"
+    owner: "Claude"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-4-retro-2026-12-08.md"
