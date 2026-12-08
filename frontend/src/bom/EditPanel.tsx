@@ -1,8 +1,8 @@
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router";
 import {
+  type BomLineBody,
   type BomLineEdit,
-  type ItemDataBody,
   patchBomLine,
   patchItemData,
 } from "../api/bom";
@@ -33,6 +33,7 @@ type Values = {
 };
 
 const SAVED = "✓ Lagret.";
+export const NO_CHANGES = "Ingen endringer å lagre.";
 
 function initialValues(node: TreeNode): Values {
   return {
@@ -60,7 +61,9 @@ function savedValues(saved: BomLineEdit | Item, previous: Values): Values {
  * mengde per på linjen fra forelderen, og «Varedata» har ledetid, partiregel og kvantum, som
  * gjelder varen overalt. Rotnoden har ingen linje og viser bare varedataene (vedtak 8).
  *
- * «Lagre» sender alt i ett kall (vedtak 1). Etter lagring blir panelet stående med «✓ Lagret.»,
+ * «Lagre» sender i ett kall bare feltene som er endret siden panelet åpnet eller siste lagring
+ * (vedtak 1 i tiltak 19), så et panel som er åpnet fra et gammelt tre, ikke skriver gamle
+ * varedata tilbake. Uten endringer sendes ikke noe kall (vedtak 2 i tiltak 19). Etter lagring blir panelet stående med «✓ Lagret.»,
  * og fokus går til «Lagre» (vedtak 6). En feil med `loc` på et felt står under feltet, og fokus
  * går til første felt med feil. Andre feil står i en feillinje. Verdiene beholdes. Esc og
  * «Avbryt» lukker uten kall. Siden gir panelet `key` etter noden, så ulagrede endringer
@@ -76,6 +79,8 @@ export function EditPanel({
 }: EditPanelProps) {
   const item = node.item;
   const [values, setValues] = useState<Values>(() => initialValues(node));
+  // Verdiene ved åpning, eller det backend svarte ved siste lagring. Bare avvik fra dem sendes.
+  const [baseline, setBaseline] = useState<Values>(values);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [panelError, setPanelError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -115,33 +120,51 @@ export function EditPanel({
     if (focusRequest) document.getElementById(focusRequest.id)?.focus();
   }, [focusRequest]);
 
-  function itemData(): ItemDataBody {
-    const quantity = values.lot_quantity.trim();
-    return {
-      lead_time_weeks: intInput(values.lead_time_weeks),
-      lot_rule: values.lot_rule,
-      lot_quantity:
-        values.lot_rule === "FOQ" && quantity !== ""
-          ? intInput(values.lot_quantity)
-          : null,
-    };
+  /**
+   * Feltene som er endret. Regel og kvantum sendes sammen, fordi backend krever regelen når
+   * kvantumet sendes. `lot_quantity` er `null` ved L4L og ved FOQ med tomt felt, så backend
+   * gir meldingen.
+   */
+  function changes(): Partial<BomLineBody> {
+    const body: Partial<BomLineBody> = {};
+    if (parent && values.qty_per !== baseline.qty_per)
+      body.qty_per = intInput(values.qty_per);
+    if (values.lead_time_weeks !== baseline.lead_time_weeks)
+      body.lead_time_weeks = intInput(values.lead_time_weeks);
+    const foq = values.lot_rule === "FOQ";
+    if (
+      values.lot_rule !== baseline.lot_rule ||
+      (foq && values.lot_quantity !== baseline.lot_quantity)
+    ) {
+      const quantity = values.lot_quantity.trim();
+      body.lot_rule = values.lot_rule;
+      body.lot_quantity =
+        foq && quantity !== "" ? intInput(values.lot_quantity) : null;
+    }
+    return body;
   }
 
   async function save() {
     if (savingRef.current) return;
+    const body = changes();
+    if (Object.keys(body).length === 0) {
+      setFieldErrors({});
+      setPanelError(null);
+      confirm(NO_CHANGES);
+      return;
+    }
     savingRef.current = true;
     setSaving(true);
     try {
       const saved = parent
-        ? await patchBomLine(parent.item.id, item.id, {
-            qty_per: intInput(values.qty_per),
-            ...itemData(),
-          })
-        : await patchItemData(item.id, itemData());
+        ? await patchBomLine(parent.item.id, item.id, body)
+        : await patchItemData(item.id, body);
       // Treet hentes på nytt også når panelet er byttet til en annen node under lagringen.
       onSaved();
       if (!mounted.current) return;
-      setValues((previous) => savedValues(saved, previous));
+      const next = savedValues(saved, values);
+      setValues(next);
+      setBaseline(next);
       setFieldErrors({});
       setPanelError(null);
       confirm(SAVED);

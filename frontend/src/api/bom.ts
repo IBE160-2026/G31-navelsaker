@@ -51,18 +51,24 @@ export type BomLineBody = ItemDataBody & { qty_per: IntInput };
 /** Svaret fra `PATCH /api/bom-lines`: linjen og barnet i formen fra `GET /api/bom`. */
 export type BomLineEdit = { line: BomLine; item: BomItem };
 
-/** Mengde per og varedataene for barnet i ett kall og én transaksjon (vedtak 1). */
+/**
+ * Mengde per og varedataene for barnet i ett kall og én transaksjon (vedtak 1). Panelet sender
+ * bare feltene som er endret (vedtak 1 i tiltak 19).
+ */
 export function patchBomLine(
   parent: string,
   child: string,
-  body: BomLineBody,
+  body: Partial<BomLineBody>,
 ): Promise<BomLineEdit> {
   const path = `/api/bom-lines/${encodeURIComponent(parent)}/${encodeURIComponent(child)}`;
   return apiFetch<BomLineEdit>(path, { method: "PATCH", body });
 }
 
 /** Varedataene for en vare uten BOM-linje over seg, altså rotnoden (vedtak 1). */
-export function patchItemData(id: string, body: ItemDataBody): Promise<Item> {
+export function patchItemData(
+  id: string,
+  body: Partial<ItemDataBody>,
+): Promise<Item> {
   return apiFetch<Item>(`/api/items/${encodeURIComponent(id)}`, {
     method: "PATCH",
     body,
