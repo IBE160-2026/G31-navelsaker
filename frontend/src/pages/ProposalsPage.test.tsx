@@ -642,6 +642,17 @@ describe("UX-DR16: statuslinjen om endrede inndata (story 4.6)", () => {
     expect(pending.fetches).toBe(2);
   });
 
+  it("vises ikke når hentingen av antallet feiler, og ingen feilmelding (vedtak 5)", async () => {
+    stubApi({ [LATEST]: () => json(200, scenarioARun(1)) });
+    pending.count = 2;
+    pending.fail = true;
+    renderPage();
+    await screen.findByText(/^Siste kjøring:/);
+    await waitFor(() => expect(pending.fetches).toBe(1));
+    expect(screen.queryByText(STALE)).toBeNull();
+    expect(document.querySelector(".error-banner")).toBeNull();
+  });
+
   it("vises ikke uten kjøring, og ikke uten endringer", async () => {
     stubApi({ [LATEST]: () => json(200, null) });
     pending.count = 3;

@@ -18,6 +18,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 
+import rbe.api.mps_lines
 from rbe.api.reset import TABLES_TO_CLEAR
 from rbe.db.models import Base, UserRow
 from tests.api.support import input_snapshot
@@ -277,3 +278,20 @@ def test_ad6_keys_match_contract(logged_in_client: TestClient, fixture_dir: Path
 
 def test_ad6_pending_changes_requires_login(client: TestClient) -> None:
     assert client.get(PENDING).status_code == 401
+
+
+def test_ad6_failure_after_bump_rolls_back_change_and_revision(
+    logged_in_client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Feiler ruten etter økningen, rulles både endringen og telleren tilbake (NFR-5)."""
+    before = input_snapshot(logged_in_client)
+
+    def fail(*args: object, **kwargs: object) -> None:
+        raise RuntimeError("simulert feil etter økningen")
+
+    monkeypatch.setattr(rbe.api.mps_lines.logger, "info", fail)
+    with pytest.raises(RuntimeError, match="simulert feil"):
+        _move_hull_2(logged_in_client)
+
+    assert input_snapshot(logged_in_client) == before
+    assert _revision(logged_in_client) == 0

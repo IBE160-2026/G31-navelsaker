@@ -35,6 +35,8 @@ def _rebuild(db_file: Path, table: str, create_sql: str) -> None:
     """Bygg ``table`` om med ``create_sql`` og behold radene i de kolonnene som er med."""
     connection = sqlite3.connect(db_file)
     try:
+        # Ellers skriver SQLite om fremmednøklene i andre tabeller til ``{table}_ny``.
+        connection.execute("PRAGMA legacy_alter_table=ON")
         connection.execute(f"ALTER TABLE {table} RENAME TO {table}_ny")
         connection.execute(create_sql)
         columns = [row[1] for row in connection.execute(f"PRAGMA table_info({table})")]
@@ -113,3 +115,44 @@ def test_ad5_outdated_file_is_left_untouched(db_file: Path) -> None:
         _start()
 
     assert db_file.read_bytes() == before
+
+
+def test_ad5_rebuilt_file_keeps_foreign_keys_to_items(db_file: Path) -> None:
+    """Testfila ligner en ekte fil fra før 4.1: de andre tabellene peker fortsatt på ``items``."""
+    _start()
+    _rebuild(
+        db_file,
+        "items",
+        "CREATE TABLE items (id VARCHAR PRIMARY KEY, name VARCHAR NOT NULL, "
+        "source VARCHAR NOT NULL, unit VARCHAR NOT NULL, lead_time_weeks INTEGER NOT NULL, "
+        "on_hand INTEGER NOT NULL, safety_stock INTEGER NOT NULL, lot_rule VARCHAR NOT NULL, "
+        "lot_quantity INTEGER)",
+    )
+    connection = sqlite3.connect(db_file)
+    try:
+        tables = {row[2] for row in connection.execute("PRAGMA foreign_key_list(bom_lines)")}
+    finally:
+        connection.close()
+    assert tables == {"items"}
+
+
+def test_ad5_missing_table_is_not_created_before_the_check(db_file: Path) -> None:
+    """Sjekken kjører før ``create_all``: en gammel fil får ikke nye tabeller før den stopper."""
+    _start()
+    _make_pre_4_6(db_file)
+    connection = sqlite3.connect(db_file)
+    try:
+        connection.execute("DROP TABLE users")
+        connection.commit()
+    finally:
+        connection.close()
+
+    with pytest.raises(OutdatedSchemaError):
+        _start()
+
+    connection = sqlite3.connect(db_file)
+    try:
+        names = {row[0] for row in connection.execute("SELECT name FROM sqlite_master")}
+    finally:
+        connection.close()
+    assert "users" not in names

@@ -113,14 +113,15 @@ def ensure_demo_user(session: Session, settings: Settings) -> str:
 
 
 def startup(engine: Engine, settings: Settings) -> None:
-    """Kjør oppstarten i fast rekkefølge: fasitsjekk, tabeller, skjemasjekk, seed og demobruker.
+    """Kjør oppstarten i fast rekkefølge: fasitsjekk, skjemasjekk, tabeller, seed og demobruker.
 
     Mappa til SQLite-fila er allerede opprettet av ``make_engine``. En fil med eldre skjema
-    stopper oppstarten med ``OutdatedSchemaError`` før noe skrives (story 4.6, vedtak 4).
+    stopper oppstarten med ``OutdatedSchemaError`` før noe skrives, også før ``create_all``
+    (story 4.6, vedtak 4).
     """
     check_fixture(settings.fixture_path)
-    Base.metadata.create_all(engine)
     check_schema(engine)
+    Base.metadata.create_all(engine)
     sessions = make_sessionmaker(engine)
 
     with sessions.begin() as session:

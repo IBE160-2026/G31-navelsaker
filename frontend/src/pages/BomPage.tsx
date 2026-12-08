@@ -7,8 +7,9 @@ import { LoadError } from "../components/LoadError";
 import { PageTitle } from "../components/PageTitle";
 import { PendingLine } from "../mrp/PendingLine";
 import { errorText } from "../mrp/proposals";
-import { RunMessages, useRunFeedback } from "../mrp/RunPanel";
+import { RunMessages } from "../mrp/RunPanel";
 import { usePendingChanges } from "../mrp/usePendingChanges";
+import { useRunFeedback } from "../mrp/useRunFeedback";
 import "./BomPage.css";
 
 /**
@@ -26,7 +27,7 @@ export function BomPage() {
   );
   const [treeFocus, setTreeFocus] = useState<{ key: string } | null>(null);
   const pending = usePendingChanges();
-  const { runError, confirmation, ...runButton } = useRunFeedback(
+  const { running, run, runError, confirmation } = useRunFeedback(
     pending.reload,
   );
 
@@ -64,7 +65,7 @@ export function BomPage() {
           {bom && <p className="page-header__status">{bomSummary(bom)}</p>}
         </div>
       </div>
-      <PendingLine count={pending.count} {...runButton} />
+      <PendingLine count={pending.count} running={running} onRun={run} />
       <RunMessages error={runError} confirmation={confirmation} />
       {bom ? (
         <>

@@ -860,6 +860,48 @@ describe("UX-DR16: linjen om ikke-kjørte endringer på /plan (story 4.6)", () =
     expect(line()?.textContent).toContain("2 endringer");
   });
 
+  it("vises etter sletting av en rad", async () => {
+    fakeApi();
+    await renderPage();
+    fireEvent.click(button(rowOf("Byggenr. 2"), "Slett"));
+    await act(async () => {
+      fireEvent.click(button(rowOf("Byggenr. 2"), "Ja"));
+    });
+    await screen.findByText(
+      "Du har 1 endring som ikke er tatt med i MRP ennå.",
+    );
+  });
+
+  it("de to «Kjør MRP» deler én vakt: trykk øverst og så i linjen gir ett kall", async () => {
+    const created = deferred<void>();
+    const api = fakeApi({
+      delay: ({ method, path }) =>
+        method === "POST" && path === "/api/mrp-runs"
+          ? created.promise
+          : undefined,
+      override: ({ method, path }) =>
+        method === "POST" && path === "/api/mrp-runs"
+          ? json(201, scenarioARun(1))
+          : undefined,
+    });
+    pending.count = 1;
+    await renderPage();
+    await screen.findByText(LINE);
+    const [top, small] = screen.getAllByRole("button", { name: "Kjør MRP" });
+    fireEvent.click(top);
+    fireEvent.click(small);
+    expect(
+      screen
+        .getAllByRole("button", { name: "Kjører …" })
+        .map((b) => b.getAttribute("aria-disabled")),
+    ).toEqual(["true", "true"]);
+    await act(async () => created.resolve());
+    expect(api.writes()).toEqual([
+      { method: "POST", path: "/api/mrp-runs", body: undefined },
+    ]);
+    await waitFor(() => expect(line()).toBeNull());
+  });
+
   it("forsvinner etter tilbakestilling", async () => {
     fakeApi({
       override: ({ method, path }) =>

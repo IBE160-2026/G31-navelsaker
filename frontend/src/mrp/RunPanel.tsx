@@ -1,47 +1,15 @@
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 import type { MrpRun } from "../api/mrp";
 import { PageTitle } from "../components/PageTitle";
 import { PendingLine } from "./PendingLine";
-import { clockTime, formatRunTime } from "./proposals";
-import { RunMrpButton, type RunMrpButtonProps } from "./RunMrpButton";
+import { formatRunTime } from "./proposals";
+import { RunMrpButton } from "./RunMrpButton";
 import type { LatestRun } from "./useLatestRun";
 import type { PendingChanges } from "./usePendingChanges";
+import { useRunFeedback } from "./useRunFeedback";
 import "./RunPanel.css";
 
 export const STALE_INPUT = "Inndata er endret etter siste kjøring.";
-
-type RunFeedback = RunMrpButtonProps & {
-  /** Feilen fra siste trykk på «Kjør MRP», eller `null`. */
-  runError: string | null;
-  /** «MRP er kjørt kl. HH:MM.» etter siste vellykkede kjøring, eller `null`. */
-  confirmation: string | null;
-};
-
-/**
- * Bekreftelsen og feillinjen for «Kjør MRP» (FR-9, UX-DR8), felles for alle knappene på en
- * side: på `/plan` gir knappen øverst og den i linjen samme tilbakemelding (vedtak 3 i 4.6).
- * `onRun` får den nye kjøringen.
- */
-export function useRunFeedback(onRun: (run: MrpRun) => void): RunFeedback {
-  const [runError, setRunError] = useState<string | null>(null);
-  const [confirmation, setConfirmation] = useState<string | null>(null);
-  return {
-    runError,
-    confirmation,
-    onStart() {
-      setRunError(null);
-      setConfirmation(null);
-    },
-    onSuccess(run: MrpRun) {
-      onRun(run);
-      setConfirmation(`MRP er kjørt kl. ${clockTime(run.created_at)}.`);
-    },
-    onError(message: string | null) {
-      setConfirmation(null);
-      setRunError(message);
-    },
-  };
-}
 
 /** Feillinjen (`assertive`, med «Prøv igjen» når `onRetry` er gitt) og bekreftelsen (`polite`). */
 export function RunMessages({
@@ -112,7 +80,8 @@ export function RunPanel({
     latest.showRun(run);
     pending.reload();
   });
-  const { runError, confirmation, ...button } = feedback;
+  const { runError, confirmation } = feedback;
+  const button = { running: feedback.running, onRun: feedback.run };
 
   const { run } = latest;
   const stale = notice === "status" && run && (pending.count ?? 0) > 0;
