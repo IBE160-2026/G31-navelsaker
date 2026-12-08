@@ -487,13 +487,24 @@ describe("UX-DR13: redigeringspanelet", () => {
     ]);
   });
 
-  it("rotnoden lagres på varen, og tekst og tomt kvantum sendes så backend avgjør", async () => {
-    const calls = stubApi(ok);
+  it("rotnoden lagres på varen, og tekst og tomt kvantum sendes så backend avgjør (vedtak 6 i tiltak 19)", async () => {
+    // Det backend svarer: «to» stopper i lag 1, så lag 2 (kvantumet) sjekkes ikke.
+    const calls = stubApi(() =>
+      json(422, {
+        detail: [
+          {
+            type: "int_type",
+            loc: ["body", "lead_time_weeks"],
+            msg: "Må være et heltall.",
+          },
+        ],
+      }),
+    );
     await openPanel("RBE-000");
     fireEvent.change(field("Ledetid (uker)"), { target: { value: "to" } });
     fireEvent.change(field("Partiregel"), { target: { value: "FOQ" } });
     fireEvent.keyDown(field("Ledetid (uker)"), { key: "Enter" });
-    await screen.findByText("✓ Lagret.");
+    expect(await screen.findByText("Må være et heltall.")).toBeTruthy();
     expect(patches(calls)).toEqual([
       {
         url: "/api/items/RBE-000",
@@ -501,6 +512,45 @@ describe("UX-DR13: redigeringspanelet", () => {
         body: { lead_time_weeks: "to", lot_rule: "FOQ", lot_quantity: null },
       },
     ]);
+    expect(field("Ledetid (uker)").getAttribute("aria-invalid")).toBe("true");
+    expect(field("Kvantum").hasAttribute("aria-invalid")).toBe(false);
+    expect(screen.queryByText("✓ Lagret.")).toBeNull();
+  });
+
+  it("rotnoden med to feltfeil viser meldingen under hvert felt, med fokus i det første (R12, vedtak 6 i tiltak 19)", async () => {
+    stubApi(() =>
+      json(422, {
+        detail: [
+          {
+            type: "value_error",
+            loc: ["body", "lead_time_weeks"],
+            msg: "Ledetid kan ikke være negativ.",
+          },
+          {
+            type: "value_error",
+            loc: ["body", "lot_quantity"],
+            msg: "Kvantum må fylles ut ved FOQ.",
+          },
+        ],
+      }),
+    );
+    await openPanel("RBE-000");
+    fireEvent.change(field("Ledetid (uker)"), { target: { value: "-1" } });
+    fireEvent.change(field("Partiregel"), { target: { value: "FOQ" } });
+    fireEvent.click(screen.getByRole("button", { name: "Lagre" }));
+    const leadMessage = await screen.findByText(
+      "Ledetid kan ikke være negativ.",
+    );
+    const quantityMessage = screen.getByText("Kvantum må fylles ut ved FOQ.");
+    const leadTime = field("Ledetid (uker)");
+    const quantity = field("Kvantum");
+    expect(leadTime.getAttribute("aria-invalid")).toBe("true");
+    expect(leadTime.getAttribute("aria-describedby")).toBe(leadMessage.id);
+    expect(quantity.getAttribute("aria-invalid")).toBe("true");
+    expect(quantity.getAttribute("aria-describedby")).toBe(quantityMessage.id);
+    expect(document.activeElement).toBe(leadTime);
+    expect(leadTime.value).toBe("-1");
+    expect(screen.queryByText("✓ Lagret.")).toBeNull();
   });
 
   it("422 gir meldingen under feltet med rød kant og fokus, og verdiene beholdes (UX-DR15)", async () => {
