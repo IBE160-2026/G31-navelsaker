@@ -1,0 +1,6 @@
+{
+  "description": "Kontrakten mellom backend og frontend for antallet ikke-kjørte endringer (story 4.6, vedtak 1, som tiltak 14 fra retrospektiven av epic 3): nøklene i svaret fra GET /api/pending-changes. Kilden er PendingChangesOut i api/pending_changes.py i backend og typen PendingChanges i api/pendingChanges.ts i frontend. Fila endres bare i samme commit som disse. Backendtesten sjekker et ekte svar mot fila, og frontendtesten sjekker typen.",
+  "pending_changes": [
+    "count"
+  ]
+}

@@ -20,6 +20,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import expected from "../../../testdata/testfartoy-v1/expected.json";
 import type { MrpRun } from "../api/mrp";
+import { pendingStub, servePending } from "../mrp/pending.testutil";
 import { SERVER_ERROR_TEXT } from "../mrp/proposals";
 import { scenarioARun, scenarioDRun } from "../mrp/scenarios.testdata";
 
@@ -53,12 +54,17 @@ function json(status: number, body: unknown): Response {
   });
 }
 
+let pending = pendingStub();
+
 function stubApi(routes: Record<string, Handler>): string[] {
   const calls: string[] = [];
+  pending = pendingStub();
   vi.stubGlobal(
     "fetch",
     vi.fn(async (path: string, init?: RequestInit) => {
       const method = init?.method ?? "GET";
+      const served = servePending(path, pending);
+      if (served) return served;
       calls.push(`${method} ${path}`);
       const handler = routes[path];
       if (!handler) throw new Error(`uventet kall: ${method} ${path}`);
@@ -641,5 +647,28 @@ describe("FR-15, FR-16: varelenkene fra /forslag åpner tabellen", () => {
     });
     await screen.findByRole("region", { name: "MRP-tabell for VIN-920" });
     expect(location()).toBe("/mrp/VIN-920|PUSH");
+  });
+});
+
+describe("UX-DR16: statuslinjen på /mrp (story 4.6)", () => {
+  const STALE = "Inndata er endret etter siste kjøring.";
+
+  it("vises under «Siste kjøring» ved ikke-kjørte endringer, uten linjen med antall, og forsvinner etter kjøring", async () => {
+    stubApi({
+      [LATEST]: () => json(200, scenarioARun(1)),
+      [RUNS]: () => {
+        pending.count = 0;
+        return json(201, scenarioARun(2));
+      },
+    });
+    pending.count = 2;
+    renderAt("/mrp/SEK-110");
+    expect(await screen.findByText(STALE)).toBeTruthy();
+    expect(screen.queryByText(/som ikke er tatt med i MRP/)).toBeNull();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Kjør MRP" }));
+    });
+    await waitFor(() => expect(screen.queryByText(STALE)).toBeNull());
+    expect(pending.fetches).toBe(2);
   });
 });

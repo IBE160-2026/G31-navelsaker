@@ -84,14 +84,14 @@ Stegene som prøves for hånd i nettleseren, står i [den manuelle testplanen](d
 
 - **«Fikk ikke kontakt med serveren. Sjekk at backend kjører, og prøv igjen.»** ved innlogging betyr at frontend ikke når backend på port 8000. Se i terminal 1:
   - Står det ingen server der, er backend ikke startet. Start den og prøv igjen.
-  - Har backend stoppet med en feilmelding, for eksempel «Fant ikke fasitfila» eller «os error 5», må feilen rettes først (se punktene under).
+  - Har backend stoppet med en feilmelding, for eksempel «Fant ikke fasitfila», «har et eldre skjema» eller «os error 5», må feilen rettes først (se punktene under).
   - Kjører backend fra en annen mappe, for eksempel en eldre klone, svarer den i stedet for denne. Stopp den og start backend fra denne mappa.
 - **«Forespørselen kom fra en annen side.» (403)** ved innlogging, utlogging eller «Kjør MRP» betyr at kallet ikke kom fra appens egen side. Backend avviser skrivende kall fra andre sider, også fra en annen port på `localhost` (AD-8). Åpne appen på adressen `npm run dev` skriver (vanligvis http://localhost:5173), så kallene til `/api` går gjennom Vite-proxyen. Et produksjonsbygg eller `vite preview` som kaller port 8000 direkte, vil bli avvist.
 - **Port 5173 er opptatt:** Vite velger da en annen port og skriver adressen i terminalen. Bruk den adressen. Backend må likevel kjøre på port 8000, fordi frontend sender `/api` dit.
 - **Port 8000 er opptatt:** stopp prosessen som bruker porten, fordi frontend alltid sender `/api` til port 8000.
 - **Tilbake til testdataene:** trykk «Tilbakestill til testdata …» nederst på «MPS og lager». Alle inndata settes tilbake til testfartøyet, og kjøringene slettes. Brukerne beholdes.
 - **Ny databasefil:** trengs bare etter en oppdatering som endrer tabellene (punktet under), eller for å fjerne en gammel demobruker etter at `RBE_DEMO_USERNAME` er endret. Stopp backend, slett `backend/data/rbe.db` (eller fila `RBE_DATABASE_URL` peker på) og start backend igjen. Testfartøyet og demobrukeren legges da inn på nytt.
-- **Etter en oppdatering som endrer tabellene** (for eksempel CHECK-begrensningene fra story 4.1): slett databasefila som i punktet over. Backend lager ikke om tabeller som finnes, så en gammel databasefil mangler de nye reglene.
+- **«Databasefila … har et eldre skjema»** ved oppstart betyr at fila er laget av en eldre versjon og mangler kolonner eller regler som tabellene har nå, for eksempel telleren for ikke-kjørte endringer fra story 4.6 eller CHECK-begrensningene fra 4.1. Meldingen sier hva som mangler. Slett fila som i punktet over. Backend lager ikke om tabeller som finnes, og sletter aldri fila selv. Lagrede endringer og kjøringer forsvinner.
 - **«Filename too long» fra git, eller `ModuleNotFoundError` i testene, på Windows:** stien til repoet er for lang for grensen på 260 tegn i Windows. Klon på nytt i en kort mappe utenfor OneDrive, for eksempel `C:\dev`.
 - **«os error 5» (tilgang nektet) på Windows:** noen maskiner nekter å kjøre de kjørbare filene uv lager (`Failed to spawn … os error 5`). Kommandoene over bruker `python -m …`, så de virker selv om `pytest.exe` og `fastapi.exe` er sperret. Gjelder sperren også selve Python i `backend/.venv`, lag `.venv` med Pythons egen `venv` før `uv sync`. I PowerShell, i `backend/`:
 

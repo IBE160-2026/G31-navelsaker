@@ -11,6 +11,7 @@ import {
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Item, MpsLine, ScheduledReceipt } from "../api/plan";
+import { pendingStub, servePending } from "../mrp/pending.testutil";
 import { SERVER_ERROR_TEXT } from "../mrp/proposals";
 import { scenarioARun } from "../mrp/scenarios.testdata";
 import { stubDialog } from "../plan/dialog.testutil";
@@ -35,6 +36,15 @@ function invalid(...errors: [string, string][]): Response {
       msg,
     })),
   });
+}
+
+let pending = pendingStub();
+
+/** Teller som backend (AD-6): +1 per vellykket lagring, 0 etter kjøring og tilbakestilling. */
+function countRevision({ method, path }: Call, response: Response) {
+  if (method === "GET" || !response.ok) return;
+  if (path === "/api/mrp-runs" || path === "/api/reset") pending.count = 0;
+  else pending.count++;
 }
 
 /**
@@ -70,6 +80,7 @@ function fakeApi(
   ];
   let nextId = 10;
   const calls: Call[] = [];
+  pending = pendingStub();
 
   function handle({ method, path, body }: Call): Response {
     const [, , resource, id] = path.split("/");
@@ -111,6 +122,8 @@ function fakeApi(
   vi.stubGlobal(
     "fetch",
     vi.fn(async (path: string, init?: RequestInit) => {
+      const served = servePending(path, pending);
+      if (served) return served;
       const call = {
         method: init?.method ?? "GET",
         path,
@@ -118,7 +131,9 @@ function fakeApi(
       };
       calls.push(call);
       await options.delay?.(call);
-      return options.override?.(call) ?? handle(call);
+      const response = options.override?.(call) ?? handle(call);
+      countRevision(call, response);
+      return response;
     }),
   );
   /** De skrivende kallene, med metode, sti og kropp. */
@@ -789,5 +804,129 @@ describe("FR-3: tilbakestilling på /plan (story 4.3)", () => {
       "/api/mrp-runs/latest",
       "/api/scheduled-receipts",
     ]);
+  });
+});
+
+describe("UX-DR16: linjen om ikke-kjørte endringer på /plan (story 4.6)", () => {
+  const LINE = /som ikke er tatt med i MRP ennå\./;
+  const line = () => document.querySelector<HTMLElement>(".pending-line");
+
+  it("vises etter en lagring, teller opp, og «Kjør MRP» i linjen fjerner den med bekreftelsen øverst", async () => {
+    fakeApi({
+      override: ({ method, path }) =>
+        method === "POST" && path === "/api/mrp-runs"
+          ? json(201, scenarioARun(1))
+          : undefined,
+    });
+    await renderPage();
+    expect(line()).toBeNull();
+
+    fireEvent.click(button(rowOf("Byggenr. 2"), "Endre"));
+    type("Leveringsuke for byggenr. 2", "14");
+    await press("Leveringsuke for byggenr. 2", "Enter");
+    await screen.findByText(
+      "Du har 1 endring som ikke er tatt med i MRP ennå.",
+    );
+
+    fireEvent.click(button(rowOf("Byggenr. 1"), "Endre"));
+    type("Leveringsuke for byggenr. 1", "11");
+    await press("Leveringsuke for byggenr. 1", "Enter");
+    await screen.findByText(
+      "Du har 2 endringer som ikke er tatt med i MRP ennå.",
+    );
+
+    await act(async () => {
+      fireEvent.click(button(line() as HTMLElement, "Kjør MRP"));
+    });
+    await waitFor(() => expect(line()).toBeNull());
+    expect(screen.getByText(/^MRP er kjørt kl\./)).toBeTruthy();
+    expect(screen.getByText(/^Siste kjøring:/)).toBeTruthy();
+  });
+
+  it("står ved feil på kjøringen fra linjen, med feillinjen øverst", async () => {
+    fakeApi({
+      override: ({ method, path }) =>
+        method === "POST" && path === "/api/mrp-runs"
+          ? json(500, { detail: "Intern feil" })
+          : undefined,
+    });
+    pending.count = 2;
+    await renderPage();
+    await screen.findByText(LINE);
+    await act(async () => {
+      fireEvent.click(button(line() as HTMLElement, "Kjør MRP"));
+    });
+    expect(screen.getByText(SERVER_ERROR_TEXT)).toBeTruthy();
+    expect(line()?.textContent).toContain("2 endringer");
+  });
+
+  it("vises etter sletting av en rad", async () => {
+    fakeApi();
+    await renderPage();
+    fireEvent.click(button(rowOf("Byggenr. 2"), "Slett"));
+    await act(async () => {
+      fireEvent.click(button(rowOf("Byggenr. 2"), "Ja"));
+    });
+    await screen.findByText(
+      "Du har 1 endring som ikke er tatt med i MRP ennå.",
+    );
+  });
+
+  it("de to «Kjør MRP» deler én vakt: trykk øverst og så i linjen gir ett kall", async () => {
+    const created = deferred<void>();
+    const api = fakeApi({
+      delay: ({ method, path }) =>
+        method === "POST" && path === "/api/mrp-runs"
+          ? created.promise
+          : undefined,
+      override: ({ method, path }) =>
+        method === "POST" && path === "/api/mrp-runs"
+          ? json(201, scenarioARun(1))
+          : undefined,
+    });
+    pending.count = 1;
+    await renderPage();
+    await screen.findByText(LINE);
+    const [top, small] = screen.getAllByRole("button", { name: "Kjør MRP" });
+    fireEvent.click(top);
+    fireEvent.click(small);
+    expect(
+      screen
+        .getAllByRole("button", { name: "Kjører …" })
+        .map((b) => b.getAttribute("aria-disabled")),
+    ).toEqual(["true", "true"]);
+    await act(async () => created.resolve());
+    expect(api.writes()).toEqual([
+      { method: "POST", path: "/api/mrp-runs", body: undefined },
+    ]);
+    await waitFor(() => expect(line()).toBeNull());
+  });
+
+  it("forsvinner etter tilbakestilling", async () => {
+    fakeApi({
+      override: ({ method, path }) =>
+        method === "POST" && path === "/api/reset"
+          ? json(204, undefined)
+          : undefined,
+    });
+    pending.count = 3;
+    await renderPage();
+    await screen.findByText(LINE);
+    fireEvent.click(screen.getByRole("button", { name: RESET_OPENER }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Tilbakestill" }));
+    });
+    await waitFor(() => expect(line()).toBeNull());
+  });
+
+  it("vises ikke når hentingen av antallet feiler, og ingen feilmelding (vedtak 5)", async () => {
+    fakeApi();
+    pending.count = 2;
+    pending.fail = true;
+    await renderPage();
+    await waitFor(() => expect(pending.fetches).toBe(1));
+    expect(line()).toBeNull();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(document.querySelector(".error-banner")).toBeNull();
   });
 });

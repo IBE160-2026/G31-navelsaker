@@ -1,11 +1,11 @@
 """Varene: lagerbeholdning og varedata (FR-6, FR-18, FR-8, AD-7).
 
-``PATCH /api/items/{id}`` tar ``on_hand`` (4.1) og varedataene ledetid, partiregel og kvantum
-(4.5). Alle felt er valgfrie, men minst ett må være med (story 4.5, vedtak 4), så ``/plan``
-sender bare ``on_hand`` som før. Varedataene valideres og lagres med ``ItemDataBody``,
-``check_item_data`` og ``apply_item_data``, som ``PATCH /api/bom-lines`` også bruker (vedtak 1).
-``level_zero`` sier hvilke varer hovedplanen kan gjelde (story 4.2, vedtak 1), så frontend ikke
-regner nivåer selv (AD-7). Nøklene i ``ItemOut`` er låst i ``testdata/items-keys.json``
+``PATCH /api/items/{id}`` tar ``on_hand`` (4.1) og varedataene ledetid, partiregel og kvantum (4.5).
+Alle felt er valgfrie, men minst ett må være med (story 4.5, vedtak 4), så ``/plan`` sender bare
+``on_hand`` som før. Varedataene valideres og lagres med ``ItemDataBody``, ``check_item_data`` og
+``apply_item_data``, som ``PATCH /api/bom-lines`` også bruker (vedtak 1). ``level_zero`` sier hvilke
+varer hovedplanen kan gjelde (story 4.2, vedtak 1), så frontend ikke regner nivåer selv (AD-7). Hver
+lagring øker revisjonstelleren (AD-6). Nøklene i ``ItemOut`` er låst i ``testdata/items-keys.json``
 (story 4.5, vedtak 5). Ruteren tas med med ``require_user`` i ``create_app()`` (AD-8).
 """
 
@@ -28,6 +28,7 @@ from rbe.api.validation import (
     omitted,
 )
 from rbe.db.models import ItemRow
+from rbe.db.repository import bump_input_revision
 
 logger = logging.getLogger(__name__)
 
@@ -118,6 +119,7 @@ def patch_item(item_id: str, body: ItemPatch, session: DbSession, user: CurrentU
         row.on_hand = body.on_hand
     apply_item_data(row, body)
     session.flush()
+    bump_input_revision(session)
     logger.info(
         "«%s» endret %s: lager %d, %s.", user.username, item_id, row.on_hand, item_data_text(row)
     )

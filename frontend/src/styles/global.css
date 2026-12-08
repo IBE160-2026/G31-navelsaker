@@ -62,6 +62,14 @@ a {
   cursor: pointer;
 }
 
+/* Den lille «Kjør MRP» i linjen om ikke-kjørte endringer (UX-DR16). */
+.button-primary--small {
+  min-height: 32px;
+  padding: var(--space-1) var(--space-4);
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-small);
+}
+
 .button-primary:disabled {
   opacity: 0.7;
   cursor: default;

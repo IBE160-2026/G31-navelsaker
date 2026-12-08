@@ -14,6 +14,7 @@ from rbe.api import (
     items,
     mps_lines,
     mrp_runs,
+    pending_changes,
     reset,
     scheduled_receipts,
 )
@@ -81,6 +82,7 @@ def create_app() -> FastAPI:
         reset.router,
         bom.router,
         bom_lines.router,
+        pending_changes.router,
     ):
         app.include_router(protected, dependencies=[Depends(require_user)])
     return app

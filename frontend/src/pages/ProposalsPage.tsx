@@ -10,6 +10,7 @@ import {
 } from "../mrp/proposals";
 import { RunContent, RunPanel } from "../mrp/RunPanel";
 import { useLatestRun } from "../mrp/useLatestRun";
+import { usePendingChanges } from "../mrp/usePendingChanges";
 import "./ProposalsPage.css";
 
 const TITLE = "Bestillingsforslag og meldinger";
@@ -20,9 +21,15 @@ const TITLE = "Bestillingsforslag og meldinger";
  */
 export function ProposalsPage() {
   const latest = useLatestRun();
+  const pending = usePendingChanges();
   return (
     <div className="page proposals">
-      <RunPanel title={TITLE} latest={latest} />
+      <RunPanel
+        title={TITLE}
+        latest={latest}
+        pending={pending}
+        notice="status"
+      />
       <RunContent latest={latest}>
         {(run) => (
           <>

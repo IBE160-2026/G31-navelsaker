@@ -89,31 +89,37 @@ class ScheduledReceiptRow(Base):
 
 
 class PlanningSettingsRow(Base):
-    """Én rad med planhorisonten."""
+    """Én rad med planhorisonten og revisjonstelleren for inndataene."""
 
     __tablename__ = "planning_settings"
     __table_args__ = _checks(
         "planning_settings",
         first_week="typeof(first_week) = 'integer' AND first_week = 1",
         horizon_weeks=_whole("horizon_weeks", 1),
+        input_revision=_whole("input_revision", 0),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     first_week: Mapped[int]
     horizon_weeks: Mapped[int]
+    # Øker med 1 for hver lagret endring av inndata, og blir 0 ved tilbakestilling (AD-6).
+    input_revision: Mapped[int]
 
 
 class MrpRunRow(Base):
     """Én MRP-kjøring som uforanderlig øyeblikksbilde (AD-6, FR-9).
 
     ``result_json`` er resultatet i formen fra AD-2, lagret som tekst, så to kjøringer på samme
-    inndata kan sammenlignes tegn for tegn. Raden endres aldri. ``input_revision`` kommer i 4.6.
+    inndata kan sammenlignes tegn for tegn. Raden endres aldri. ``input_revision`` er revisjonen
+    av inndataene kjøringen ble gjort på (story 4.6).
     """
 
     __tablename__ = "mrp_run"
+    __table_args__ = _checks("mrp_run", input_revision=_whole("input_revision", 0))
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     created_at: Mapped[str]  # UTC ISO 8601 med sekunder, f.eks. 2026-11-30T10:15:00+00:00.
+    input_revision: Mapped[int]
     result_json: Mapped[str] = mapped_column(Text)
 
 

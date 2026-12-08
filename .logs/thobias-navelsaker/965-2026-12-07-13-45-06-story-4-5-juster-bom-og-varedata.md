@@ -57,6 +57,7 @@ Spørsmålet om skjermbilder skulle stilles. Serverne skulle startes av Claude p
   - Claude pushet og opprettet PR-en uten å spørre først, til forskjell fra 4.4.
   - Thobias godkjente etter walkthrough og skrev observasjonen selv. Claude la den ordrett inn i PR-beskrivelsen.
   - Observasjonen førte ikke til endringer.
+  - Thobias flettet PR #30 med merge-commit `11228a8` (2026-12-07). 4.5 settes til `done` i spec-commiten for 4.6.
 - **Lukket i `issues.md`:**
   - kontraktfil for `/api/items` (2026-12-04)
   - `bom-keys.json`, `BomItemOut` og `BomItem` i samme commit (2026-12-06)

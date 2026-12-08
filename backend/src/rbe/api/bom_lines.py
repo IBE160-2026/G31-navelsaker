@@ -1,11 +1,11 @@
 """Mengde per på en BOM-linje, med varedataene for barnet i samme kall (FR-18, FR-8, AD-7).
 
-``PATCH /api/bom-lines/{parent}/{child}`` er det redigeringspanelet lagrer med (story 4.5,
-vedtak 1): ``qty_per`` og ledetid, partiregel og kvantum for barnet valideres samlet og lagres
-i én transaksjon, eller avvises uten at noe lagres. Alle felt er valgfrie, men minst ett må være
-med (vedtak 4). Linjen finnes fra før: ingen rute lager eller sletter BOM-linjer i v1, så BOM-en
-kan ikke få sykler. Svaret er linjen og barnet i formen fra ``GET /api/bom``. Ruteren tas med
-med ``require_user`` i ``create_app()`` (AD-8).
+``PATCH /api/bom-lines/{parent}/{child}`` er det redigeringspanelet lagrer med (story 4.5, vedtak
+1): ``qty_per`` og ledetid, partiregel og kvantum for barnet valideres samlet og lagres i én
+transaksjon, eller avvises uten at noe lagres. Lagringen øker revisjonstelleren én gang (AD-6). Alle
+felt er valgfrie, men minst ett må være med (vedtak 4). Linjen finnes fra før: ingen rute lager
+eller sletter BOM-linjer i v1, så BOM-en kan ikke få sykler. Svaret er linjen og barnet i formen fra
+``GET /api/bom``. Ruteren tas med med ``require_user`` i ``create_app()`` (AD-8).
 """
 
 import logging
@@ -24,7 +24,7 @@ from rbe.api.items import (
 )
 from rbe.api.validation import FieldErrors, check_not_empty, check_qty_per, not_found, omitted
 from rbe.db.models import BomLineRow, ItemRow
-from rbe.db.repository import read_input
+from rbe.db.repository import bump_input_revision, read_input
 
 logger = logging.getLogger(__name__)
 
@@ -58,6 +58,7 @@ def patch_bom_line(
     item = session.get_one(ItemRow, child)
     apply_item_data(item, body)
     session.flush()
+    bump_input_revision(session)
     logger.info(
         "«%s» endret %s → %s: mengde per %d, %s.",
         user.username,
