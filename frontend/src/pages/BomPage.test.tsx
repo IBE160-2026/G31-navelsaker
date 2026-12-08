@@ -369,13 +369,23 @@ describe("UX-DR13: redigeringspanelet", () => {
     ).toBeTruthy();
   });
 
-  it("kvantum vises bare ved FOQ, og tomt når regelen byttes tilbake", async () => {
+  it("kvantum vises bare ved FOQ, og er der igjen når regelen byttes tilbake før lagring (R7, tiltak 19e)", async () => {
     stubApi(ok);
     await openPanel("PLT-900", 2);
     fireEvent.change(field("Partiregel"), { target: { value: "L4L" } });
     expect(
       within(panel() as HTMLElement).queryByLabelText("Kvantum"),
     ).toBeNull();
+    fireEvent.change(field("Partiregel"), { target: { value: "FOQ" } });
+    expect(field("Kvantum").value).toBe("25");
+  });
+
+  it("etter lagring med L4L er kvantum tomt når regelen byttes til FOQ (tiltak 19e)", async () => {
+    stubApi(ok);
+    await openPanel("PLT-900", 2);
+    fireEvent.change(field("Partiregel"), { target: { value: "L4L" } });
+    fireEvent.click(screen.getByRole("button", { name: "Lagre" }));
+    await screen.findByText("✓ Lagret.");
     fireEvent.change(field("Partiregel"), { target: { value: "FOQ" } });
     expect(field("Kvantum").value).toBe("");
   });

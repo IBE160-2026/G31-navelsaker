@@ -203,12 +203,12 @@ export function EditPanel({
     }
   }
 
+  /**
+   * Kvantumet blir stående når regelen byttes til L4L, så det er der igjen hvis brukeren
+   * bytter tilbake til FOQ før lagring (R7, tiltak 19e). Ved L4L vises og sendes det ikke.
+   */
   function setValue(field: keyof Values, value: string) {
-    setValues((previous) =>
-      field === "lot_rule" && value !== "FOQ"
-        ? { ...previous, lot_rule: value, lot_quantity: "" }
-        : { ...previous, [field]: value },
-    );
+    setValues((previous) => ({ ...previous, [field]: value }));
   }
 
   function describedBy(field: string): string | undefined {
