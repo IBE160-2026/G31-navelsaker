@@ -1054,3 +1054,52 @@ Legg til én ny oppføring under **Logg** etter en KI-sesjon som endrer kode, te
   - Thobias ba om fakta til observasjonen og refleksjonsnotatet og skrev begge selv. Observasjonen står ordrett i PR #33.
 - **Commit**: `daa5f0f` (spec), `fa69139` (19a), `fb504c8` (19b), `dfac55f` (19c), `91473ff` (19d), `120d9a2` (19e), `7269df5` (20a), `a6e2fe7` (20b), `a174a44` (20c), `ca64438` (20d), `d51ca8f` (retting), pluss dokumentasjonscommiten som inneholder denne oppføringen.
 
+
+## 2026-12-09 — Story 5.1: sammenligning av kjøringer i kjernen
+
+- **Hvorfor**: Første story i epic 5 (FR-17, AD-1, AD-6). Visningen i 5.2 og 5.3 skal markere hva som endret seg siden forrige kjøring, og regelen for hva som er «det samme» forslaget, den samme meldingen og den samme cellen, skal stå ett sted, i kjernen.
+- **Prompt(er)**: Thobias ba Claude starte epic 5 med 5.1:
+  - lese CLAUDE.md, `issues.md`, sesjonslogg 962, retrospektiven av epic 4, tiltakene i sprintstatus og `deferred-work.md`
+  - lage branchen fra `main`, så `fd540b3` blir med i spec-commiten
+  - følge tiltak 17 og 22, og ta tiltak 16 og 21 inn i specen for 5.2
+  - vurdere funn 10 og 11
+  - skrive specen med åpne valg som spørsmål, følge det faste mønsteret, og spørre før push
+
+  Deretter svarte Thobias:
+  - «anbefalingene på alt, også funn 10 og 11»
+  - «Gå gjennom specen»
+  - «Brukte du ikke bmad-walkthough?» og «nei. følg anbefalingene på S6–S8»
+  - «Godkjenn og fortsett», «a, og behold commiten» og «ja, push og opprett PR-en»
+  - `bmad-walkthrough` på PR #34, «neste» to ganger og «godkjent»
+  - «Gi meg informasjon til å skrive observasjonen» og det samme for refleksjonsnotatet, og så skrev han begge selv
+- **Verktøy/modell**: Claude Code (Opus 5.5) med `bmad-build`, `bmad-walkthrough` og `sesjonslogg`. Underagentene:
+  - én kompilerte `epic-5-context.md`
+  - én gikk gjennom specen før godkjenningen
+  - én skrev koden og rettingene
+  - tre gikk gjennom koden (Blind Hunter, Edge Case Hunter og Verification Gap)
+- **Endringer**:
+  - `backend/src/rbe/mrp/compare.py` (ny) med `compare_runs`, eksportert i `__init__.py`.
+  - `backend/tests/mrp/test_compare.py` (ny, 15 tester) og `fasit_run` i `support.py`.
+  - AD-6 i `ARCHITECTURE-SPINE.md` og FR-17 i `prd.md` er presisert: `before` og `after` i cellene, `item` på forslagene, hele meldinger og vedtak 9.
+  - `epic-5-context.md` (ny), specen med vedtak 1–9 og triagelogg, og sprintstatus (5.1 og epic 5 `in-progress`, så 5.1 `review`).
+  - To punkter i `deferred-work.md`: funn 10 og 11 vurderes på nytt i 6.1, og kontraktfil for svaret i 5.2.
+- **Verifisering**:
+  - Backend: 1023 tester består (1008 før), 0 skipped. Ruff er ren.
+  - Tallene i akseptansekriteriene ble regnet ut fra `expected.json` før specen ble skrevet (A→B 11/11, A→C 1/0, A→E 6/4).
+  - Fem vaktprøver: vedtak 9, sorteringen av cellene, `improved`, uke 0 for frigivelser og bare felles varer ble tatt bort én om gangen, og hver gang feilet en test.
+  - A→B og A→C ble også kjørt på kjernens egne resultater i terminalen og ga det samme.
+  - Kodegjennomgangen ga 12 funn: 1 ble vedtak 9, 8 er rettet i `a236ca9`, og 3 er avvist.
+  - Ikke prøvd i nettleser, fordi 5.1 ikke har noen side i appen.
+- **Brukerens styring**:
+  - Thobias valgte anbefalingen på alle de ni spørsmålene. Det var S1–S5 og S6–S8, og funn 1 i kodegjennomgangen, som ble vedtak 9.
+  - Thobias valgte å la specen gå gjennom en egen gjennomgang i stedet for å godkjenne den med en gang. Den fant 12 funn, blant dem tre feil i specen Claude hadde skrevet:
+    - forslagene manglet `item`
+    - raden for tilfellet som bygges i testen, kunne ikke testes
+    - Code Map hevdet at `_exception_key` kunne gjenbrukes, men den kaster `TypeError` på en dict
+  - Thobias spurte om `bmad-walkthrough` var brukt på specen. Den var ikke det: gjennomgangen var valget i `bmad-build`, og walkthroughen hører til PR-en.
+  - Etter vedtak 9 sier `bmad-build` at koden skal tilbakestilles og lages på nytt. Thobias valgte å beholde kode-commiten og rette i rettingscommiten, fordi endringen var på noen få linjer.
+  - Paringen etter plass fulgte FR-17 ord for ord. Regelen var skrevet i UX-steget, og først kodegjennomgangen viste at den gir feil resultat når den første av to like meldinger er løst.
+  - Specen ble på om lag 1 750 tokens, over målet på 1 600, og Thobias godkjente den slik.
+  - Valg Claude tok uten å spørre: diffen til kodegjennomgangen utelot `_bmad-output/implementation-artifacts`, så bare Edge Case Hunter så specen. Triageloggen og statusen i specen ble holdt utenfor rettingscommiten, etter CLAUDE.md og ikke etter `bmad-build`.
+  - Claude spurte før push, som Thobias hadde bedt om. Thobias ba om fakta til observasjonen og refleksjonsnotatet og skrev begge selv. Observasjonen står ordrett i PR #34.
+- **Commit**: `d256a3d` (spec), `465f9a3` (FR-17), `a236ca9` (retting), pluss dokumentasjonscommiten som inneholder denne oppføringen.

@@ -33,6 +33,7 @@ Thobias ba Claude gjøre tiltak 19 og 20 fra retrospektiven av epic 4 i en egen 
   - tiltak 19 og 20 satt til `done` med skriptet
   - triagelogg og vaktprøver i specen
 - **Lukket i `issues.md`:** tiltak 19 og 20 (punktet fra 2026-12-08).
+- **Fletting:** Thobias flettet PR #33 med merge-commit `13c25b4` (2026-12-08).
 
 ### Åpne punkter
 - Et panel fra et gammelt tre sender den gamle partiregelen når bare kvantumet endres, og kan gi feil «Ingen endringer å lagre.» (funn 10, `deferred-work.md`).

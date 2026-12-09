@@ -180,3 +180,8 @@ Jeg valgte anbefalingen på alle syv spørsmålene, og jeg må passe på at det 
 
 *(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*
 
+## 2026-12-09 — Story 5.1: sammenligning av kjøringer i kjernen ([sesjonslogg](../.logs/thobias-navelsaker/961-2026-12-09-14-47-37-story-5-1-sammenligning-av-kjoringer.md))
+
+Regler som ble skrevet tidlig i prosjektet, kan vise seg å ha svakheter først når koden finnes, så planleggingsdokumentene er ikke fasit bare fordi de er eldre. Når jeg velger anbefalingen fra KI-en hver gang, må jeg passe på at det er fordi jeg har vurdert alternativene, og ikke av vane.
+
+*(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*
