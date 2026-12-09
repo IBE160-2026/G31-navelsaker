@@ -91,10 +91,15 @@
 ## Deferred from: code review of spec-tiltak-epic-4-19-20-grenser-og-kontrakter.md (2026-12-08)
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-tiltak-epic-4-19-20-grenser-og-kontrakter.md`
-  summary: Panelet i BOM-treet sammenligner med verdiene det åpnet med (vedtak 1 i tiltak 19). Er treet ikke hentet på nytt etter en lagring, er de gamle. Skrives ledetiden fram og tilbake til den gamle verdien, gir det «Ingen endringer å lagre.» selv om backend har en annen. Endres bare kvantumet ved FOQ, sendes også den gamle regelen, fordi backend krever regel og kvantum sammen (`check_lot_sizing`), og det kan skrive over en L4L som nettopp er lagret. Ta det opp igjen hvis panelet skal bytte startverdiene når et nytt tre kommer, eller hvis backend skal ta kvantum uten regel.
+  summary: Panelet i BOM-treet sammenligner med verdiene det åpnet med (vedtak 1 i tiltak 19). Er treet ikke hentet på nytt etter en lagring, er de gamle. Skrives ledetiden fram og tilbake til den gamle verdien, gir det «Ingen endringer å lagre.» selv om backend har en annen. Endres bare kvantumet ved FOQ, sendes også den gamle regelen, fordi backend krever regel og kvantum sammen (`check_lot_sizing`), og det kan skrive over en L4L som nettopp er lagret. Ta det opp igjen hvis panelet skal bytte startverdiene når et nytt tre kommer, eller hvis backend skal ta kvantum uten regel. *Vurdert 2026-12-09 (Thobias):* hører ikke til epic 5, fordi ingen story der endrer `/bom`. Vurderes på nytt i 6.1.
   evidence: Kodegjennomgangen av tiltak 19 og 20, nr. 10 (blind-hunter og edge-case-hunter). Bare når samme vare står flere steder i treet, og hentingen etter lagringen ikke har kommet eller har feilet.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-tiltak-epic-4-19-20-grenser-og-kontrakter.md`
-  summary: På `/plan` fjerner en vellykket `reload(table)` etter en lagring også en feil fra `loadAll`, selv om de andre tabellene ikke er hentet på nytt. Feilen kan nøkles per tabell hvis det blir et problem.
+  summary: På `/plan` fjerner en vellykket `reload(table)` etter en lagring også en feil fra `loadAll`, selv om de andre tabellene ikke er hentet på nytt. Feilen kan nøkles per tabell hvis det blir et problem. *Vurdert 2026-12-09 (Thobias):* hører ikke til epic 5, fordi ingen story der endrer `/plan`. Vurderes på nytt i 6.1.
   evidence: Kodegjennomgangen av tiltak 19 og 20, nr. 11. Fantes før tiltaket (`setLoadError(null)` i `reload` i `daa5f0f`). De gamle radene står, så ingenting vises feil, men «Prøv igjen» forsvinner.
 
+## Deferred from: Thobias sin gjennomgang av story 5.1 (2026-12-09)
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-5-1-sammenligning-av-kjoringer-i-kjernen.md`
+  summary: Specen for 5.2 må vurdere en kontraktfil for formen på svaret fra `compare_runs` (`planned_orders`, `exceptions` og `cells` med `before`/`after`), sjekket mot et ekte svar fra `GET /api/mrp-runs/latest` i backend og mot typen i frontend, slik `testdata/mrp-run-keys.json` er for kjøringene (tiltak 14).
+  evidence: Thobias sin observasjon i PR #34. I dag er formen bare låst av testene i `backend/tests/mrp/test_compare.py`, så et omdøpt felt fanges ikke av noen test i frontend.

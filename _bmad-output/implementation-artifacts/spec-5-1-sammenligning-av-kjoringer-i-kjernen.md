@@ -2,7 +2,7 @@
 title: 'Story 5.1: Sammenligning av kjøringer i kjernen'
 type: 'feature'
 created: '2026-12-09'
-status: 'ready-for-dev'
+status: 'in-review'
 baseline_commit: 'fd540b33e0f6caf38ed341aafb4eecbf242233b7'
 route: 'dispatch'
 review_loop_iteration: 0
@@ -38,6 +38,7 @@ context:
 - **Vedtak 6 (Thobias, 2026-12-09):** forslag sorteres på (`item`, `receipt_week`). Meldingene i `added` og `resolved`, og `paired` etter `after`, sorteres på (`type`, `item`, `receipt_week` eller 0). Celler sorteres på (`item`, felt i `WEEK_FIELDS`, uke).
 - **Vedtak 7 (Thobias, 2026-12-09):** har en vare ukesarrayer av ulik lengde i de to kjøringene, gir funksjonen `ValueError`.
 - **Vedtak 8 (Thobias, 2026-12-09):** testene for celler sjekker antallet og varene i matrisen, uke 0 i A→C, og `before`/`after` for noen celler lest direkte fra `expected.json`. De gjentar ikke algoritmen felt for felt.
+- **Vedtak 9 (Thobias, 2026-12-09, fra kodegjennomgangen):** meldinger der alle felt er like i begge kjøringene, tas ut før paringen, og resten pares etter `receipt_week`. Forrige har E2 for samme vare med mottak u6 og u10 og siste bare u10: u6 er `resolved`, og u10 er ikke med. Presiseringen av FR-17 og AD-6 føres tilbake der.
 
 **Never:**
 - Ingen endring i `testdata/testfartoy-v1/`, i `run_mrp` eller i fasitfeltene.
@@ -68,9 +69,9 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `backend/src/rbe/mrp/compare.py` (ny), `__init__.py` -- funksjonen etter matrisen og vedtakene -- FR-17, AD-6.
-- [ ] `backend/tests/mrp/test_compare.py` (ny), `support.py` -- én test per rad i matrisen. Forslagene sammenlignes med differansen lest fra `expected.json`.
-- [ ] `ARCHITECTURE-SPINE.md` -- AD-6: funksjonsnavnet, `before`/`after` i cellene (vedtak 2), varer i bare én kjøring (vedtak 5), `item` på forslagene og hele meldingene i svaret.
+- [x] `backend/src/rbe/mrp/compare.py` (ny), `__init__.py` -- funksjonen etter matrisen og vedtakene -- FR-17, AD-6.
+- [x] `backend/tests/mrp/test_compare.py` (ny), `support.py` -- én test per rad i matrisen. Forslagene sammenlignes med differansen lest fra `expected.json`.
+- [x] `ARCHITECTURE-SPINE.md` -- AD-6: funksjonsnavnet, `before`/`after` i cellene (vedtak 2), varer i bare én kjøring (vedtak 5), `item` på forslagene og hele meldingene i svaret.
 
 **Acceptance Criteria:** matrisen over. Felles krav (tester, Ruff) står i `epics.md` under «Felles for alle stories».
 
@@ -79,6 +80,23 @@ context:
 ## Spec Change Log
 
 ## Review Triage Log
+
+**Kodegjennomgang (2026-12-09, tre lag: Blind Hunter (BH), Edge Case Hunter (EC) og Verification Gap (VG)).** Diff `fd540b3..465f9a3` uten `_bmad-output/implementation-artifacts`, så bare EC så specen. Nr. 1 endret innholdet i den godkjente delen (vedtak 9). Skillen sier da at koden skal tilbakestilles og lages på nytt, men Thobias valgte å beholde kode-commiten og rette i rettingscommiten, fordi endringen var på noen få linjer. Alle rettinger er i `a236ca9`.
+
+| # | Lag | Funn | Vurdering | Utfall |
+|---|---|---|---|---|
+| 1 | BH, EC | Meldinger pares etter plass. Er den første av to E2 for samme vare løst, pares den med den som står igjen, og den uendrede meldes som `resolved` | middels | Vedtak 9 (Thobias): like meldinger tas ut før paringen. Presisert i FR-17 og AD-6. Test `A-FR-17-vedtak-9-like-tas-ut` |
+| 2 | BH, VG | Vedtak 5 (vare i bare én kjøring) er ikke testet | lav | patch: `A-FR-17-vare-i-en-kjoring` |
+| 3 | VG | Rekkefølgen på `cells` og på `exceptions.added`/`resolved` er ikke låst av noen test | middels | patch: sortering sjekket i A→B, og `A-D-FR-17-rekkefolge` og `D-A-FR-17-rekkefolge` |
+| 4 | BH | Ingen test viser at `fasit_run` har samme form som `result_to_dict(run_mrp(...))` | lav | patch: `A-FR-17-fasit-run-form` |
+| 5 | EC | `[:3]` i `test_a_to_e` kan sjekke færre enn tre celler uten å feile | lav | patch: lengden sjekkes |
+| 6 | BH | `PAST_DUE_RELEASE` er en kopi av `PastDueRelease.type` | lav | patch |
+| 7 | BH | `_week_values` er annotert `list[int]`, men uke 0 kan være `None` | lav | patch |
+| 8 | BH | AD-6 sier «uke 1 til lengden på arrayet» uten uke 0 | lav | patch: teksten sier uke 0 for de to feltene |
+| 9 | BH | «E1 er alltid `changed`» kan leses som at alle E1-par tas med | lav | patch: «et endret E1-par» |
+| 10 | BH | Antallet celler er skrevet inn som tall, og bare tre celler i A→E sjekkes mot fasiten | false | Avvist: vedtak 8 |
+| 11 | BH | Ulik horisont sjekkes bare for varer i begge kjøringene | false | Avvist: følger vedtak 7, og horisonten kan ikke endres i v1 |
+| 12 | EC | `latest = None` gir `TypeError` | false | Avvist: signaturen krever en kjøring, og 5.2 kaller bare funksjonen når det finnes en |
 
 ## Verification
 
