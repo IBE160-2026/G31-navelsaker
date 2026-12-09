@@ -10,8 +10,7 @@ from itertools import zip_longest
 from typing import Any
 
 from .run import WEEK_FIELDS
-
-PAST_DUE_RELEASE = "PAST_DUE_RELEASE"
+from .types import PastDueRelease
 
 
 def compare_runs(previous: dict[str, Any] | None, latest: dict[str, Any]) -> dict[str, Any]:
@@ -67,7 +66,7 @@ def _order_list(orders: Counter[OrderKey]) -> list[dict[str, Any]]:
     ]
 
 
-# Meldinger: pares på (type, item), i rekkefølge etter receipt_week.
+# Meldinger: like meldinger tas ut (vedtak 9), resten pares på (type, item) etter receipt_week.
 
 
 def _exception_key(exception: dict[str, Any]) -> tuple[str, str, int]:
@@ -83,7 +82,7 @@ def _grouped(exceptions: list[dict[str, Any]]) -> dict[tuple[str, str], list[dic
 
 
 def _direction(before: dict[str, Any], after: dict[str, Any]) -> str:
-    if before["type"] == PAST_DUE_RELEASE:
+    if before["type"] == PastDueRelease.type:
         if after["weeks_past_due"] > before["weeks_past_due"]:
             return "worsened"
         if after["weeks_past_due"] < before["weeks_past_due"]:
@@ -91,11 +90,32 @@ def _direction(before: dict[str, Any], after: dict[str, Any]) -> str:
     return "changed"
 
 
+Frozen = tuple[tuple[str, Any], ...]
+
+
+def _frozen(exception: dict[str, Any]) -> Frozen:
+    return tuple(sorted(exception.items()))
+
+
+def _without(exceptions: list[dict[str, Any]], common: Counter[Frozen]) -> list[dict[str, Any]]:
+    """``exceptions`` uten meldingene i ``common`` (multimengde)."""
+    left = Counter(common)
+    out: list[dict[str, Any]] = []
+    for exception in exceptions:
+        key = _frozen(exception)
+        if left[key] > 0:
+            left[key] -= 1
+        else:
+            out.append(exception)
+    return out
+
+
 def _compare_exceptions(
     previous: list[dict[str, Any]], latest: list[dict[str, Any]]
 ) -> dict[str, list[dict[str, Any]]]:
-    before_groups = _grouped(previous)
-    after_groups = _grouped(latest)
+    common = Counter(map(_frozen, previous)) & Counter(map(_frozen, latest))
+    before_groups = _grouped(_without(previous, common))
+    after_groups = _grouped(_without(latest, common))
     added: list[dict[str, Any]] = []
     resolved: list[dict[str, Any]] = []
     paired: list[dict[str, Any]] = []
@@ -119,7 +139,7 @@ def _compare_exceptions(
 # Celler: (item, field, week), med uke 0 («Før u1») for lager og frigivelser.
 
 
-def _week_values(item: dict[str, Any], field: str) -> list[int]:
+def _week_values(item: dict[str, Any], field: str) -> list[int | None]:
     """Verdiene for uke 0 til horisonten. Uke 0 er ``None`` for felt uten «Før u1»."""
     if field == "projected_on_hand":
         first = item["on_hand"]

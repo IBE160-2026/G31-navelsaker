@@ -11,11 +11,19 @@ from typing import Any
 
 import pytest
 
-from rbe.mrp import compare_runs
+from rbe.fixture import load_input
+from rbe.mrp import (
+    LeadTimeExceedsHorizon,
+    PastDueRelease,
+    compare_runs,
+    result_to_dict,
+    run_mrp,
+)
+from rbe.mrp.run import WEEK_FIELDS
 from tests.mrp.support import fasit_run
 
-E1 = "LEAD_TIME_EXCEEDS_HORIZON"
-E2 = "PAST_DUE_RELEASE"
+E1 = LeadTimeExceedsHorizon.type
+E2 = PastDueRelease.type
 
 
 def _order_keys(orders: list[dict[str, Any]]) -> Counter[tuple[str, int, int, int]]:
@@ -89,6 +97,9 @@ def test_a_to_b(expected: dict[str, Any], input_path: Path, pair: tuple[str, str
     cells = changes["cells"]
     assert len(cells) == 96
     assert all(c["week"] >= 1 for c in cells)  # vedtak 3: MOT-210 u−8 → u−10, samme sum
+    assert cells == sorted(
+        cells, key=lambda c: (c["item"], WEEK_FIELDS.index(c["field"]), c["week"])
+    )
 
 
 @pytest.mark.parametrize("pair", [pytest.param(("A", "C"), id="A-C-FR-17")])
@@ -132,7 +143,9 @@ def test_a_to_e(expected: dict[str, Any], input_path: Path, pair: tuple[str, str
     cells = changes["cells"]
     assert len(cells) == 44
     assert {c["item"] for c in cells} == items
-    for cell in [c for c in cells if c["week"] >= 1][:3]:
+    checked = [c for c in cells if c["week"] >= 1][:3]
+    assert len(checked) == 3
+    for cell in checked:
         index = cell["week"] - 1
         field = cell["field"]
         assert cell["before"] == expected["A"]["items"][cell["item"]][field][index]
@@ -200,3 +213,71 @@ def test_different_horizon(expected: dict[str, Any], input_path: Path, scenario:
     item["gross_requirements"].append(0)
     with pytest.raises(ValueError, match="GIR-220"):
         compare_runs(previous, latest)
+
+
+def _exception_order(exception: dict[str, Any]) -> tuple[str, str, int]:
+    return (exception["type"], exception["item"], exception.get("receipt_week", 0))
+
+
+@pytest.mark.parametrize(
+    "pair",
+    [
+        pytest.param(("A", "D"), id="A-D-FR-17-rekkefolge"),
+        pytest.param(("D", "A"), id="D-A-FR-17-rekkefolge"),
+    ],
+)
+def test_exception_order(expected: dict[str, Any], input_path: Path, pair: tuple[str, str]) -> None:
+    exceptions = compare_runs(*(fasit_run(expected, input_path, s) for s in pair))["exceptions"]
+    listed = exceptions["added"] if pair == ("A", "D") else exceptions["resolved"]
+    assert len(listed) > 1
+    for kind in ("added", "resolved"):
+        assert exceptions[kind] == sorted(exceptions[kind], key=_exception_order)
+
+
+@pytest.mark.parametrize("scenario", [pytest.param("A", id="A-FR-17-vedtak-9-like-tas-ut")])
+def test_equal_exceptions_removed_before_pairing(
+    expected: dict[str, Any], input_path: Path, scenario: str
+) -> None:
+    previous = fasit_run(expected, input_path, scenario)
+    latest = fasit_run(expected, input_path, scenario)
+    u6 = _fasit_exception(expected, scenario, E2, "VIN-920")
+    assert u6["receipt_week"] == 6
+    u10 = u6 | {"receipt_week": 10}
+    previous["exceptions"].append(u10)
+    latest["exceptions"] = [u10 if e == u6 else e for e in latest["exceptions"]]
+
+    exceptions = compare_runs(previous, latest)["exceptions"]
+
+    assert exceptions == {"added": [], "resolved": [u6], "paired": []}
+
+
+@pytest.mark.parametrize("scenario", [pytest.param("A", id="A-FR-17-vare-i-en-kjoring")])
+def test_item_in_one_run(expected: dict[str, Any], input_path: Path, scenario: str) -> None:
+    previous = fasit_run(expected, input_path, scenario)
+    latest = fasit_run(expected, input_path, scenario)
+    removed_item = latest["items"].pop("VIN-920")
+    latest["exceptions"] = [e for e in latest["exceptions"] if e["item"] != "VIN-920"]
+    assert removed_item["planned_orders"]
+
+    changes = compare_runs(previous, latest)
+
+    assert changes["cells"] == []
+    assert changes["planned_orders"]["added"] == []
+    assert changes["planned_orders"]["removed"] == [
+        {"item": "VIN-920"} | order for order in removed_item["planned_orders"]
+    ]
+    assert changes["exceptions"] == {
+        "added": [],
+        "resolved": [e for e in previous["exceptions"] if e["item"] == "VIN-920"],
+        "paired": [],
+    }
+
+
+@pytest.mark.parametrize("scenario", [pytest.param("A", id="A-FR-17-fasit-run-form")])
+def test_fasit_run_matches_core_result(
+    expected: dict[str, Any], input_path: Path, scenario: str
+) -> None:
+    core = result_to_dict(run_mrp(load_input(input_path, scenario)))
+    for item in core["items"].values():
+        del item["past_due_requirements"]
+    assert fasit_run(expected, input_path, scenario) == core
