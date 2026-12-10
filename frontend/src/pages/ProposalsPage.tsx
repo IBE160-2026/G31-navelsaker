@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
+import { ChangeTag } from "../mrp/ChangeTag";
 import { MessagesSection } from "../mrp/MessagesSection";
 import { itemPath } from "../mrp/mrpTable";
 import {
@@ -93,10 +94,12 @@ function ProposalsSection({ rows }: { rows: ProposalRow[] }) {
 }
 
 function ChangeCell({ status }: { status: ProposalRow["status"] }) {
-  if (status === "new") return <span className="tag tag--change">ny</span>;
-  if (status === "removed")
-    return <span className="tag tag--change">borte</span>;
-  return null;
+  if (status === "same") return null;
+  return (
+    <ChangeTag
+      change={{ text: status === "new" ? "ny" : "borte", tone: null }}
+    />
+  );
 }
 
 function ProposalsTable({ rows }: { rows: ProposalRow[] }) {

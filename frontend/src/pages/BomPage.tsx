@@ -26,7 +26,7 @@ export function BomPage() {
   );
   const header = useRef<HTMLDivElement>(null);
   const [treeFocus, setTreeFocus] = useState<{ key: string } | null>(null);
-  const { pending, feedback } = useRunPage({ latest: false });
+  const { pending, feedback } = useRunPage();
   const { running, run, runError, confirmation } = feedback;
 
   // Bare svaret på siste henting brukes, så et eldre tre ikke overskriver et nyere når to

@@ -31,7 +31,7 @@ const DOORS = [
 
 /** Startsiden `/` med fire dører (UX-DR4). Viser aldri meldinger. */
 export function HomePage() {
-  const { latest } = useRunPage({ pending: false });
+  const { latest } = useRunPage();
   return (
     <div className="home">
       <div className="home-hero">

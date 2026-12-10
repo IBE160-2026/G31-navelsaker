@@ -1,23 +1,13 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import type { MrpResult, RunChanges } from "../api/mrp";
-import {
-  type MessageChange,
-  messageCards,
-  messagesHeading,
-  resolvedMessages,
-} from "./messages";
+import { ChangeTag } from "./ChangeTag";
+import { messageCards, messagesHeading, resolvedMessages } from "./messages";
 import { itemPath } from "./mrpTable";
 import "./MessagesSection.css";
 
 const LIST_ID = "messages-list";
 const RESOLVED_ID = "messages-resolved";
-
-/** Merkelappen for endringen fra forrige kjøring (UX-DR19). Nøytral uten farge. */
-export function ChangeTag({ change }: { change: MessageChange }) {
-  const tone = change.tone ? `tag--${change.tone}` : "tag--change";
-  return <span className={`tag ${tone}`}>{change.text}</span>;
-}
 
 /**
  * Meldingene fra siste kjøring, over forslagstabellen på `/forslag` (FR-13, FR-14, FR-17,

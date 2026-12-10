@@ -213,7 +213,11 @@ RESET = "/api/reset"
 
 
 def _empty_changes() -> dict[str, Any]:
-    return compare_runs(None, {"items": {}, "exceptions": []})
+    return {
+        "planned_orders": {"added": [], "removed": []},
+        "exceptions": {"added": [], "resolved": [], "paired": []},
+        "cells": [],
+    }
 
 
 @pytest.mark.parametrize(

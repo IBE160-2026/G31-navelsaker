@@ -9,15 +9,14 @@
  * manglende `exceptions` eller `changes` gir tomme lister.
  */
 import type { MrpException, MrpResult, RunChanges } from "../api/mrp";
+import type { ChangeLabel } from "./ChangeTag";
 import { compareText, weeks } from "./proposals";
 
 export type MessageTone = "danger" | "warning" | "success";
 
-/** Endringen fra forrige kjøring. `tone` `null` er nøytral: tekst og kant, uten farge. */
-export type MessageChange = {
+/** Endringen fra forrige kjøring, med typen som telles i overskriften. */
+export type MessageChange = ChangeLabel & {
   kind: "added" | "worsened" | "improved" | "changed";
-  text: string;
-  tone: "danger" | "success" | null;
 };
 
 export type MessageCard = {
@@ -35,7 +34,7 @@ export type MessageCard = {
 };
 
 /** En melding fra forrige kjøring som ikke finnes lenger, med «Løst: » foran teksten. */
-export type ResolvedMessage = { key: string; itemId: string; text: string };
+export type ResolvedMessage = { key: string; text: string };
 
 type Built = { card: MessageCard; receiptWeek: number };
 
@@ -120,12 +119,18 @@ function pairChange(
   if (before.type === "PAST_DUE_RELEASE" && after.type === "PAST_DUE_RELEASE") {
     const span = `${before.weeks_past_due} → ${after.weeks_past_due} uker`;
     if (direction === "worsened") {
-      return { kind: "worsened", text: `▲ Forverret: ${span}`, tone: "danger" };
+      return {
+        kind: "worsened",
+        arrow: "▲",
+        text: `Forverret: ${span}`,
+        tone: "danger",
+      };
     }
     if (direction === "improved") {
       return {
         kind: "improved",
-        text: `▼ Forbedret: ${span}`,
+        arrow: "▼",
+        text: `Forbedret: ${span}`,
         tone: "success",
       };
     }
@@ -209,7 +214,6 @@ export function resolvedMessages(
     if (!entry) continue;
     resolved.push({
       key: `${entry.card.key}|${resolved.length}`,
-      itemId: entry.card.itemId,
       text: `Løst: ${messageText(entry.card)}`,
     });
   }

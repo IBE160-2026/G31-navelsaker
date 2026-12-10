@@ -1,0 +1,3218 @@
+{
+  "description": "Ekte svar fra compare_runs (FR-17, AD-6) for overgangene frontendtestene bruker. Nøkkelen er «forrige-siste», for eksempel A-B for B etter A. Kjøringene er bygget fra fasiten med fasit_run i backend/tests/mrp/support.py, som scenarioResult i frontend/src/mrp/scenarios.testdata.ts. Backendtesten FR-17-eksempler i test_compare.py feiler hvis fila ikke er lik compare_runs på kjøringene, og frontend leser changes herfra i stedet for å regne dem selv. Lages på nytt med samme beregning når compare_runs eller fasiten endres.",
+  "examples": {
+    "A-B": {
+      "planned_orders": {
+        "added": [
+          {
+            "item": "DEK-300",
+            "quantity": 1,
+            "receipt_week": 12,
+            "release_week": 10
+          },
+          {
+            "item": "GIR-220",
+            "quantity": 1,
+            "receipt_week": 10,
+            "release_week": 2
+          },
+          {
+            "item": "MAS-200",
+            "quantity": 1,
+            "receipt_week": 12,
+            "release_week": 10
+          },
+          {
+            "item": "MOT-210",
+            "quantity": 1,
+            "receipt_week": 10,
+            "release_week": -10
+          },
+          {
+            "item": "PLT-900",
+            "quantity": 25,
+            "receipt_week": 7,
+            "release_week": 4
+          },
+          {
+            "item": "PRF-910",
+            "quantity": 35,
+            "receipt_week": 7,
+            "release_week": 5
+          },
+          {
+            "item": "RBE-000",
+            "quantity": 1,
+            "receipt_week": 14,
+            "release_week": 12
+          },
+          {
+            "item": "SEK-110",
+            "quantity": 4,
+            "receipt_week": 9,
+            "release_week": 7
+          },
+          {
+            "item": "SKR-100",
+            "quantity": 1,
+            "receipt_week": 12,
+            "release_week": 9
+          },
+          {
+            "item": "STY-310",
+            "quantity": 1,
+            "receipt_week": 10,
+            "release_week": 8
+          },
+          {
+            "item": "VIN-920",
+            "quantity": 1,
+            "receipt_week": 8,
+            "release_week": 2
+          }
+        ],
+        "removed": [
+          {
+            "item": "DEK-300",
+            "quantity": 1,
+            "receipt_week": 14,
+            "release_week": 12
+          },
+          {
+            "item": "GIR-220",
+            "quantity": 1,
+            "receipt_week": 12,
+            "release_week": 4
+          },
+          {
+            "item": "MAS-200",
+            "quantity": 1,
+            "receipt_week": 14,
+            "release_week": 12
+          },
+          {
+            "item": "MOT-210",
+            "quantity": 1,
+            "receipt_week": 12,
+            "release_week": -8
+          },
+          {
+            "item": "PLT-900",
+            "quantity": 25,
+            "receipt_week": 9,
+            "release_week": 6
+          },
+          {
+            "item": "PRF-910",
+            "quantity": 35,
+            "receipt_week": 9,
+            "release_week": 7
+          },
+          {
+            "item": "RBE-000",
+            "quantity": 1,
+            "receipt_week": 16,
+            "release_week": 14
+          },
+          {
+            "item": "SEK-110",
+            "quantity": 4,
+            "receipt_week": 11,
+            "release_week": 9
+          },
+          {
+            "item": "SKR-100",
+            "quantity": 1,
+            "receipt_week": 14,
+            "release_week": 11
+          },
+          {
+            "item": "STY-310",
+            "quantity": 1,
+            "receipt_week": 12,
+            "release_week": 10
+          },
+          {
+            "item": "VIN-920",
+            "quantity": 1,
+            "receipt_week": 10,
+            "release_week": 4
+          }
+        ]
+      },
+      "exceptions": {
+        "added": [],
+        "resolved": [],
+        "paired": [
+          {
+            "before": {
+              "type": "PAST_DUE_RELEASE",
+              "item": "MOT-210",
+              "quantity": 1,
+              "receipt_week": 12,
+              "release_week": -8,
+              "weeks_past_due": 9,
+              "earliest_receipt_week": 21
+            },
+            "after": {
+              "type": "PAST_DUE_RELEASE",
+              "item": "MOT-210",
+              "quantity": 1,
+              "receipt_week": 10,
+              "release_week": -10,
+              "weeks_past_due": 11,
+              "earliest_receipt_week": 21
+            },
+            "direction": "worsened"
+          }
+        ]
+      },
+      "cells": [
+        {
+          "item": "DEK-300",
+          "field": "gross_requirements",
+          "week": 12,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "DEK-300",
+          "field": "gross_requirements",
+          "week": 14,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "DEK-300",
+          "field": "net_requirements",
+          "week": 12,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "DEK-300",
+          "field": "net_requirements",
+          "week": 14,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "DEK-300",
+          "field": "planned_order_receipts",
+          "week": 12,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "DEK-300",
+          "field": "planned_order_receipts",
+          "week": 14,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "DEK-300",
+          "field": "planned_order_releases",
+          "week": 10,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "DEK-300",
+          "field": "planned_order_releases",
+          "week": 12,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "GIR-220",
+          "field": "gross_requirements",
+          "week": 10,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "GIR-220",
+          "field": "gross_requirements",
+          "week": 12,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "GIR-220",
+          "field": "net_requirements",
+          "week": 10,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "GIR-220",
+          "field": "net_requirements",
+          "week": 12,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "GIR-220",
+          "field": "planned_order_receipts",
+          "week": 10,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "GIR-220",
+          "field": "planned_order_receipts",
+          "week": 12,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "GIR-220",
+          "field": "planned_order_releases",
+          "week": 2,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "GIR-220",
+          "field": "planned_order_releases",
+          "week": 4,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "MAS-200",
+          "field": "gross_requirements",
+          "week": 12,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "MAS-200",
+          "field": "gross_requirements",
+          "week": 14,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "MAS-200",
+          "field": "net_requirements",
+          "week": 12,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "MAS-200",
+          "field": "net_requirements",
+          "week": 14,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "MAS-200",
+          "field": "planned_order_receipts",
+          "week": 12,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "MAS-200",
+          "field": "planned_order_receipts",
+          "week": 14,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "MAS-200",
+          "field": "planned_order_releases",
+          "week": 10,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "MAS-200",
+          "field": "planned_order_releases",
+          "week": 12,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "MOT-210",
+          "field": "gross_requirements",
+          "week": 10,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "MOT-210",
+          "field": "gross_requirements",
+          "week": 12,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "MOT-210",
+          "field": "net_requirements",
+          "week": 10,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "MOT-210",
+          "field": "net_requirements",
+          "week": 12,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "MOT-210",
+          "field": "planned_order_receipts",
+          "week": 10,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "MOT-210",
+          "field": "planned_order_receipts",
+          "week": 12,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "PLT-900",
+          "field": "gross_requirements",
+          "week": 7,
+          "before": 0,
+          "after": 24
+        },
+        {
+          "item": "PLT-900",
+          "field": "gross_requirements",
+          "week": 8,
+          "before": 8,
+          "after": 12
+        },
+        {
+          "item": "PLT-900",
+          "field": "gross_requirements",
+          "week": 9,
+          "before": 24,
+          "after": 0
+        },
+        {
+          "item": "PLT-900",
+          "field": "gross_requirements",
+          "week": 10,
+          "before": 4,
+          "after": 8
+        },
+        {
+          "item": "PLT-900",
+          "field": "gross_requirements",
+          "week": 12,
+          "before": 8,
+          "after": 0
+        },
+        {
+          "item": "PLT-900",
+          "field": "projected_on_hand",
+          "week": 7,
+          "before": 23,
+          "after": 24
+        },
+        {
+          "item": "PLT-900",
+          "field": "projected_on_hand",
+          "week": 8,
+          "before": 15,
+          "after": 12
+        },
+        {
+          "item": "PLT-900",
+          "field": "projected_on_hand",
+          "week": 9,
+          "before": 16,
+          "after": 12
+        },
+        {
+          "item": "PLT-900",
+          "field": "projected_on_hand",
+          "week": 10,
+          "before": 12,
+          "after": 4
+        },
+        {
+          "item": "PLT-900",
+          "field": "projected_on_hand",
+          "week": 11,
+          "before": 12,
+          "after": 4
+        },
+        {
+          "item": "PLT-900",
+          "field": "net_requirements",
+          "week": 7,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "PLT-900",
+          "field": "net_requirements",
+          "week": 9,
+          "before": 9,
+          "after": 0
+        },
+        {
+          "item": "PLT-900",
+          "field": "planned_order_receipts",
+          "week": 7,
+          "before": 0,
+          "after": 25
+        },
+        {
+          "item": "PLT-900",
+          "field": "planned_order_receipts",
+          "week": 9,
+          "before": 25,
+          "after": 0
+        },
+        {
+          "item": "PLT-900",
+          "field": "planned_order_releases",
+          "week": 4,
+          "before": 0,
+          "after": 25
+        },
+        {
+          "item": "PLT-900",
+          "field": "planned_order_releases",
+          "week": 6,
+          "before": 25,
+          "after": 0
+        },
+        {
+          "item": "PRF-910",
+          "field": "gross_requirements",
+          "week": 7,
+          "before": 0,
+          "after": 40
+        },
+        {
+          "item": "PRF-910",
+          "field": "gross_requirements",
+          "week": 9,
+          "before": 40,
+          "after": 0
+        },
+        {
+          "item": "PRF-910",
+          "field": "projected_on_hand",
+          "week": 7,
+          "before": 5,
+          "after": 0
+        },
+        {
+          "item": "PRF-910",
+          "field": "projected_on_hand",
+          "week": 8,
+          "before": 5,
+          "after": 0
+        },
+        {
+          "item": "PRF-910",
+          "field": "net_requirements",
+          "week": 7,
+          "before": 0,
+          "after": 35
+        },
+        {
+          "item": "PRF-910",
+          "field": "net_requirements",
+          "week": 9,
+          "before": 35,
+          "after": 0
+        },
+        {
+          "item": "PRF-910",
+          "field": "planned_order_receipts",
+          "week": 7,
+          "before": 0,
+          "after": 35
+        },
+        {
+          "item": "PRF-910",
+          "field": "planned_order_receipts",
+          "week": 9,
+          "before": 35,
+          "after": 0
+        },
+        {
+          "item": "PRF-910",
+          "field": "planned_order_releases",
+          "week": 5,
+          "before": 0,
+          "after": 35
+        },
+        {
+          "item": "PRF-910",
+          "field": "planned_order_releases",
+          "week": 7,
+          "before": 35,
+          "after": 0
+        },
+        {
+          "item": "RBE-000",
+          "field": "gross_requirements",
+          "week": 14,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "RBE-000",
+          "field": "gross_requirements",
+          "week": 16,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "RBE-000",
+          "field": "net_requirements",
+          "week": 14,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "RBE-000",
+          "field": "net_requirements",
+          "week": 16,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "RBE-000",
+          "field": "planned_order_receipts",
+          "week": 14,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "RBE-000",
+          "field": "planned_order_receipts",
+          "week": 16,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "RBE-000",
+          "field": "planned_order_releases",
+          "week": 12,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "RBE-000",
+          "field": "planned_order_releases",
+          "week": 14,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "SEK-110",
+          "field": "gross_requirements",
+          "week": 9,
+          "before": 0,
+          "after": 4
+        },
+        {
+          "item": "SEK-110",
+          "field": "gross_requirements",
+          "week": 11,
+          "before": 4,
+          "after": 0
+        },
+        {
+          "item": "SEK-110",
+          "field": "net_requirements",
+          "week": 9,
+          "before": 0,
+          "after": 4
+        },
+        {
+          "item": "SEK-110",
+          "field": "net_requirements",
+          "week": 11,
+          "before": 4,
+          "after": 0
+        },
+        {
+          "item": "SEK-110",
+          "field": "planned_order_receipts",
+          "week": 9,
+          "before": 0,
+          "after": 4
+        },
+        {
+          "item": "SEK-110",
+          "field": "planned_order_receipts",
+          "week": 11,
+          "before": 4,
+          "after": 0
+        },
+        {
+          "item": "SEK-110",
+          "field": "planned_order_releases",
+          "week": 7,
+          "before": 0,
+          "after": 4
+        },
+        {
+          "item": "SEK-110",
+          "field": "planned_order_releases",
+          "week": 9,
+          "before": 4,
+          "after": 0
+        },
+        {
+          "item": "SKR-100",
+          "field": "gross_requirements",
+          "week": 12,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "SKR-100",
+          "field": "gross_requirements",
+          "week": 14,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "SKR-100",
+          "field": "net_requirements",
+          "week": 12,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "SKR-100",
+          "field": "net_requirements",
+          "week": 14,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "SKR-100",
+          "field": "planned_order_receipts",
+          "week": 12,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "SKR-100",
+          "field": "planned_order_receipts",
+          "week": 14,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "SKR-100",
+          "field": "planned_order_releases",
+          "week": 9,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "SKR-100",
+          "field": "planned_order_releases",
+          "week": 11,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "STY-310",
+          "field": "gross_requirements",
+          "week": 10,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "STY-310",
+          "field": "gross_requirements",
+          "week": 12,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "STY-310",
+          "field": "net_requirements",
+          "week": 10,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "STY-310",
+          "field": "net_requirements",
+          "week": 12,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "STY-310",
+          "field": "planned_order_receipts",
+          "week": 10,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "STY-310",
+          "field": "planned_order_receipts",
+          "week": 12,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "STY-310",
+          "field": "planned_order_releases",
+          "week": 8,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "STY-310",
+          "field": "planned_order_releases",
+          "week": 10,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "VIN-920",
+          "field": "gross_requirements",
+          "week": 8,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "VIN-920",
+          "field": "gross_requirements",
+          "week": 10,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "VIN-920",
+          "field": "net_requirements",
+          "week": 8,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "VIN-920",
+          "field": "net_requirements",
+          "week": 10,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "VIN-920",
+          "field": "planned_order_receipts",
+          "week": 8,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "VIN-920",
+          "field": "planned_order_receipts",
+          "week": 10,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "VIN-920",
+          "field": "planned_order_releases",
+          "week": 2,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "VIN-920",
+          "field": "planned_order_releases",
+          "week": 4,
+          "before": 1,
+          "after": 0
+        }
+      ]
+    },
+    "A-C": {
+      "planned_orders": {
+        "added": [
+          {
+            "item": "GIR-220",
+            "quantity": 1,
+            "receipt_week": 8,
+            "release_week": 0
+          }
+        ],
+        "removed": []
+      },
+      "exceptions": {
+        "added": [
+          {
+            "type": "PAST_DUE_RELEASE",
+            "item": "GIR-220",
+            "quantity": 1,
+            "receipt_week": 8,
+            "release_week": 0,
+            "weeks_past_due": 1,
+            "earliest_receipt_week": 9
+          }
+        ],
+        "resolved": [],
+        "paired": []
+      },
+      "cells": [
+        {
+          "item": "GIR-220",
+          "field": "projected_on_hand",
+          "week": 0,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "GIR-220",
+          "field": "projected_on_hand",
+          "week": 1,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "GIR-220",
+          "field": "projected_on_hand",
+          "week": 2,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "GIR-220",
+          "field": "projected_on_hand",
+          "week": 3,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "GIR-220",
+          "field": "projected_on_hand",
+          "week": 4,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "GIR-220",
+          "field": "projected_on_hand",
+          "week": 5,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "GIR-220",
+          "field": "projected_on_hand",
+          "week": 6,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "GIR-220",
+          "field": "projected_on_hand",
+          "week": 7,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "GIR-220",
+          "field": "net_requirements",
+          "week": 8,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "GIR-220",
+          "field": "planned_order_receipts",
+          "week": 8,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "GIR-220",
+          "field": "planned_order_releases",
+          "week": 0,
+          "before": 0,
+          "after": 1
+        }
+      ]
+    },
+    "A-E": {
+      "planned_orders": {
+        "added": [
+          {
+            "item": "PLT-900",
+            "quantity": 25,
+            "receipt_week": 5,
+            "release_week": 2
+          },
+          {
+            "item": "PLT-900",
+            "quantity": 25,
+            "receipt_week": 12,
+            "release_week": 9
+          },
+          {
+            "item": "PRF-910",
+            "quantity": 5,
+            "receipt_week": 5,
+            "release_week": 3
+          },
+          {
+            "item": "PRF-910",
+            "quantity": 50,
+            "receipt_week": 9,
+            "release_week": 7
+          },
+          {
+            "item": "SEK-110",
+            "quantity": 4,
+            "receipt_week": 7,
+            "release_week": 5
+          },
+          {
+            "item": "SEK-110",
+            "quantity": 5,
+            "receipt_week": 11,
+            "release_week": 9
+          }
+        ],
+        "removed": [
+          {
+            "item": "PLT-900",
+            "quantity": 25,
+            "receipt_week": 6,
+            "release_week": 3
+          },
+          {
+            "item": "PRF-910",
+            "quantity": 35,
+            "receipt_week": 9,
+            "release_week": 7
+          },
+          {
+            "item": "SEK-110",
+            "quantity": 3,
+            "receipt_week": 7,
+            "release_week": 5
+          },
+          {
+            "item": "SEK-110",
+            "quantity": 4,
+            "receipt_week": 11,
+            "release_week": 9
+          }
+        ]
+      },
+      "exceptions": {
+        "added": [],
+        "resolved": [],
+        "paired": []
+      },
+      "cells": [
+        {
+          "item": "PLT-900",
+          "field": "gross_requirements",
+          "week": 5,
+          "before": 18,
+          "after": 24
+        },
+        {
+          "item": "PLT-900",
+          "field": "gross_requirements",
+          "week": 9,
+          "before": 24,
+          "after": 30
+        },
+        {
+          "item": "PLT-900",
+          "field": "projected_on_hand",
+          "week": 5,
+          "before": 2,
+          "after": 21
+        },
+        {
+          "item": "PLT-900",
+          "field": "projected_on_hand",
+          "week": 6,
+          "before": 23,
+          "after": 17
+        },
+        {
+          "item": "PLT-900",
+          "field": "projected_on_hand",
+          "week": 7,
+          "before": 23,
+          "after": 17
+        },
+        {
+          "item": "PLT-900",
+          "field": "projected_on_hand",
+          "week": 8,
+          "before": 15,
+          "after": 9
+        },
+        {
+          "item": "PLT-900",
+          "field": "projected_on_hand",
+          "week": 9,
+          "before": 16,
+          "after": 4
+        },
+        {
+          "item": "PLT-900",
+          "field": "projected_on_hand",
+          "week": 10,
+          "before": 12,
+          "after": 0
+        },
+        {
+          "item": "PLT-900",
+          "field": "projected_on_hand",
+          "week": 11,
+          "before": 12,
+          "after": 0
+        },
+        {
+          "item": "PLT-900",
+          "field": "projected_on_hand",
+          "week": 12,
+          "before": 4,
+          "after": 17
+        },
+        {
+          "item": "PLT-900",
+          "field": "projected_on_hand",
+          "week": 13,
+          "before": 4,
+          "after": 17
+        },
+        {
+          "item": "PLT-900",
+          "field": "projected_on_hand",
+          "week": 14,
+          "before": 4,
+          "after": 17
+        },
+        {
+          "item": "PLT-900",
+          "field": "projected_on_hand",
+          "week": 15,
+          "before": 4,
+          "after": 17
+        },
+        {
+          "item": "PLT-900",
+          "field": "projected_on_hand",
+          "week": 16,
+          "before": 4,
+          "after": 17
+        },
+        {
+          "item": "PLT-900",
+          "field": "net_requirements",
+          "week": 5,
+          "before": 0,
+          "after": 4
+        },
+        {
+          "item": "PLT-900",
+          "field": "net_requirements",
+          "week": 6,
+          "before": 2,
+          "after": 0
+        },
+        {
+          "item": "PLT-900",
+          "field": "net_requirements",
+          "week": 9,
+          "before": 9,
+          "after": 21
+        },
+        {
+          "item": "PLT-900",
+          "field": "net_requirements",
+          "week": 12,
+          "before": 0,
+          "after": 8
+        },
+        {
+          "item": "PLT-900",
+          "field": "planned_order_receipts",
+          "week": 5,
+          "before": 0,
+          "after": 25
+        },
+        {
+          "item": "PLT-900",
+          "field": "planned_order_receipts",
+          "week": 6,
+          "before": 25,
+          "after": 0
+        },
+        {
+          "item": "PLT-900",
+          "field": "planned_order_receipts",
+          "week": 12,
+          "before": 0,
+          "after": 25
+        },
+        {
+          "item": "PLT-900",
+          "field": "planned_order_releases",
+          "week": 2,
+          "before": 0,
+          "after": 25
+        },
+        {
+          "item": "PLT-900",
+          "field": "planned_order_releases",
+          "week": 3,
+          "before": 25,
+          "after": 0
+        },
+        {
+          "item": "PLT-900",
+          "field": "planned_order_releases",
+          "week": 9,
+          "before": 0,
+          "after": 25
+        },
+        {
+          "item": "PRF-910",
+          "field": "gross_requirements",
+          "week": 5,
+          "before": 30,
+          "after": 40
+        },
+        {
+          "item": "PRF-910",
+          "field": "gross_requirements",
+          "week": 9,
+          "before": 40,
+          "after": 50
+        },
+        {
+          "item": "PRF-910",
+          "field": "projected_on_hand",
+          "week": 5,
+          "before": 5,
+          "after": 0
+        },
+        {
+          "item": "PRF-910",
+          "field": "projected_on_hand",
+          "week": 6,
+          "before": 5,
+          "after": 0
+        },
+        {
+          "item": "PRF-910",
+          "field": "projected_on_hand",
+          "week": 7,
+          "before": 5,
+          "after": 0
+        },
+        {
+          "item": "PRF-910",
+          "field": "projected_on_hand",
+          "week": 8,
+          "before": 5,
+          "after": 0
+        },
+        {
+          "item": "PRF-910",
+          "field": "net_requirements",
+          "week": 5,
+          "before": 0,
+          "after": 5
+        },
+        {
+          "item": "PRF-910",
+          "field": "net_requirements",
+          "week": 9,
+          "before": 35,
+          "after": 50
+        },
+        {
+          "item": "PRF-910",
+          "field": "planned_order_receipts",
+          "week": 5,
+          "before": 0,
+          "after": 5
+        },
+        {
+          "item": "PRF-910",
+          "field": "planned_order_receipts",
+          "week": 9,
+          "before": 35,
+          "after": 50
+        },
+        {
+          "item": "PRF-910",
+          "field": "planned_order_releases",
+          "week": 3,
+          "before": 0,
+          "after": 5
+        },
+        {
+          "item": "PRF-910",
+          "field": "planned_order_releases",
+          "week": 7,
+          "before": 35,
+          "after": 50
+        },
+        {
+          "item": "SEK-110",
+          "field": "gross_requirements",
+          "week": 7,
+          "before": 4,
+          "after": 5
+        },
+        {
+          "item": "SEK-110",
+          "field": "gross_requirements",
+          "week": 11,
+          "before": 4,
+          "after": 5
+        },
+        {
+          "item": "SEK-110",
+          "field": "net_requirements",
+          "week": 7,
+          "before": 3,
+          "after": 4
+        },
+        {
+          "item": "SEK-110",
+          "field": "net_requirements",
+          "week": 11,
+          "before": 4,
+          "after": 5
+        },
+        {
+          "item": "SEK-110",
+          "field": "planned_order_receipts",
+          "week": 7,
+          "before": 3,
+          "after": 4
+        },
+        {
+          "item": "SEK-110",
+          "field": "planned_order_receipts",
+          "week": 11,
+          "before": 4,
+          "after": 5
+        },
+        {
+          "item": "SEK-110",
+          "field": "planned_order_releases",
+          "week": 5,
+          "before": 3,
+          "after": 4
+        },
+        {
+          "item": "SEK-110",
+          "field": "planned_order_releases",
+          "week": 9,
+          "before": 4,
+          "after": 5
+        }
+      ]
+    },
+    "B-A": {
+      "planned_orders": {
+        "added": [
+          {
+            "item": "DEK-300",
+            "quantity": 1,
+            "receipt_week": 14,
+            "release_week": 12
+          },
+          {
+            "item": "GIR-220",
+            "quantity": 1,
+            "receipt_week": 12,
+            "release_week": 4
+          },
+          {
+            "item": "MAS-200",
+            "quantity": 1,
+            "receipt_week": 14,
+            "release_week": 12
+          },
+          {
+            "item": "MOT-210",
+            "quantity": 1,
+            "receipt_week": 12,
+            "release_week": -8
+          },
+          {
+            "item": "PLT-900",
+            "quantity": 25,
+            "receipt_week": 9,
+            "release_week": 6
+          },
+          {
+            "item": "PRF-910",
+            "quantity": 35,
+            "receipt_week": 9,
+            "release_week": 7
+          },
+          {
+            "item": "RBE-000",
+            "quantity": 1,
+            "receipt_week": 16,
+            "release_week": 14
+          },
+          {
+            "item": "SEK-110",
+            "quantity": 4,
+            "receipt_week": 11,
+            "release_week": 9
+          },
+          {
+            "item": "SKR-100",
+            "quantity": 1,
+            "receipt_week": 14,
+            "release_week": 11
+          },
+          {
+            "item": "STY-310",
+            "quantity": 1,
+            "receipt_week": 12,
+            "release_week": 10
+          },
+          {
+            "item": "VIN-920",
+            "quantity": 1,
+            "receipt_week": 10,
+            "release_week": 4
+          }
+        ],
+        "removed": [
+          {
+            "item": "DEK-300",
+            "quantity": 1,
+            "receipt_week": 12,
+            "release_week": 10
+          },
+          {
+            "item": "GIR-220",
+            "quantity": 1,
+            "receipt_week": 10,
+            "release_week": 2
+          },
+          {
+            "item": "MAS-200",
+            "quantity": 1,
+            "receipt_week": 12,
+            "release_week": 10
+          },
+          {
+            "item": "MOT-210",
+            "quantity": 1,
+            "receipt_week": 10,
+            "release_week": -10
+          },
+          {
+            "item": "PLT-900",
+            "quantity": 25,
+            "receipt_week": 7,
+            "release_week": 4
+          },
+          {
+            "item": "PRF-910",
+            "quantity": 35,
+            "receipt_week": 7,
+            "release_week": 5
+          },
+          {
+            "item": "RBE-000",
+            "quantity": 1,
+            "receipt_week": 14,
+            "release_week": 12
+          },
+          {
+            "item": "SEK-110",
+            "quantity": 4,
+            "receipt_week": 9,
+            "release_week": 7
+          },
+          {
+            "item": "SKR-100",
+            "quantity": 1,
+            "receipt_week": 12,
+            "release_week": 9
+          },
+          {
+            "item": "STY-310",
+            "quantity": 1,
+            "receipt_week": 10,
+            "release_week": 8
+          },
+          {
+            "item": "VIN-920",
+            "quantity": 1,
+            "receipt_week": 8,
+            "release_week": 2
+          }
+        ]
+      },
+      "exceptions": {
+        "added": [],
+        "resolved": [],
+        "paired": [
+          {
+            "before": {
+              "type": "PAST_DUE_RELEASE",
+              "item": "MOT-210",
+              "quantity": 1,
+              "receipt_week": 10,
+              "release_week": -10,
+              "weeks_past_due": 11,
+              "earliest_receipt_week": 21
+            },
+            "after": {
+              "type": "PAST_DUE_RELEASE",
+              "item": "MOT-210",
+              "quantity": 1,
+              "receipt_week": 12,
+              "release_week": -8,
+              "weeks_past_due": 9,
+              "earliest_receipt_week": 21
+            },
+            "direction": "improved"
+          }
+        ]
+      },
+      "cells": [
+        {
+          "item": "DEK-300",
+          "field": "gross_requirements",
+          "week": 12,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "DEK-300",
+          "field": "gross_requirements",
+          "week": 14,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "DEK-300",
+          "field": "net_requirements",
+          "week": 12,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "DEK-300",
+          "field": "net_requirements",
+          "week": 14,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "DEK-300",
+          "field": "planned_order_receipts",
+          "week": 12,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "DEK-300",
+          "field": "planned_order_receipts",
+          "week": 14,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "DEK-300",
+          "field": "planned_order_releases",
+          "week": 10,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "DEK-300",
+          "field": "planned_order_releases",
+          "week": 12,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "GIR-220",
+          "field": "gross_requirements",
+          "week": 10,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "GIR-220",
+          "field": "gross_requirements",
+          "week": 12,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "GIR-220",
+          "field": "net_requirements",
+          "week": 10,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "GIR-220",
+          "field": "net_requirements",
+          "week": 12,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "GIR-220",
+          "field": "planned_order_receipts",
+          "week": 10,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "GIR-220",
+          "field": "planned_order_receipts",
+          "week": 12,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "GIR-220",
+          "field": "planned_order_releases",
+          "week": 2,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "GIR-220",
+          "field": "planned_order_releases",
+          "week": 4,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "MAS-200",
+          "field": "gross_requirements",
+          "week": 12,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "MAS-200",
+          "field": "gross_requirements",
+          "week": 14,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "MAS-200",
+          "field": "net_requirements",
+          "week": 12,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "MAS-200",
+          "field": "net_requirements",
+          "week": 14,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "MAS-200",
+          "field": "planned_order_receipts",
+          "week": 12,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "MAS-200",
+          "field": "planned_order_receipts",
+          "week": 14,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "MAS-200",
+          "field": "planned_order_releases",
+          "week": 10,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "MAS-200",
+          "field": "planned_order_releases",
+          "week": 12,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "MOT-210",
+          "field": "gross_requirements",
+          "week": 10,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "MOT-210",
+          "field": "gross_requirements",
+          "week": 12,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "MOT-210",
+          "field": "net_requirements",
+          "week": 10,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "MOT-210",
+          "field": "net_requirements",
+          "week": 12,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "MOT-210",
+          "field": "planned_order_receipts",
+          "week": 10,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "MOT-210",
+          "field": "planned_order_receipts",
+          "week": 12,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "PLT-900",
+          "field": "gross_requirements",
+          "week": 7,
+          "before": 24,
+          "after": 0
+        },
+        {
+          "item": "PLT-900",
+          "field": "gross_requirements",
+          "week": 8,
+          "before": 12,
+          "after": 8
+        },
+        {
+          "item": "PLT-900",
+          "field": "gross_requirements",
+          "week": 9,
+          "before": 0,
+          "after": 24
+        },
+        {
+          "item": "PLT-900",
+          "field": "gross_requirements",
+          "week": 10,
+          "before": 8,
+          "after": 4
+        },
+        {
+          "item": "PLT-900",
+          "field": "gross_requirements",
+          "week": 12,
+          "before": 0,
+          "after": 8
+        },
+        {
+          "item": "PLT-900",
+          "field": "projected_on_hand",
+          "week": 7,
+          "before": 24,
+          "after": 23
+        },
+        {
+          "item": "PLT-900",
+          "field": "projected_on_hand",
+          "week": 8,
+          "before": 12,
+          "after": 15
+        },
+        {
+          "item": "PLT-900",
+          "field": "projected_on_hand",
+          "week": 9,
+          "before": 12,
+          "after": 16
+        },
+        {
+          "item": "PLT-900",
+          "field": "projected_on_hand",
+          "week": 10,
+          "before": 4,
+          "after": 12
+        },
+        {
+          "item": "PLT-900",
+          "field": "projected_on_hand",
+          "week": 11,
+          "before": 4,
+          "after": 12
+        },
+        {
+          "item": "PLT-900",
+          "field": "net_requirements",
+          "week": 7,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "PLT-900",
+          "field": "net_requirements",
+          "week": 9,
+          "before": 0,
+          "after": 9
+        },
+        {
+          "item": "PLT-900",
+          "field": "planned_order_receipts",
+          "week": 7,
+          "before": 25,
+          "after": 0
+        },
+        {
+          "item": "PLT-900",
+          "field": "planned_order_receipts",
+          "week": 9,
+          "before": 0,
+          "after": 25
+        },
+        {
+          "item": "PLT-900",
+          "field": "planned_order_releases",
+          "week": 4,
+          "before": 25,
+          "after": 0
+        },
+        {
+          "item": "PLT-900",
+          "field": "planned_order_releases",
+          "week": 6,
+          "before": 0,
+          "after": 25
+        },
+        {
+          "item": "PRF-910",
+          "field": "gross_requirements",
+          "week": 7,
+          "before": 40,
+          "after": 0
+        },
+        {
+          "item": "PRF-910",
+          "field": "gross_requirements",
+          "week": 9,
+          "before": 0,
+          "after": 40
+        },
+        {
+          "item": "PRF-910",
+          "field": "projected_on_hand",
+          "week": 7,
+          "before": 0,
+          "after": 5
+        },
+        {
+          "item": "PRF-910",
+          "field": "projected_on_hand",
+          "week": 8,
+          "before": 0,
+          "after": 5
+        },
+        {
+          "item": "PRF-910",
+          "field": "net_requirements",
+          "week": 7,
+          "before": 35,
+          "after": 0
+        },
+        {
+          "item": "PRF-910",
+          "field": "net_requirements",
+          "week": 9,
+          "before": 0,
+          "after": 35
+        },
+        {
+          "item": "PRF-910",
+          "field": "planned_order_receipts",
+          "week": 7,
+          "before": 35,
+          "after": 0
+        },
+        {
+          "item": "PRF-910",
+          "field": "planned_order_receipts",
+          "week": 9,
+          "before": 0,
+          "after": 35
+        },
+        {
+          "item": "PRF-910",
+          "field": "planned_order_releases",
+          "week": 5,
+          "before": 35,
+          "after": 0
+        },
+        {
+          "item": "PRF-910",
+          "field": "planned_order_releases",
+          "week": 7,
+          "before": 0,
+          "after": 35
+        },
+        {
+          "item": "RBE-000",
+          "field": "gross_requirements",
+          "week": 14,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "RBE-000",
+          "field": "gross_requirements",
+          "week": 16,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "RBE-000",
+          "field": "net_requirements",
+          "week": 14,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "RBE-000",
+          "field": "net_requirements",
+          "week": 16,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "RBE-000",
+          "field": "planned_order_receipts",
+          "week": 14,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "RBE-000",
+          "field": "planned_order_receipts",
+          "week": 16,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "RBE-000",
+          "field": "planned_order_releases",
+          "week": 12,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "RBE-000",
+          "field": "planned_order_releases",
+          "week": 14,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "SEK-110",
+          "field": "gross_requirements",
+          "week": 9,
+          "before": 4,
+          "after": 0
+        },
+        {
+          "item": "SEK-110",
+          "field": "gross_requirements",
+          "week": 11,
+          "before": 0,
+          "after": 4
+        },
+        {
+          "item": "SEK-110",
+          "field": "net_requirements",
+          "week": 9,
+          "before": 4,
+          "after": 0
+        },
+        {
+          "item": "SEK-110",
+          "field": "net_requirements",
+          "week": 11,
+          "before": 0,
+          "after": 4
+        },
+        {
+          "item": "SEK-110",
+          "field": "planned_order_receipts",
+          "week": 9,
+          "before": 4,
+          "after": 0
+        },
+        {
+          "item": "SEK-110",
+          "field": "planned_order_receipts",
+          "week": 11,
+          "before": 0,
+          "after": 4
+        },
+        {
+          "item": "SEK-110",
+          "field": "planned_order_releases",
+          "week": 7,
+          "before": 4,
+          "after": 0
+        },
+        {
+          "item": "SEK-110",
+          "field": "planned_order_releases",
+          "week": 9,
+          "before": 0,
+          "after": 4
+        },
+        {
+          "item": "SKR-100",
+          "field": "gross_requirements",
+          "week": 12,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "SKR-100",
+          "field": "gross_requirements",
+          "week": 14,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "SKR-100",
+          "field": "net_requirements",
+          "week": 12,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "SKR-100",
+          "field": "net_requirements",
+          "week": 14,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "SKR-100",
+          "field": "planned_order_receipts",
+          "week": 12,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "SKR-100",
+          "field": "planned_order_receipts",
+          "week": 14,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "SKR-100",
+          "field": "planned_order_releases",
+          "week": 9,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "SKR-100",
+          "field": "planned_order_releases",
+          "week": 11,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "STY-310",
+          "field": "gross_requirements",
+          "week": 10,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "STY-310",
+          "field": "gross_requirements",
+          "week": 12,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "STY-310",
+          "field": "net_requirements",
+          "week": 10,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "STY-310",
+          "field": "net_requirements",
+          "week": 12,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "STY-310",
+          "field": "planned_order_receipts",
+          "week": 10,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "STY-310",
+          "field": "planned_order_receipts",
+          "week": 12,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "STY-310",
+          "field": "planned_order_releases",
+          "week": 8,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "STY-310",
+          "field": "planned_order_releases",
+          "week": 10,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "VIN-920",
+          "field": "gross_requirements",
+          "week": 8,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "VIN-920",
+          "field": "gross_requirements",
+          "week": 10,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "VIN-920",
+          "field": "net_requirements",
+          "week": 8,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "VIN-920",
+          "field": "net_requirements",
+          "week": 10,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "VIN-920",
+          "field": "planned_order_receipts",
+          "week": 8,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "VIN-920",
+          "field": "planned_order_receipts",
+          "week": 10,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "VIN-920",
+          "field": "planned_order_releases",
+          "week": 2,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "VIN-920",
+          "field": "planned_order_releases",
+          "week": 4,
+          "before": 0,
+          "after": 1
+        }
+      ]
+    },
+    "C-A": {
+      "planned_orders": {
+        "added": [],
+        "removed": [
+          {
+            "item": "GIR-220",
+            "quantity": 1,
+            "receipt_week": 8,
+            "release_week": 0
+          }
+        ]
+      },
+      "exceptions": {
+        "added": [],
+        "resolved": [
+          {
+            "type": "PAST_DUE_RELEASE",
+            "item": "GIR-220",
+            "quantity": 1,
+            "receipt_week": 8,
+            "release_week": 0,
+            "weeks_past_due": 1,
+            "earliest_receipt_week": 9
+          }
+        ],
+        "paired": []
+      },
+      "cells": [
+        {
+          "item": "GIR-220",
+          "field": "projected_on_hand",
+          "week": 0,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "GIR-220",
+          "field": "projected_on_hand",
+          "week": 1,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "GIR-220",
+          "field": "projected_on_hand",
+          "week": 2,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "GIR-220",
+          "field": "projected_on_hand",
+          "week": 3,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "GIR-220",
+          "field": "projected_on_hand",
+          "week": 4,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "GIR-220",
+          "field": "projected_on_hand",
+          "week": 5,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "GIR-220",
+          "field": "projected_on_hand",
+          "week": 6,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "GIR-220",
+          "field": "projected_on_hand",
+          "week": 7,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "GIR-220",
+          "field": "net_requirements",
+          "week": 8,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "GIR-220",
+          "field": "planned_order_receipts",
+          "week": 8,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "GIR-220",
+          "field": "planned_order_releases",
+          "week": 0,
+          "before": 1,
+          "after": 0
+        }
+      ]
+    },
+    "C-B": {
+      "planned_orders": {
+        "added": [
+          {
+            "item": "DEK-300",
+            "quantity": 1,
+            "receipt_week": 12,
+            "release_week": 10
+          },
+          {
+            "item": "GIR-220",
+            "quantity": 1,
+            "receipt_week": 10,
+            "release_week": 2
+          },
+          {
+            "item": "MAS-200",
+            "quantity": 1,
+            "receipt_week": 12,
+            "release_week": 10
+          },
+          {
+            "item": "MOT-210",
+            "quantity": 1,
+            "receipt_week": 10,
+            "release_week": -10
+          },
+          {
+            "item": "PLT-900",
+            "quantity": 25,
+            "receipt_week": 7,
+            "release_week": 4
+          },
+          {
+            "item": "PRF-910",
+            "quantity": 35,
+            "receipt_week": 7,
+            "release_week": 5
+          },
+          {
+            "item": "RBE-000",
+            "quantity": 1,
+            "receipt_week": 14,
+            "release_week": 12
+          },
+          {
+            "item": "SEK-110",
+            "quantity": 4,
+            "receipt_week": 9,
+            "release_week": 7
+          },
+          {
+            "item": "SKR-100",
+            "quantity": 1,
+            "receipt_week": 12,
+            "release_week": 9
+          },
+          {
+            "item": "STY-310",
+            "quantity": 1,
+            "receipt_week": 10,
+            "release_week": 8
+          },
+          {
+            "item": "VIN-920",
+            "quantity": 1,
+            "receipt_week": 8,
+            "release_week": 2
+          }
+        ],
+        "removed": [
+          {
+            "item": "DEK-300",
+            "quantity": 1,
+            "receipt_week": 14,
+            "release_week": 12
+          },
+          {
+            "item": "GIR-220",
+            "quantity": 1,
+            "receipt_week": 8,
+            "release_week": 0
+          },
+          {
+            "item": "GIR-220",
+            "quantity": 1,
+            "receipt_week": 12,
+            "release_week": 4
+          },
+          {
+            "item": "MAS-200",
+            "quantity": 1,
+            "receipt_week": 14,
+            "release_week": 12
+          },
+          {
+            "item": "MOT-210",
+            "quantity": 1,
+            "receipt_week": 12,
+            "release_week": -8
+          },
+          {
+            "item": "PLT-900",
+            "quantity": 25,
+            "receipt_week": 9,
+            "release_week": 6
+          },
+          {
+            "item": "PRF-910",
+            "quantity": 35,
+            "receipt_week": 9,
+            "release_week": 7
+          },
+          {
+            "item": "RBE-000",
+            "quantity": 1,
+            "receipt_week": 16,
+            "release_week": 14
+          },
+          {
+            "item": "SEK-110",
+            "quantity": 4,
+            "receipt_week": 11,
+            "release_week": 9
+          },
+          {
+            "item": "SKR-100",
+            "quantity": 1,
+            "receipt_week": 14,
+            "release_week": 11
+          },
+          {
+            "item": "STY-310",
+            "quantity": 1,
+            "receipt_week": 12,
+            "release_week": 10
+          },
+          {
+            "item": "VIN-920",
+            "quantity": 1,
+            "receipt_week": 10,
+            "release_week": 4
+          }
+        ]
+      },
+      "exceptions": {
+        "added": [],
+        "resolved": [
+          {
+            "type": "PAST_DUE_RELEASE",
+            "item": "GIR-220",
+            "quantity": 1,
+            "receipt_week": 8,
+            "release_week": 0,
+            "weeks_past_due": 1,
+            "earliest_receipt_week": 9
+          }
+        ],
+        "paired": [
+          {
+            "before": {
+              "type": "PAST_DUE_RELEASE",
+              "item": "MOT-210",
+              "quantity": 1,
+              "receipt_week": 12,
+              "release_week": -8,
+              "weeks_past_due": 9,
+              "earliest_receipt_week": 21
+            },
+            "after": {
+              "type": "PAST_DUE_RELEASE",
+              "item": "MOT-210",
+              "quantity": 1,
+              "receipt_week": 10,
+              "release_week": -10,
+              "weeks_past_due": 11,
+              "earliest_receipt_week": 21
+            },
+            "direction": "worsened"
+          }
+        ]
+      },
+      "cells": [
+        {
+          "item": "DEK-300",
+          "field": "gross_requirements",
+          "week": 12,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "DEK-300",
+          "field": "gross_requirements",
+          "week": 14,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "DEK-300",
+          "field": "net_requirements",
+          "week": 12,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "DEK-300",
+          "field": "net_requirements",
+          "week": 14,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "DEK-300",
+          "field": "planned_order_receipts",
+          "week": 12,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "DEK-300",
+          "field": "planned_order_receipts",
+          "week": 14,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "DEK-300",
+          "field": "planned_order_releases",
+          "week": 10,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "DEK-300",
+          "field": "planned_order_releases",
+          "week": 12,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "GIR-220",
+          "field": "gross_requirements",
+          "week": 10,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "GIR-220",
+          "field": "gross_requirements",
+          "week": 12,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "GIR-220",
+          "field": "projected_on_hand",
+          "week": 0,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "GIR-220",
+          "field": "projected_on_hand",
+          "week": 1,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "GIR-220",
+          "field": "projected_on_hand",
+          "week": 2,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "GIR-220",
+          "field": "projected_on_hand",
+          "week": 3,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "GIR-220",
+          "field": "projected_on_hand",
+          "week": 4,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "GIR-220",
+          "field": "projected_on_hand",
+          "week": 5,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "GIR-220",
+          "field": "projected_on_hand",
+          "week": 6,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "GIR-220",
+          "field": "projected_on_hand",
+          "week": 7,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "GIR-220",
+          "field": "net_requirements",
+          "week": 8,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "GIR-220",
+          "field": "net_requirements",
+          "week": 10,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "GIR-220",
+          "field": "net_requirements",
+          "week": 12,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "GIR-220",
+          "field": "planned_order_receipts",
+          "week": 8,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "GIR-220",
+          "field": "planned_order_receipts",
+          "week": 10,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "GIR-220",
+          "field": "planned_order_receipts",
+          "week": 12,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "GIR-220",
+          "field": "planned_order_releases",
+          "week": 0,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "GIR-220",
+          "field": "planned_order_releases",
+          "week": 2,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "GIR-220",
+          "field": "planned_order_releases",
+          "week": 4,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "MAS-200",
+          "field": "gross_requirements",
+          "week": 12,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "MAS-200",
+          "field": "gross_requirements",
+          "week": 14,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "MAS-200",
+          "field": "net_requirements",
+          "week": 12,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "MAS-200",
+          "field": "net_requirements",
+          "week": 14,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "MAS-200",
+          "field": "planned_order_receipts",
+          "week": 12,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "MAS-200",
+          "field": "planned_order_receipts",
+          "week": 14,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "MAS-200",
+          "field": "planned_order_releases",
+          "week": 10,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "MAS-200",
+          "field": "planned_order_releases",
+          "week": 12,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "MOT-210",
+          "field": "gross_requirements",
+          "week": 10,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "MOT-210",
+          "field": "gross_requirements",
+          "week": 12,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "MOT-210",
+          "field": "net_requirements",
+          "week": 10,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "MOT-210",
+          "field": "net_requirements",
+          "week": 12,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "MOT-210",
+          "field": "planned_order_receipts",
+          "week": 10,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "MOT-210",
+          "field": "planned_order_receipts",
+          "week": 12,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "PLT-900",
+          "field": "gross_requirements",
+          "week": 7,
+          "before": 0,
+          "after": 24
+        },
+        {
+          "item": "PLT-900",
+          "field": "gross_requirements",
+          "week": 8,
+          "before": 8,
+          "after": 12
+        },
+        {
+          "item": "PLT-900",
+          "field": "gross_requirements",
+          "week": 9,
+          "before": 24,
+          "after": 0
+        },
+        {
+          "item": "PLT-900",
+          "field": "gross_requirements",
+          "week": 10,
+          "before": 4,
+          "after": 8
+        },
+        {
+          "item": "PLT-900",
+          "field": "gross_requirements",
+          "week": 12,
+          "before": 8,
+          "after": 0
+        },
+        {
+          "item": "PLT-900",
+          "field": "projected_on_hand",
+          "week": 7,
+          "before": 23,
+          "after": 24
+        },
+        {
+          "item": "PLT-900",
+          "field": "projected_on_hand",
+          "week": 8,
+          "before": 15,
+          "after": 12
+        },
+        {
+          "item": "PLT-900",
+          "field": "projected_on_hand",
+          "week": 9,
+          "before": 16,
+          "after": 12
+        },
+        {
+          "item": "PLT-900",
+          "field": "projected_on_hand",
+          "week": 10,
+          "before": 12,
+          "after": 4
+        },
+        {
+          "item": "PLT-900",
+          "field": "projected_on_hand",
+          "week": 11,
+          "before": 12,
+          "after": 4
+        },
+        {
+          "item": "PLT-900",
+          "field": "net_requirements",
+          "week": 7,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "PLT-900",
+          "field": "net_requirements",
+          "week": 9,
+          "before": 9,
+          "after": 0
+        },
+        {
+          "item": "PLT-900",
+          "field": "planned_order_receipts",
+          "week": 7,
+          "before": 0,
+          "after": 25
+        },
+        {
+          "item": "PLT-900",
+          "field": "planned_order_receipts",
+          "week": 9,
+          "before": 25,
+          "after": 0
+        },
+        {
+          "item": "PLT-900",
+          "field": "planned_order_releases",
+          "week": 4,
+          "before": 0,
+          "after": 25
+        },
+        {
+          "item": "PLT-900",
+          "field": "planned_order_releases",
+          "week": 6,
+          "before": 25,
+          "after": 0
+        },
+        {
+          "item": "PRF-910",
+          "field": "gross_requirements",
+          "week": 7,
+          "before": 0,
+          "after": 40
+        },
+        {
+          "item": "PRF-910",
+          "field": "gross_requirements",
+          "week": 9,
+          "before": 40,
+          "after": 0
+        },
+        {
+          "item": "PRF-910",
+          "field": "projected_on_hand",
+          "week": 7,
+          "before": 5,
+          "after": 0
+        },
+        {
+          "item": "PRF-910",
+          "field": "projected_on_hand",
+          "week": 8,
+          "before": 5,
+          "after": 0
+        },
+        {
+          "item": "PRF-910",
+          "field": "net_requirements",
+          "week": 7,
+          "before": 0,
+          "after": 35
+        },
+        {
+          "item": "PRF-910",
+          "field": "net_requirements",
+          "week": 9,
+          "before": 35,
+          "after": 0
+        },
+        {
+          "item": "PRF-910",
+          "field": "planned_order_receipts",
+          "week": 7,
+          "before": 0,
+          "after": 35
+        },
+        {
+          "item": "PRF-910",
+          "field": "planned_order_receipts",
+          "week": 9,
+          "before": 35,
+          "after": 0
+        },
+        {
+          "item": "PRF-910",
+          "field": "planned_order_releases",
+          "week": 5,
+          "before": 0,
+          "after": 35
+        },
+        {
+          "item": "PRF-910",
+          "field": "planned_order_releases",
+          "week": 7,
+          "before": 35,
+          "after": 0
+        },
+        {
+          "item": "RBE-000",
+          "field": "gross_requirements",
+          "week": 14,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "RBE-000",
+          "field": "gross_requirements",
+          "week": 16,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "RBE-000",
+          "field": "net_requirements",
+          "week": 14,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "RBE-000",
+          "field": "net_requirements",
+          "week": 16,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "RBE-000",
+          "field": "planned_order_receipts",
+          "week": 14,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "RBE-000",
+          "field": "planned_order_receipts",
+          "week": 16,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "RBE-000",
+          "field": "planned_order_releases",
+          "week": 12,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "RBE-000",
+          "field": "planned_order_releases",
+          "week": 14,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "SEK-110",
+          "field": "gross_requirements",
+          "week": 9,
+          "before": 0,
+          "after": 4
+        },
+        {
+          "item": "SEK-110",
+          "field": "gross_requirements",
+          "week": 11,
+          "before": 4,
+          "after": 0
+        },
+        {
+          "item": "SEK-110",
+          "field": "net_requirements",
+          "week": 9,
+          "before": 0,
+          "after": 4
+        },
+        {
+          "item": "SEK-110",
+          "field": "net_requirements",
+          "week": 11,
+          "before": 4,
+          "after": 0
+        },
+        {
+          "item": "SEK-110",
+          "field": "planned_order_receipts",
+          "week": 9,
+          "before": 0,
+          "after": 4
+        },
+        {
+          "item": "SEK-110",
+          "field": "planned_order_receipts",
+          "week": 11,
+          "before": 4,
+          "after": 0
+        },
+        {
+          "item": "SEK-110",
+          "field": "planned_order_releases",
+          "week": 7,
+          "before": 0,
+          "after": 4
+        },
+        {
+          "item": "SEK-110",
+          "field": "planned_order_releases",
+          "week": 9,
+          "before": 4,
+          "after": 0
+        },
+        {
+          "item": "SKR-100",
+          "field": "gross_requirements",
+          "week": 12,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "SKR-100",
+          "field": "gross_requirements",
+          "week": 14,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "SKR-100",
+          "field": "net_requirements",
+          "week": 12,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "SKR-100",
+          "field": "net_requirements",
+          "week": 14,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "SKR-100",
+          "field": "planned_order_receipts",
+          "week": 12,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "SKR-100",
+          "field": "planned_order_receipts",
+          "week": 14,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "SKR-100",
+          "field": "planned_order_releases",
+          "week": 9,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "SKR-100",
+          "field": "planned_order_releases",
+          "week": 11,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "STY-310",
+          "field": "gross_requirements",
+          "week": 10,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "STY-310",
+          "field": "gross_requirements",
+          "week": 12,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "STY-310",
+          "field": "net_requirements",
+          "week": 10,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "STY-310",
+          "field": "net_requirements",
+          "week": 12,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "STY-310",
+          "field": "planned_order_receipts",
+          "week": 10,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "STY-310",
+          "field": "planned_order_receipts",
+          "week": 12,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "STY-310",
+          "field": "planned_order_releases",
+          "week": 8,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "STY-310",
+          "field": "planned_order_releases",
+          "week": 10,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "VIN-920",
+          "field": "gross_requirements",
+          "week": 8,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "VIN-920",
+          "field": "gross_requirements",
+          "week": 10,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "VIN-920",
+          "field": "net_requirements",
+          "week": 8,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "VIN-920",
+          "field": "net_requirements",
+          "week": 10,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "VIN-920",
+          "field": "planned_order_receipts",
+          "week": 8,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "VIN-920",
+          "field": "planned_order_receipts",
+          "week": 10,
+          "before": 1,
+          "after": 0
+        },
+        {
+          "item": "VIN-920",
+          "field": "planned_order_releases",
+          "week": 2,
+          "before": 0,
+          "after": 1
+        },
+        {
+          "item": "VIN-920",
+          "field": "planned_order_releases",
+          "week": 4,
+          "before": 1,
+          "after": 0
+        }
+      ]
+    }
+  }
+}

@@ -12,8 +12,17 @@ function json(status: number, body: unknown): Response {
   });
 }
 
+/** `latest` svarer med `response`. Antallet ikke-kjørte endringer, som siden også henter når den
+ * monteres (tiltak 16), er 0. */
 function stubLatest(response: () => Promise<Response>) {
-  vi.stubGlobal("fetch", vi.fn(response));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((input: RequestInfo | URL) =>
+      String(input) === "/api/pending-changes"
+        ? Promise.resolve(json(200, { count: 0 }))
+        : response(),
+    ),
+  );
 }
 
 function statusLine(): HTMLElement {

@@ -27,6 +27,15 @@ function json(status: number, body: unknown): Response {
 
 let pending = pendingStub();
 
+/**
+ * Antallet ikke-kjørte endringer fra `pending`, og `null` fra `latest`, som siden henter når den
+ * monteres (tiltak 16). Ingen av dem er med i kallogger og `fetch`-mocker.
+ */
+function serveStatus(input: RequestInfo | URL): Response | null {
+  if (String(input) === "/api/mrp-runs/latest") return json(200, null);
+  return servePending(input, pending);
+}
+
 /** `fetch` som svarer med `respond`. Antallet ikke-kjørte endringer kommer fra `pending`, og
  * hentingene av det er ikke med i `fetchMock`. */
 function stubFetch(respond: () => Response) {
@@ -34,8 +43,7 @@ function stubFetch(respond: () => Response) {
   const fetchMock = vi.fn(async (_input: RequestInfo | URL) => respond());
   vi.stubGlobal(
     "fetch",
-    async (input: RequestInfo | URL) =>
-      servePending(input, pending) ?? fetchMock(input),
+    async (input: RequestInfo | URL) => serveStatus(input) ?? fetchMock(input),
   );
   return fetchMock;
 }
@@ -261,7 +269,7 @@ function stubApi(
   vi.stubGlobal(
     "fetch",
     vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-      const served = servePending(input, pending);
+      const served = serveStatus(input);
       if (served) return served;
       const call = {
         url: String(input),
@@ -805,7 +813,7 @@ describe("R4: bare svaret på siste henting av treet brukes (vedtak 4 i tiltak 1
     vi.stubGlobal(
       "fetch",
       vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-        const served = servePending(input, pending);
+        const served = serveStatus(input);
         if (served) return served;
         if ((init?.method ?? "GET") !== "GET") {
           const body = JSON.parse(String(init?.body));

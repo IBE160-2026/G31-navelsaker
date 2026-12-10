@@ -5,6 +5,7 @@ varefeltene fra ``input.json``), uten ``run_mrp``. De forventede forslagene og
 meldingene leses fra ``expected.json``, ikke fra en kopi (SM-C2).
 """
 
+import json
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -281,3 +282,28 @@ def test_fasit_run_matches_core_result(
     for item in core["items"].values():
         del item["past_due_requirements"]
     assert fasit_run(expected, input_path, scenario) == core
+
+
+EXAMPLE_PAIRS = ["A-B", "A-C", "A-E", "B-A", "C-A", "C-B"]
+
+
+@pytest.fixture(scope="module")
+def change_examples(input_path: Path) -> dict[str, Any]:
+    """``examples`` i ``testdata/mrp-run-changes-examples.json``, som frontendtestene leser."""
+    path = input_path.parent.parent / "mrp-run-changes-examples.json"
+    return json.loads(path.read_text(encoding="utf-8"))["examples"]
+
+
+def test_change_examples_have_all_pairs(change_examples: dict[str, Any]) -> None:
+    """Fila har nøyaktig overgangene frontendtestene bruker (story 5.2)."""
+    assert sorted(change_examples) == sorted(EXAMPLE_PAIRS)
+
+
+@pytest.mark.parametrize("pair", EXAMPLE_PAIRS, ids=[f"{p}-FR-17-eksempler" for p in EXAMPLE_PAIRS])
+def test_change_examples_match_compare_runs(
+    pair: str, change_examples: dict[str, Any], expected: dict[str, Any], input_path: Path
+) -> None:
+    """Eksemplene som frontend leser, er ``compare_runs`` på kjøringene bygget fra fasiten, så
+    frontendtestene bruker ekte svar og ikke en kopi av regelen (story 5.2)."""
+    previous, latest = (fasit_run(expected, input_path, scenario) for scenario in pair.split("-"))
+    assert change_examples[pair] == compare_runs(previous, latest)

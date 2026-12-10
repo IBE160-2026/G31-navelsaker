@@ -5,14 +5,15 @@
  * svar fra API-et mot den samme fila, så et feltnavn kan ikke endres i bare én ende.
  */
 import { describe, expect, it } from "vitest";
+import changeExamples from "../../../testdata/mrp-run-changes-examples.json";
 import changesContract from "../../../testdata/mrp-run-changes-keys.json";
 import contract from "../../../testdata/mrp-run-keys.json";
 import {
-  runAfter,
+  type ChangePair,
   scenarioARun,
-  scenarioBRun,
   scenarioCRun,
   scenarioDRun,
+  withChanges,
 } from "../mrp/scenarios.testdata";
 import {
   type ChangedCell,
@@ -130,12 +131,14 @@ describe("FR-9: kontrakten for en lagret kjøring (testdata/mrp-run-keys.json)",
   });
 });
 
-/** Kjøringer med `changes` som til sammen har minst én oppføring i hver liste: C→B og A→C. */
+/**
+ * Alle de ekte svarene fra `compare_runs` i `testdata/mrp-run-changes-examples.json`. C→B og
+ * A→C har til sammen minst én oppføring i hver liste.
+ */
 function changedRuns(): MrpRun[] {
-  return [
-    runAfter(scenarioCRun(1), scenarioBRun(2)),
-    runAfter(scenarioARun(1), scenarioCRun(2)),
-  ];
+  return (Object.keys(changeExamples.examples) as ChangePair[]).map((pair) =>
+    withChanges(scenarioARun(), pair),
+  );
 }
 
 function changesDeviations(changes: RunChanges): string[] {
@@ -184,13 +187,13 @@ describe("FR-17: kontrakten for changes (testdata/mrp-run-changes-keys.json)", (
     expect(keys(typeKeys)).toEqual([...fileKeys].sort());
   });
 
-  it("testdataene C→B og A→C har nøklene i fila", () => {
+  it("alle eksemplene fra compare_runs har nøklene i fila", () => {
     for (const run of changedRuns()) {
       expect(changesDeviations(run.changes)).toEqual([]);
     }
   });
 
-  it("testdataene C→B og A→C har til sammen minst én oppføring i hver liste", () => {
+  it("eksemplene har til sammen minst én oppføring i hver liste", () => {
     const lists = changedRuns().map(({ changes }) => [
       changes.planned_orders.added,
       changes.planned_orders.removed,

@@ -76,25 +76,17 @@ export function useRun(): RunState {
 
 /**
  * Kjørestatusen for en side. Når siden monteres, hentes siste kjøring og antallet ikke-kjørte
- * endringer på nytt (tiltak 16). `/` viser ikke antallet, og `/bom` viser ikke siste kjøring,
- * så de henter bare det de viser. Et varebytte på `/mrp` monterer ikke siden på nytt og henter
+ * endringer på nytt (tiltak 16). Et varebytte på `/mrp` monterer ikke siden på nytt og henter
  * ingenting.
  */
-export function useRunPage({
-  latest: fetchLatest = true,
-  pending: fetchPending = true,
-}: {
-  latest?: boolean;
-  pending?: boolean;
-} = {}): RunState {
+export function useRunPage(): RunState {
   const state = useRun();
   const reloadLatest = state.latest.reload;
   const reloadPending = state.pending.reload;
-  // Bare ved montering: valgene og `reload` endres ikke.
-  const mounted = useRef({ fetchLatest, fetchPending });
+  // Bare ved montering: `reload` endres ikke.
   useEffect(() => {
-    if (mounted.current.fetchLatest) reloadLatest();
-    if (mounted.current.fetchPending) reloadPending();
+    reloadLatest();
+    reloadPending();
   }, [reloadLatest, reloadPending]);
   return state;
 }

@@ -15,11 +15,11 @@ import { SERVER_ERROR_TEXT } from "../mrp/proposals";
 import { renderWithRun } from "../mrp/run.testutil";
 import {
   emptyChanges,
-  runAfter,
   scenarioARun,
   scenarioBRun,
   scenarioCRun,
   scenarioERun,
+  withChanges,
 } from "../mrp/scenarios.testdata";
 import { LoginPage } from "./LoginPage";
 import { ProposalsPage } from "./ProposalsPage";
@@ -691,6 +691,15 @@ function proposalTableRows(): {
   }));
 }
 
+/** Teksten uten det som er `aria-hidden`, som en skjermleser leser den. */
+function spokenText(element: HTMLElement): string {
+  const copy = element.cloneNode(true) as HTMLElement;
+  for (const hidden of copy.querySelectorAll('[aria-hidden="true"]')) {
+    hidden.remove();
+  }
+  return copy.textContent ?? "";
+}
+
 function removedButton(): HTMLButtonElement | null {
   return screen.queryByRole("button", {
     name: /forslag som er borte siden forrige kjøring$/,
@@ -729,7 +738,7 @@ describe("FR-17, UX-DR8, UX-DR19: markeringer på /forslag (story 5.2)", () => {
 
   it("B etter A: hovedmotoren øverst med «▲ Forverret: 9 → 11 uker», 11 nye, og 11 borte bak knappen", async () => {
     await showRun(
-      runAfter(scenarioARun(1), scenarioBRun(2)),
+      withChanges(scenarioBRun(2), "A-B"),
       "Meldinger (3: 1 forverret)",
     );
     const [first] = messageCardsOnPage();
@@ -738,6 +747,10 @@ describe("FR-17, UX-DR8, UX-DR19: markeringer på /forslag (story 5.2)", () => {
     expect(first.classList.contains("card--danger")).toBe(true);
     expect(first.querySelectorAll(".tag")[1].classList).toContain(
       "tag--danger",
+    );
+    // Pila er skjult for skjermleser, som leser «Forverret: 9 → 11 uker».
+    expect(spokenText(first.querySelectorAll<HTMLElement>(".tag")[1])).toBe(
+      "Forverret: 9 → 11 uker",
     );
 
     screen.getByRole("heading", { name: "Bestillingsforslag (19)" });
@@ -771,10 +784,7 @@ describe("FR-17, UX-DR8, UX-DR19: markeringer på /forslag (story 5.2)", () => {
   });
 
   it("C etter A: E2 og forslaget for GIR-220 har «ny», ingenting annet", async () => {
-    await showRun(
-      runAfter(scenarioARun(1), scenarioCRun(2)),
-      "Meldinger (4: 1 ny)",
-    );
+    await showRun(withChanges(scenarioCRun(2), "A-C"), "Meldinger (4: 1 ny)");
     const marked = messageCardsOnPage().filter(
       (card) => changeTags(card).length > 1,
     );
@@ -795,7 +805,7 @@ describe("FR-17, UX-DR8, UX-DR19: markeringer på /forslag (story 5.2)", () => {
   });
 
   it("E etter A: 6 forslag med «ny», «Vis 4 forslag …», ingen meldinger markert", async () => {
-    await showRun(runAfter(scenarioARun(1), scenarioERun(2)), "Meldinger (3)");
+    await showRun(withChanges(scenarioERun(2), "A-E"), "Meldinger (3)");
     expect(
       proposalTableRows().filter((row) => row.change === "ny"),
     ).toHaveLength(6);
@@ -809,7 +819,7 @@ describe("FR-17, UX-DR8, UX-DR19: markeringer på /forslag (story 5.2)", () => {
 
   it("A etter B: «▼ Forbedret: 11 → 9 uker» for MOT-210 i et grønt kort etter de rav", async () => {
     await showRun(
-      runAfter(scenarioBRun(1), scenarioARun(2)),
+      withChanges(scenarioARun(2), "B-A"),
       "Meldinger (3: 1 forbedret)",
     );
     const cards = messageCardsOnPage();
@@ -818,6 +828,9 @@ describe("FR-17, UX-DR8, UX-DR19: markeringer på /forslag (story 5.2)", () => {
     expect(last.querySelector("a")?.getAttribute("href")).toBe("/mrp/MOT-210");
     expect(changeTags(last)).toEqual(["Forfalt", "▼ Forbedret: 11 → 9 uker"]);
     expect(last.classList).toContain("card--success");
+    expect(spokenText(last.querySelectorAll<HTMLElement>(".tag")[1])).toBe(
+      "Forbedret: 11 → 9 uker",
+    );
     expect(
       Array.from(last.querySelectorAll(".tag")).every((tag) =>
         tag.classList.contains("tag--success"),
@@ -837,10 +850,7 @@ describe("FR-17, UX-DR8, UX-DR19: markeringer på /forslag (story 5.2)", () => {
   });
 
   it("A etter C: «Løst: …» for GIR-220 i grønt under meldingene, «Vis 1 forslag …», ingen «ny»", async () => {
-    await showRun(
-      runAfter(scenarioCRun(1), scenarioARun(2)),
-      "Meldinger (3: 1 løst)",
-    );
+    await showRun(withChanges(scenarioARun(2), "C-A"), "Meldinger (3: 1 løst)");
     expect(resolvedTexts()).toEqual([
       "Løst: Gir og propellanlegg (GIR-220) skulle vært bestilt for 1 uke siden. " +
         "Bestilles den nå, kommer den tidligst i uke 9.",
@@ -923,7 +933,7 @@ describe("FR-17, UX-DR8, UX-DR19: markeringer på /forslag (story 5.2)", () => {
     const previous = scenarioARun(1);
     stubApi({
       [LATEST]: () => json(200, previous),
-      [RUNS]: () => json(201, runAfter(previous, scenarioBRun(2))),
+      [RUNS]: () => json(201, withChanges(scenarioBRun(2), "A-B")),
     });
     renderPage();
     await screen.findByRole("heading", { name: "Meldinger (3)" });
@@ -941,9 +951,28 @@ describe("FR-17, UX-DR8, UX-DR19: markeringer på /forslag (story 5.2)", () => {
     expect(toggleButton().getAttribute("aria-expanded")).toBe("false");
   });
 
+  it("A etter C: «Skjul meldinger» skjuler også «Løst: …», og «Vis» viser den igjen", async () => {
+    await showRun(withChanges(scenarioARun(2), "C-A"), "Meldinger (3: 1 løst)");
+    const button = toggleButton();
+    expect(button.getAttribute("aria-controls")).toBe(
+      "messages-list messages-resolved",
+    );
+    const resolved = document.getElementById("messages-resolved");
+    expect(resolved?.hidden).toBe(false);
+
+    fireEvent.click(button);
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(document.getElementById("messages-list")?.hidden).toBe(true);
+    expect(resolved?.hidden).toBe(true);
+
+    fireEvent.click(button);
+    expect(resolved?.hidden).toBe(false);
+    expect(resolvedTexts()).toHaveLength(1);
+  });
+
   it("«Vis … borte» står gjennom en ny kjøring og nullstilles ved nytt sidebesøk", async () => {
-    const before = runAfter(scenarioARun(1), scenarioBRun(2));
-    const after = runAfter(scenarioARun(2), scenarioBRun(3));
+    const before = withChanges(scenarioBRun(2), "A-B");
+    const after = withChanges(scenarioBRun(3), "A-B");
     after.changes = before.changes;
     stubApi({
       [LATEST]: () => json(200, before),
