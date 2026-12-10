@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-24-2026 15:36
-last_updated: 12-10-2026 15:00
+last_updated: 12-10-2026 16:00
 project: Red Ball Express
 project_key: NOKEY
 tracking_system: file-system
@@ -69,11 +69,11 @@ development_status:
   4-6-linje-om-ikke-kjørte-endringer: done
   epic-4-retrospective: done
 
-  epic-5: in-progress
+  epic-5: done
   5-1-sammenligning-av-kjøringer-i-kjernen: done
   5-2-markering-i-bestillingsforslag-og-meldinger: done
-  5-3-markering-av-endrede-celler-i-mrp-tabellen: review
-  epic-5-retrospective: optional
+  5-3-markering-av-endrede-celler-i-mrp-tabellen: done
+  epic-5-retrospective: done
 
   epic-6: backlog
   6-1-gjennomføre-testplanen-og-sjekke-sporbarheten: backlog
@@ -197,7 +197,7 @@ action_items:
     action: "Skriv et vedtak først når Thobias har svart, og en årsak bare når kilden
       viser den (P5)"
     owner: "Claude"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-3-retro-2026-12-03.md"
   - id: "epic-3-retro-item-18-start-backend-og-frontend-selv-før-thobi"
     epic: 3
@@ -236,5 +236,29 @@ action_items:
     action: "Stopp hele prosesstreet når serverne stoppes etter testingen, og sjekk
       at port 8000 og 5173 er ledige, med en fast fremgangsmåte (P4)"
     owner: "Claude"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-4-retro-2026-12-08.md"
+  - id: "epic-5-retro-item-23-rydd-opp-etter-grensene-mellom-storiene"
+    epic: 5
+    action: "Rydd opp etter grensene mellom storiene: ikke vis gammel kjøring med
+      markeringer når hentingen ved sidebesøk feiler, nøytral frigivelsesuke på fjernede
+      forslag, «nye» i flertall, behold bekreftelsen ved lenke til samme side og /mrp/,
+      og tester for at cellene på /mrp følger en ny kjøring (R1–R4, R6)"
+    owner: "Claude"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-5-retro-2026-12-10.md"
+  - id: "epic-5-retro-item-24-gi-kodegjennomgangen-og-walkthroughen-fa"
+    epic: 5
+    action: "Gi kodegjennomgangen og walkthroughen faste spørsmål om det som ligger
+      rundt diffen: kan testdata lages på nytt fra repoet, stemmer README, PRD og
+      brukerreisene, og er instruksene til Thobias til å følge (P1)"
+    owner: "Claude"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-5-retro-2026-12-10.md"
+  - id: "epic-5-retro-item-25-ta-skjermbildet-endrede-celler-png-på-ny"
+    epic: 5
+    action: "Ta skjermbildet endrede-celler.png på nytt med boksen på («24 ← 0») i
+      6.1, og sett steg 3 og 4 i testplanen tilbake (P3)"
+    owner: "Thobias tar bildet, Claude retter testplanen"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-5-retro-2026-12-10.md"

@@ -61,8 +61,10 @@ Andre krav:
   - README linje 13
   - videoen av `/mrp` fra 3.4, som videoen av UJ-1 dekker uten merknaden i scenario D (Thobias valgte det)
 - **`deferred-work.md`:** UJ-2-punktet er løst. Observasjonen om varelista er ført som nytt punkt.
+- **Fletting:** Thobias flettet PR #36 med merge-commit `7f49a47` (2026-12-10). 5.3 og epic 5 settes til `done` i retro-commiten for epic 5.
+- **Refleksjonsnotat:** Thobias skrev det selv, og det er ført ordrett i `docs/refleksjonsnotater.md` (`2c9c9b2`).
 - **Sprintstatus:** 5.3 er satt til `review`. Specen står som `in-review`, som 5.1 og 5.2. Tiltak 17, 18 og 22 er fulgt og står åpne til retrospektiven.
 
 ### Åpne punkter
 - Varelista på `/mrp` viser ikke hvilke varer som har endrede celler (vedtak 4). Thobias sin observasjon i PR #36, ført i `deferred-work.md`.
-- Thobias fletter PR #36 med «Create a merge commit». Deretter kjøres `bmad-retrospective` for epic 5, før epic 6.
+- Kjør `bmad-retrospective` for epic 5 før epic 6 (PR #36 er flettet).

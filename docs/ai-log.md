@@ -1228,3 +1228,57 @@ Legg til én ny oppføring under **Logg** etter en KI-sesjon som endrer kode, te
     - skjermbildet viser verktøytipset med boksen av, og testplanen ble rettet etter bildet i stedet for å ta et nytt
     - specen står som `in-review`, som i 5.1 og 5.2
 - **Commit**: `85c8c1c` og `faaf14e` (README og UJ-2), `525c46d` (spec), `0b9e127` og `82fdcf2` (FR-17), `0ada195` (retting), pluss dokumentasjonscommiten som inneholder denne oppføringen.
+
+## 2026-12-10 — Retrospektiv av epic 5
+
+- **Hvorfor**: Epic 5 var ferdig da PR #36 ble flettet (`7f49a47`). CLAUDE.md sier at `bmad-retrospective` kjøres før neste epic, og at tiltakene føres i sprintstatus med skriptet til skillen.
+- **Prompt(er)**: Thobias ba om retrospektiven i ti punkter:
+  - lese CLAUDE.md, `issues.md`, sesjonslogg 959, specene, `epic-5-context.md`, tiltakene, `deferred-work.md` og retrospektiven av epic 4
+  - lage `retro/epic-5` fra `main`, så `27d2daf` blir med
+  - sette 5.3, epic 5 og retrospektiven til `done`, og føre tiltakene inn med skriptet
+  - sjekke tiltak 17, 18 og 22
+  - ta med det han fant i epic 5, og at KI-en tilpasset dokumentasjonen etter skjermbildet i 5.3
+  - vurdere hvilke åpne punkter som skal inn i specen for 6.1
+  - følge tiltak 17, vise utkastet før commit og spørre før push
+
+  Deretter svarte Thobias:
+  - anbefalingen på de fire spørsmålene
+  - «Ja, accepted-with-open-items, commit utkastet og CLAUDE.md»
+  - «Ja, push og opprett PR-en»
+  - `bmad-walkthrough`, «neste» to ganger og «godkjenn»
+  - ba om fakta til observasjonen og refleksjonsnotatet, og skrev begge selv
+- **Verktøy/modell**: Claude Code (Opus 5.5) med `bmad-retrospective`, `bmad-review`, `bmad-walkthrough` og `sesjonslogg`. Tre underagenter gikk gjennom kodediffen `13c25b4..7f49a47` med hver sin linse (adversarial, edge-case og verification-gap). `sprint_status.py` oppdaterte sprintstatus.
+- **Endringer**:
+  - `_bmad-output/implementation-artifacts/epic-5-retro-2026-12-10.md` (ny):
+    - sammendrag og 4 samlede visninger
+    - 12 funn fra kodediffen (R1–R12) og prøve av atferden
+    - 8 funn om prosessen (P1–P8)
+    - oppfølging av tiltak 17 og 22, tiltak 23–25, vurderingen og vedtakene
+  - `sprint-status.yaml`:
+    - 5.3, epic 5 og retrospektiven `done`
+    - tiltak 23–25 lagt inn
+    - tiltak 17 fra epic 3 og 22 fra epic 4 satt til `done`
+  - `CLAUDE.md`: nye seksjoner «Vedtak og avvik» (tiltak 17, utvidet med regelen om avvik fra planen) og «Testing i nettleseren» (tiltak 18 og 22).
+  - `issues.md`: punktene om retrospektiven og Vite på port 5173 er lukket, og varelista er merket «ikke i 6.1».
+- **Verifisering**:
+  - Backend: 1037 tester består. Ruff check og format er rene.
+  - Frontend: 353 tester består (28 filer). `npm run build` og Biome er rene.
+  - Mot ekte backend på en database i scratchpad:
+    - A→B ga 11/11 og MOT-210 `worsened`, med celler for alle 11 varene
+    - A→C ga celler bare for GIR-220, også i «Før u1»
+    - to like kjøringer og første kjøring etter tilbakestilling ga tomme `changes`
+    - port 8000 og 5173 var ledige etterpå
+  - Linsene ga 17 funn. De ble sjekket mot koden, slått sammen der de overlappet, og 12 ble ført. Ett ble droppet: `itemChangedCells` tåler allerede at `cells` mangler.
+- **Brukerens styring**:
+  - Thobias ba selv om at funnene han hadde gjort, og skjermbildet i 5.3, skulle med. Det ble P1 og P3. P3 er en feil Claude gjorde i dokumentasjonscommiten for 5.3.
+  - Fire spørsmål med anbefaling (Q1–Q4), og Thobias valgte anbefalingen på alle:
+    - tiltak 17 og 22 lukkes og blir regler i CLAUDE.md
+    - skjermbildet tas på nytt i 6.1
+    - specen for 6.1 får rutetest, typesjekk i `npm test` og en gjennomgang av alle åpne punkter, uten varelista
+  - Thobias avgjorde vurderingen: accepted-with-open-items.
+  - Bestillingen sa at tiltak 18 sto åpent. Det var satt til `done` etter retrospektiven av epic 4, og Claude sa fra om det i stedet for å lukke det på nytt.
+  - Valg Claude tok uten å spørre:
+    - 5.3 og epic 5 ble satt til `done` for hånd i to linjer, fordi skriptet bare setter retro-nøkkelen, som i retrospektiven av epic 4
+    - dokumentasjonscommiten ble lagt etter walkthroughen, etter CLAUDE.md
+  - Thobias gikk gjennom PR #37 med `bmad-walkthrough` og godkjente uten rettinger. Observasjonen og refleksjonsnotatet skrev han selv. Observasjonen står ordrett i PR-en.
+- **Commit**: `27d2daf` (flettehashen for PR #36), `8cb6d91` (retrospektiven og sprintstatus), `2668bc0` (CLAUDE.md), pluss dokumentasjonscommiten som inneholder denne oppføringen.
