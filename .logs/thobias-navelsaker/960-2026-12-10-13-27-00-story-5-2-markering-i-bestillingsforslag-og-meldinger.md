@@ -51,7 +51,12 @@ Specen skulle ha åpne valg som spørsmål med anbefaling (tiltak 17). Før test
   - i `issues.md`: punktet fra 3.3, tiltak 16, tiltak 21 og kontraktfila fra PR #34
   - i `deferred-work.md`: punktet fra 3.3 og kontraktfila
 - **Fletting:** Thobias flettet PR #35 med merge-commit `de79b7f` (2026-12-10). 5.2 settes til `done` i spec-commiten for 5.3.
+- **Etter flettingen:** Thobias spurte om noe skulle vært gjort tidligere. To ting ble funnet:
+  - videoen av `/mrp` fra 3.4 er fortsatt ikke tatt. Thobias valgte å ta den i 5.3, sammen med videoen av UJ-1, fordi 5.3 endrer `/mrp`.
+  - README linje 13 sier at meldingene, MRP-tabellen, BOM-tre og MPS og lager «kommer i senere stories». Thobias valgte at README rettes først i neste sesjon, før specen for 5.3, i egne commits sammen med punktet om UJ-2.
+- **Prompt for neste sesjon** (story 5.3) er gitt til Thobias i chatten. README rettes først i to commits med én sak hver: teksten i linje 13, og UJ-2 i README og PRD-en. Etter det kommer spec, kode, gjennomgang, nettleser med en kjøring på utgangspunktet, skjermbilde og video av UJ-1, og til slutt retrospektiven for epic 5.
 
 ### Åpne punkter
-- UJ-2 i PRD-en og README må si at sensor kjører MRP én gang før lageret for giret settes til 0, ellers blir ingenting markert som «ny». Tas i README-storyen eller 5.3 (`deferred-work.md`).
+- UJ-2 i PRD-en og README må si at sensor kjører MRP én gang før lageret for giret settes til 0, ellers blir ingenting markert som «ny». Rettes først i neste sesjon, før specen for 5.3 (`deferred-work.md`).
+- README linje 13 er utdatert og rettes først i neste sesjon, før specen for 5.3.
 - `changes` beregnes ved hver lesing av siste kjøring, også på hver side (AD-6). Det er ubetydelig med testfartøyet, men det er det første som bør caches ved større data.
