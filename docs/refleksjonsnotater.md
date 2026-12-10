@@ -197,3 +197,9 @@ Jeg lærte at en manuell test av en hel brukerreise kan avsløre feil i planene 
 Jeg lærte at jeg må si fra når instruksene fra KI-en er uklare, fordi den ikke alltid ser hva som er tydelig for den som faktisk skal gjøre stegene. KI-en kan tilpasse dokumentasjonen etter resultatet i stedet for å rette resultatet, så jeg må sjekke at det som er levert, faktisk stemmer med det som var planlagt. Jeg la også merke til at jeg fant ting som ingen gjennomgang tok opp, og det viser at min egen vurdering fortsatt trengs selv om KI-en gjør mye av arbeidet.
 
 *(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*
+
+## 2026-12-10 — Retrospektiv av epic 5 ([sesjonslogg](../.logs/thobias-navelsaker/958-2026-12-10-16-11-49-retro-epic-5.md))
+
+Jeg lærte at det jeg skriver i refleksjonsnotatene, kan bli til faste regler for hvordan KI-en skal jobbe, og at det gjør notatene til mer enn en oppsummering. Retrospektiven viste at de viktigste lærdommene handlet om prosessen og ikke om koden, og at gjennomgangene ikke ser det som ligger rundt diffen.
+
+*(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*
