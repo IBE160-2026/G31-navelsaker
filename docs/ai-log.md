@@ -1169,3 +1169,62 @@ Legg til én ny oppføring under **Logg** etter en KI-sesjon som endrer kode, te
     - skjermbildet, testplanen og videoen ble holdt utenfor rettingscommiten og lagt i dokumentasjonscommiten, som skjermbildene i 3.x
   - **Push og PR:** Claude spurte før push, som Thobias hadde bedt om. Observasjonen hans står ordrett i PR #35.
 - **Commit**: `a995e14` (spec), `8b49a17` (FR-17), `710567c` (retting), `fcbaf25` (generatoren etter walkthroughen), pluss dokumentasjonscommiten som inneholder denne oppføringen.
+
+## 2026-12-10 — Story 5.3: markering av endrede celler i MRP-tabellen
+
+- **Hvorfor**: Siste story i epic 5 (FR-17, UX-DR11). `changes.cells` kom med i svaret fra API-et i 5.2, men `/mrp/:vare` markerte ingenting. Med denne storyen virker kjerneflyten UJ-1 fra start til slutt. Først på branchen kom to README-saker fra forrige sesjon: en utdatert statuslinje og UJ-2, som forutsatte en kjøring før lageret endres (Thobias sin observasjon i PR #35).
+- **Prompt(er)**: Thobias ba Claude fortsette med 5.3 med `bmad-build`:
+  - lese CLAUDE.md, `issues.md`, sesjonslogg 960, spec 5.2, `epic-5-context.md`, tiltakene og `deferred-work.md`
+  - lage branchen fra `main`, så loggcommitene blir med
+  - rette README linje 13 og UJ-2 i README og PRD-en i egne commits før specen, og vise teksten før commit
+  - ta inn i specen at eksempelfila lages på nytt med `write_change_examples` hvis `compare_runs` eller fasiten endres
+  - legge fram åpne valg som spørsmål med anbefaling (tiltak 17)
+  - slette `rbe.db`, starte serverne selv og kjøre MRP på utgangspunktet før første endring, og stoppe prosesstreet etterpå (tiltak 22)
+  - minne om skjermbilde og video av UJ-1, lage manus og sjekke det med ny databasefil
+  - spørre før push
+
+  Deretter svarte Thobias:
+  - rettet at `main` lå to commits foran origin, ikke én
+  - «Ja, commit de to README-commitene» og «Anbefalingen på alle fire»
+  - «Gå gjennom specen med underagent først» og «Godkjenn og fortsett»
+  - «Si hva jeg skal gjøre» (stegene skulle stå i chatten, ikke bare i testplanen) og «Alt OK»
+  - spurte om adresselinjen skulle være med i videoen, og sa fra at det ikke skjedde noe når han holdt musa over GIR-220
+  - «Ja, ta med steg 8 og lukk punktet» og «Sjekke at alt er riktig på videoen»
+  - «Ja, push og opprett PR-en», `bmad-walkthrough`, «neste» to ganger og «Godkjenn»
+  - ba om fakta til observasjonen og skrev den selv
+- **Verktøy/modell**: Claude Code (Opus 5.5) med `bmad-build`, `bmad-walkthrough` og `sesjonslogg`. Underagentene:
+  - én gikk gjennom specen før godkjenningen
+  - én skrev koden og laget selv de to kode-commitene, og rettet funnene fra kodegjennomgangen
+  - tre gikk gjennom koden (Blind Hunter, Edge Case Hunter og Verification Gap)
+
+  ffmpeg fra `imageio-ffmpeg` gjennom uv ble brukt til å sjekke og komprimere videoen, og Pillow til skjermbildet.
+- **Endringer**:
+  - README: statuslinja etter epic 1–5, ny seksjon «Prøv appen» med UJ-2 trinn for trinn, og lenke til videoen av UJ-1
+  - PRD: UJ-2 kjører MRP på utgangspunktet først
+  - Frontend:
+    - `itemChangedCells` og `previousBefore`/`previous` i `tableRows` (`mrp/mrpTable.ts`)
+    - `CellContent` og avkrysningsboksen i `mrp/MrpItemTable.tsx`, og tilstanden i `pages/MrpPage.tsx`
+    - `changed-cell` i `MrpPage.css`, `.checkbox` i `global.css` og `--font-weight-changed-cell` i `tokens.css`
+    - tester i `mrpTable.test.ts` og `MrpPage.test.tsx`
+  - Dokumenter:
+    - vedtak 1–3 i EXPERIENCE.md og DESIGN.md
+    - specen med vedtak 1–4 og triagelogg
+    - «Endrede celler» (12 steg) og «UJ-1 fra start til slutt» (6 steg) i `docs/testplan.md`
+    - skjermbilde og video i `docs/media/`
+    - sprintstatus: 5.2 `done` og 5.3 `review`
+- **Verifisering**:
+  - Frontend: 353 tester i 28 filer (338 før). Backend: 1037 tester, 0 skipped, og backend er urørt. Ruff, Biome og `npm run build` har ingen funn.
+  - Gjennomgangen av specen ga 13 punkter. 11 er rettet, 1 er avvist og 1 var uten funn. Blant funnene var en tom markert celle i «Før u1» ved 1 → 0, og skjermleserteksten som ville gitt tallet to ganger.
+  - Kodegjennomgangen ga 12 funn. 4 er rettet i `0ada195`, og 8 er avvist.
+  - Thobias kjørte alle 18 stegene i nettleseren med ny databasefil, og alle var OK. Manuset til videoen ble prøvd på nytt gjennom API-et med ny databasefil før opptaket. Claude sjekket videoen bilde for bilde. Port 8000 og 5173 var ledige etterpå (tiltak 22).
+- **Brukerens styring**:
+  - **README:** Thobias ville se teksten før commit. README hadde ingen seksjon der sensor prøver appen, så Claude foreslo «Prøv appen», som Thobias godtok.
+  - **Specen:** Thobias valgte anbefalingen på alle fire spørsmålene (vedtak 1–4) og ba om en gjennomgang før han godkjente. Den fant blant annet at «Før u1» ville bli en tom markert celle. Claude løste det etter vedtak 1 og sa fra om det, i stedet for å spørre på nytt.
+  - **Nettleseren:** Claude viste først bare til testplanen. Thobias ba om stegene i chatten («Si hva jeg skal gjøre»).
+  - **Videoen:** manuset ba Thobias holde musa over GIR-220 i steg 2 uten å si at ingenting skulle skje. Thobias sa fra, og Claude foreslo å hoppe over det. Thobias spurte om adresselinjen skulle være med. Svaret ble nei, etter regelen om nettleserramme i CLAUDE.md, og steg 8 ble skrevet om.
+  - **Observasjonen** i PR #36 er Thobias sine egne ord. Den peker på at varelista ikke viser hvilke varer som har endringer, og det er ført som åpent punkt.
+  - **Valg Claude tok uten å spørre:**
+    - underagenten laget kode-commitene selv, også statuslinja i README
+    - skjermbildet viser verktøytipset med boksen av, og testplanen ble rettet etter bildet i stedet for å ta et nytt
+    - specen står som `in-review`, som i 5.1 og 5.2
+- **Commit**: `85c8c1c` og `faaf14e` (README og UJ-2), `525c46d` (spec), `0b9e127` og `82fdcf2` (FR-17), `0ada195` (retting), pluss dokumentasjonscommiten som inneholder denne oppføringen.

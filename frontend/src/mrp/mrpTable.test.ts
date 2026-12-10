@@ -2,13 +2,21 @@ import { describe, expect, it } from "vitest";
 import type { ItemResult } from "../api/mrp";
 import {
   filterGroups,
+  itemChangedCells,
   itemGroups,
   itemSummary,
   pastDueNote,
   pastDueReleases,
   tableRows,
 } from "./mrpTable";
-import { scenarioAResult, scenarioDRun } from "./scenarios.testdata";
+import {
+  scenarioAResult,
+  scenarioARun,
+  scenarioBRun,
+  scenarioCRun,
+  scenarioDRun,
+  withChanges,
+} from "./scenarios.testdata";
 
 function syntheticItem(overrides: Partial<ItemResult> = {}): ItemResult {
   const zeros = [0, 0, 0, 0];
@@ -164,5 +172,74 @@ describe("FR-15, R11: merknad om forfalte forslag hos foreldrene", () => {
   it("scenario D, PLT-900: summen 30 er lik bruttobehovet i uke 1", () => {
     const item = scenarioDRun().result.items["PLT-900"];
     expect(pastDueNote(item)?.total).toBe(item.gross_requirements[0]);
+  });
+});
+
+describe("FR-17: endrede celler fra changes.cells", () => {
+  /** Radene for varen `id` i kjøringen `run`, med endringene fra `changes.cells`. */
+  const rowsFor = (run: ReturnType<typeof scenarioARun>, id: string) =>
+    tableRows(run.result.items[id], itemChangedCells(run.changes.cells, id));
+
+  it("A-C, GIR-220: uke 0 er «Før u1» i beregnet lager og planlagt frigivelse", () => {
+    const rows = rowsFor(withChanges(scenarioCRun(), "A-C"), "GIR-220");
+    expect(rows[2].before).toBe("0");
+    expect(rows[2].previousBefore).toBe(1);
+    expect(rows[5].before).toBe("1 (u0)");
+    expect(rows[5].previousBefore).toBe(0);
+    expect(rows[2].previous.slice(0, 8)).toEqual([1, 1, 1, 1, 1, 1, 1, null]);
+    expect(rows[3].previous[7]).toBe(0);
+    expect(rows[4].previous[7]).toBe(0);
+    const marked = rows.reduce(
+      (sum, row) =>
+        sum +
+        (row.previousBefore === null ? 0 : 1) +
+        row.previous.filter((value) => value !== null).length,
+      0,
+    );
+    expect(marked).toBe(11);
+  });
+
+  it("C-A, GIR-220: «Før u1» i planlagt frigivelse viser «0» når summen er blitt 0 (vedtak 1)", () => {
+    const rows = rowsFor(withChanges(scenarioARun(), "C-A"), "GIR-220");
+    expect(rows[5].before).toBe("0");
+    expect(rows[5].previousBefore).toBe(1);
+  });
+
+  it("A-B, PLT-900: indeks n−1 for uke n, og en endret null vises som «0» (vedtak 1)", () => {
+    const rows = rowsFor(withChanges(scenarioBRun(), "A-B"), "PLT-900");
+    expect(rows[0].cells[6]).toBe("24");
+    expect(rows[0].previous[6]).toBe(0);
+    expect(rows[0].cells[8]).toBe("0");
+    expect(rows[0].previous[8]).toBe(24);
+    expect(rows[0].cells[10]).toBe("");
+    expect(rows[0].previous[10]).toBeNull();
+  });
+
+  it("A-B, RBE-000: uke 16 er siste indeks", () => {
+    const rows = rowsFor(withChanges(scenarioBRun(), "A-B"), "RBE-000");
+    expect(rows[0].previous).toHaveLength(16);
+    expect(rows[0].previous[15]).toBe(1);
+    expect(rows[0].cells[15]).toBe("0");
+  });
+
+  it("tom cells gir ingen endringer og samme tekst som før", () => {
+    const item = scenarioAResult().items["PLT-900"];
+    const rows = tableRows(item, itemChangedCells([], "PLT-900"));
+    expect(rows.map((row) => [row.before, row.cells])).toEqual(
+      tableRows(item).map((row) => [row.before, row.cells]),
+    );
+    expect(rows[0].cells.slice(0, 6)).toEqual(["", "", "", "", "18", "4"]);
+    for (const row of rows) {
+      expect(row.previousBefore).toBeNull();
+      expect(row.previous.every((value) => value === null)).toBe(true);
+    }
+    expect(itemChangedCells(undefined, "PLT-900")).toEqual([]);
+  });
+
+  it("bare cellene for valgt vare tas med", () => {
+    const run = withChanges(scenarioBRun(), "A-B");
+    const cells = itemChangedCells(run.changes.cells, "PLT-900");
+    expect(cells).toHaveLength(16);
+    expect(cells.every((cell) => cell.item === "PLT-900")).toBe(true);
   });
 });

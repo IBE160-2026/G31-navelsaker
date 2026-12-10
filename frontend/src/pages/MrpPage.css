@@ -117,6 +117,22 @@
   text-align: right;
 }
 
+/* Endret celle (changed-cell, UX-DR11): uthevet med prikket understrek, uten farge. */
+.mrp-table .changed-cell {
+  font-weight: var(--font-weight-changed-cell);
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+/* Forrige verdi med avkrysningsboksen på: «24 ← 0», forrige verdi dempet. */
+.mrp-table__previous {
+  color: var(--color-text-muted);
+}
+
+.mrp-item__previous-toggle {
+  margin-bottom: var(--space-2);
+}
+
 .mrp-item__note {
   margin: var(--space-3) 0 0;
   font-size: var(--font-size-small);

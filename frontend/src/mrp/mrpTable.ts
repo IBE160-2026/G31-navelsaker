@@ -1,10 +1,12 @@
 /**
- * Rene funksjoner for MRP-tabellen per vare (FR-15, UX-DR9, UX-DR10).
+ * Rene funksjoner for MRP-tabellen per vare (FR-15, FR-17, UX-DR9, UX-DR10, UX-DR11).
  *
- * Frontend regner ikke MRP. Funksjonene grupperer, filtrerer og formaterer det backend har
+ * Frontend regner ikke MRP, og sammenligner aldri kjøringer selv: endrede celler slås opp i
+ * `changes.cells` fra API-et. Funksjonene grupperer, filtrerer og formaterer det backend har
  * beregnet. Det eneste som summeres, er de forfalte forslagene i kolonnen «Før u1».
  */
 import type {
+  ChangedCell,
   ItemResult,
   MrpResult,
   PastDueRequirement,
@@ -32,8 +34,15 @@ export type TableRow = {
   label: string;
   /** Cellen i «Før u1». Tom tekst når den ikke fylles. */
   before: string;
-  /** Én celle per uke, indeks 0 er uke 1. Nuller er tom tekst, unntatt i beregnet lager. */
+  /**
+   * Én celle per uke, indeks 0 er uke 1. Nuller er tom tekst, unntatt i beregnet lager og i
+   * endrede celler (vedtak 1 i story 5.3).
+   */
   cells: string[];
+  /** Verdien fra forrige kjøring i «Før u1» (uke 0), `null` når cellen er uendret. */
+  previousBefore: number | null;
+  /** Verdien fra forrige kjøring per uke, indeks 0 er uke 1, `null` når cellen er uendret. */
+  previous: (number | null)[];
 };
 
 const ROWS: { field: WeekField; label: string }[] = [
@@ -121,19 +130,49 @@ export function pastDueReleases(item: ItemResult): string {
   return `${total} (${releaseWeeks.map(weekLabel).join(", ")})`;
 }
 
-/** De seks radene i tabellen. Antall uker følger arraylengden. */
-export function tableRows(item: ItemResult): TableRow[] {
+/** De endrede cellene for varen `id` (FR-17). Tom liste når `cells` er tom eller mangler. */
+export function itemChangedCells(
+  cells: ChangedCell[] | null | undefined,
+  id: string,
+): ChangedCell[] {
+  return (cells ?? []).filter((cell) => cell.item === id);
+}
+
+/**
+ * De seks radene i tabellen. Antall uker følger arraylengden. `changed` er de endrede cellene
+ * for varen (`itemChangedCells`): uke 0 er «Før u1», uke n er indeks n−1 (FR-17).
+ */
+export function tableRows(
+  item: ItemResult,
+  changed: ChangedCell[] = [],
+): TableRow[] {
   return ROWS.map(({ field, label }) => {
+    const previousByWeek = new Map<number, number>();
+    for (const cell of changed) {
+      if (cell.field === field) previousByWeek.set(cell.week, cell.before);
+    }
     const keepZero = field === "projected_on_hand";
+    const previousBefore = previousByWeek.get(0) ?? null;
     let before = "";
     if (keepZero) before = String(item.on_hand);
-    if (field === "planned_order_releases") before = pastDueReleases(item);
+    if (field === "planned_order_releases") {
+      before = pastDueReleases(item);
+      if (before === "" && previousBefore !== null) before = "0";
+    }
+    const values = item[field] ?? [];
+    const previous = values.map(
+      (_, index) => previousByWeek.get(index + 1) ?? null,
+    );
     return {
       label,
       before,
-      cells: (item[field] ?? []).map((value) =>
-        value === 0 && !keepZero ? "" : String(value),
+      cells: values.map((value, index) =>
+        value === 0 && !keepZero && previous[index] === null
+          ? ""
+          : String(value),
       ),
+      previousBefore,
+      previous,
     };
   });
 }

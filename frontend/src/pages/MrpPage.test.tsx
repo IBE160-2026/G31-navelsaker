@@ -20,7 +20,14 @@ import expected from "../../../testdata/testfartoy-v1/expected.json";
 import type { MrpRun } from "../api/mrp";
 import { pendingStub, servePending } from "../mrp/pending.testutil";
 import { SERVER_ERROR_TEXT } from "../mrp/proposals";
-import { scenarioARun, scenarioDRun } from "../mrp/scenarios.testdata";
+import {
+  scenarioARun,
+  scenarioBRun,
+  scenarioCRun,
+  scenarioDRun,
+  scenarioERun,
+  withChanges,
+} from "../mrp/scenarios.testdata";
 
 // `navigation.ts` har tilstand på modulnivå (første lasting), så hver test importerer sidene
 // på nytt, som i `PageTitle.test.tsx`.
@@ -570,6 +577,195 @@ describe("FR-15: ukjent vare og tilstander uten kjøring", () => {
     expect(await screen.findByText(SERVER_ERROR_TEXT)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Prøv igjen" })).toBeTruthy();
     expect(screen.queryByText("Henter …")).toBeNull();
+  });
+});
+
+const SHOW_PREVIOUS = "Vis verdier fra forrige kjøring";
+
+/** De markerte cellene i tabellen for `id` (FR-17). */
+function changedCells(id: string): HTMLTableCellElement[] {
+  return Array.from(region(id).querySelectorAll("td")).filter(
+    (cell) => cell.querySelector(".changed-cell") !== null,
+  );
+}
+
+/** Cellen i rad `row` (0 = bruttobehov) og kolonne `column` (0 = «Før u1», n = uke n). */
+function cell(id: string, row: number, column: number): HTMLTableCellElement {
+  const rows = region(id).querySelectorAll("tbody tr");
+  return rows[row].querySelectorAll("td")[column];
+}
+
+/** Teksten som synes, uten den skjulte teksten for skjermleser. */
+function visibleText(element: Element): string {
+  const copy = element.cloneNode(true) as Element;
+  for (const hidden of Array.from(copy.querySelectorAll(".visually-hidden"))) {
+    hidden.remove();
+  }
+  return copy.textContent ?? "";
+}
+
+function showPreviousBox(): HTMLInputElement | null {
+  return screen.queryByRole("checkbox", {
+    name: SHOW_PREVIOUS,
+  }) as HTMLInputElement | null;
+}
+
+async function openTable(run: MrpRun, id: string) {
+  stubApi({ [LATEST]: () => json(200, run) });
+  renderAt(`/mrp/${id}`);
+  await screen.findByRole("region", { name: `MRP-tabell for ${id}` });
+}
+
+async function selectItem(id: string) {
+  fireEvent.click(itemLink(id));
+  await screen.findByRole("region", { name: `MRP-tabell for ${id}` });
+}
+
+describe("FR-17, UX-DR11: endrede celler på /mrp/:vare", () => {
+  it("B etter A, PLT-900: 16 markerte celler, bruttobehov uke 7 «24» med verktøytips og skjult tekst", async () => {
+    await openTable(withChanges(scenarioBRun(2), "A-B"), "PLT-900");
+    const marked = changedCells("PLT-900");
+    expect(marked).toHaveLength(16);
+    const week7 = cell("PLT-900", 0, 7);
+    expect(marked).toContain(week7);
+    expect(visibleText(week7)).toBe("24");
+    expect(week7.getAttribute("title")).toBe("Forrige kjøring: 0");
+    expect(
+      within(region("PLT-900")).getAllByRole("cell", {
+        name: "24, endret fra 0",
+      }),
+    ).toEqual([week7]);
+    const unmarked = Array.from(
+      region("PLT-900").querySelectorAll("td"),
+    ).filter((td) => !marked.includes(td));
+    expect(unmarked.every((td) => td.getAttribute("title") === null)).toBe(
+      true,
+    );
+    expect(
+      unmarked.every((td) => td.querySelector(".visually-hidden") === null),
+    ).toBe(true);
+    const fasit = expected.scenarios.B.items["PLT-900"].gross_requirements;
+    expect(visibleText(cell("PLT-900", 0, 5))).toBe(String(fasit[4]));
+    expect(showPreviousBox()?.checked).toBe(false);
+  });
+
+  it("C etter A, GIR-220: 11 celler, også «Før u1»; andre varer har ingen markerte celler", async () => {
+    await openTable(withChanges(scenarioCRun(2), "A-C"), "GIR-220");
+    expect(changedCells("GIR-220")).toHaveLength(11);
+    const onHandBefore = cell("GIR-220", 2, 0);
+    expect(visibleText(onHandBefore)).toBe("0");
+    expect(onHandBefore.getAttribute("title")).toBe("Forrige kjøring: 1");
+    const releasesBefore = cell("GIR-220", 5, 0);
+    expect(visibleText(releasesBefore)).toBe("1 (u0)");
+    expect(releasesBefore.getAttribute("title")).toBe("Forrige kjøring: 0");
+    for (const week of [1, 2, 3, 4, 5, 6, 7]) {
+      expect(changedCells("GIR-220")).toContain(cell("GIR-220", 2, week));
+    }
+    expect(changedCells("GIR-220")).toContain(cell("GIR-220", 3, 8));
+    expect(changedCells("GIR-220")).toContain(cell("GIR-220", 4, 8));
+    const box = showPreviousBox();
+    if (!box) throw new Error("avkrysningsboksen mangler");
+    fireEvent.click(box);
+    expect(visibleText(onHandBefore)).toBe("0 ← 1");
+    expect(visibleText(releasesBefore)).toBe("1 (u0) ← 0");
+    fireEvent.click(box);
+    for (const id of ["PLT-900", "MOT-210", "RBE-000"]) {
+      await selectItem(id);
+      expect(changedCells(id)).toEqual([]);
+      expect(showPreviousBox()).toBeNull();
+    }
+  });
+
+  it("A etter C, GIR-220: «Før u1» i planlagt frigivelse viser «0» markert, forrige 1", async () => {
+    await openTable(withChanges(scenarioARun(2), "C-A"), "GIR-220");
+    const releasesBefore = cell("GIR-220", 5, 0);
+    expect(visibleText(releasesBefore)).toBe("0");
+    expect(changedCells("GIR-220")).toContain(releasesBefore);
+    expect(releasesBefore.getAttribute("title")).toBe("Forrige kjøring: 1");
+  });
+
+  it("E etter A: markerte celler bare for PLT-900 (24), PRF-910 (12) og SEK-110 (8)", async () => {
+    const run = withChanges(scenarioERun(2), "A-E");
+    await openTable(run, "RBE-000");
+    const counts: Record<string, number> = {};
+    for (const id of Object.keys(run.result.items)) {
+      await selectItem(id);
+      const count = changedCells(id).length;
+      if (count > 0) counts[id] = count;
+    }
+    expect(counts).toEqual({ "PLT-900": 24, "PRF-910": 12, "SEK-110": 8 });
+  });
+
+  it("avkrysningsboksen på: «24 ← 0» og «0 ← 24», forrige verdi skjult for skjermleser, umarkerte uendret", async () => {
+    await openTable(withChanges(scenarioBRun(2), "A-B"), "PLT-900");
+    const unmarkedBefore = visibleText(cell("PLT-900", 0, 5));
+    const box = showPreviousBox();
+    if (!box) throw new Error("avkrysningsboksen mangler");
+    expect(box.closest("label")?.textContent).toBe(SHOW_PREVIOUS);
+    fireEvent.click(box);
+    expect(box.checked).toBe(true);
+    expect(visibleText(cell("PLT-900", 0, 7))).toBe("24 ← 0");
+    expect(visibleText(cell("PLT-900", 0, 9))).toBe("0 ← 24");
+    expect(
+      cell("PLT-900", 0, 7)
+        .querySelector(".mrp-table__previous")
+        ?.getAttribute("aria-hidden"),
+    ).toBe("true");
+    expect(
+      within(region("PLT-900")).getAllByRole("cell", {
+        name: "24, endret fra 0",
+      }),
+    ).toHaveLength(1);
+    expect(visibleText(cell("PLT-900", 0, 5))).toBe(unmarkedBefore);
+  });
+
+  it("varebytte med boksen på (vedtak 2 og 3): VIN-920 uten markeringer og boks, SEK-110 med forrige verdier", async () => {
+    await openTable(withChanges(scenarioERun(2), "A-E"), "PLT-900");
+    const box = showPreviousBox();
+    if (!box) throw new Error("avkrysningsboksen mangler");
+    fireEvent.click(box);
+    await selectItem("VIN-920");
+    expect(changedCells("VIN-920")).toEqual([]);
+    expect(showPreviousBox()).toBeNull();
+    await selectItem("SEK-110");
+    expect(showPreviousBox()?.checked).toBe(true);
+    const marked = changedCells("SEK-110");
+    expect(marked).toHaveLength(8);
+    expect(
+      marked.every((td) => td.querySelector(".mrp-table__previous") !== null),
+    ).toBe(true);
+  });
+
+  it.each([
+    ["første kjøring", scenarioARun(1)],
+    ["ingen endrede celler", scenarioDRun(2)],
+  ])("%s: ingen markerte celler og ingen boks", async (_, run) => {
+    await openTable(run, "PLT-900");
+    expect(changedCells("PLT-900")).toEqual([]);
+    expect(region("PLT-900").querySelector("[title]")).toBeNull();
+    expect(showPreviousBox()).toBeNull();
+  });
+
+  it("vedtak 2: boksen står gjennom en ny kjøring, og er av etter besøk på en annen side", async () => {
+    stubApi({
+      [LATEST]: () => json(200, withChanges(scenarioBRun(2), "A-B")),
+      [RUNS]: () => json(201, withChanges(scenarioBRun(3), "A-B")),
+    });
+    renderAt("/mrp/PLT-900");
+    await screen.findByRole("region", { name: "MRP-tabell for PLT-900" });
+    const box = showPreviousBox();
+    if (!box) throw new Error("avkrysningsboksen mangler");
+    fireEvent.click(box);
+    fireEvent.click(screen.getByRole("button", { name: "Kjør MRP" }));
+    await screen.findByText(/^MRP er kjørt kl\. \d\d:\d\d\.$/);
+    expect(showPreviousBox()?.checked).toBe(true);
+    expect(visibleText(cell("PLT-900", 0, 7))).toBe("24 ← 0");
+    fireEvent.click(screen.getByRole("link", { name: "Til forslag" }));
+    await screen.findByRole("heading", { name: /^Bestillingsforslag \(/ });
+    fireEvent.click(screen.getByRole("link", { name: "Til MRP" }));
+    await screen.findByRole("region", { name: "MRP-tabell for RBE-000" });
+    expect(changedCells("RBE-000").length).toBeGreaterThan(0);
+    expect(showPreviousBox()?.checked).toBe(false);
   });
 });
 

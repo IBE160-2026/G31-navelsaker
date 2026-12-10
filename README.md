@@ -6,11 +6,11 @@ Gruppeprosjekt i **IBE160 Programmering med KI** ved Høgskolen i Molde, høsten
 
 ![Startsiden etter innlogging](docs/media/2026-11-26-startside.png)
 
-Video: [innlogging, startside og meny](docs/media/2026-11-26-innlogging-og-meny.mp4).
+Video: [innlogging, startside og meny](docs/media/2026-11-26-innlogging-og-meny.mp4) og [UJ-1: framskynd byggenr. 2 og se hva som endret seg](docs/media/2026-12-10-uj1-framskynd-byggenr2.mp4).
 
 ## Status
 
-Dette virker nå: innlogging og utlogging, startsiden med tidspunktet for siste MRP-kjøring, menylinjen, testfartøyet i databasen, MRP-beregningen og «Kjør MRP» med bestillingsforslagene under Bestillingsforslag og meldinger. Meldingene, MRP-tabellen, BOM-tre og MPS og lager kommer i senere stories og epics (se [sprintstatus](_bmad-output/implementation-artifacts/sprint-status.yaml)).
+Dette virker nå, etter epic 1–4 og story 5.1–5.3: innlogging og utlogging, menylinjen og startsiden med tidspunktet for siste MRP-kjøring. Startsiden har også en linje når inndata er endret etter kjøringen. Under **MPS og lager** kan MPS-linjer, åpne ordre og lagerbeholdning endres, og alt kan tilbakestilles til testdataene. **BOM-tre** viser testfartøyets fire nivåer, og der kan mengde per, ledetid og partiregel justeres. «Kjør MRP» regner ut planen og lagrer kjøringen. **Bestillingsforslag og meldinger** viser forslagene og meldingene om forfalte bestillinger og for lang ledetid. Siden markerer også hva som er nytt, borte, forverret, forbedret eller løst siden forrige kjøring. **MRP-tabell** viser tabellen uke for uke for hver vare, med cellene som er endret siden forrige kjøring uthevet. Det som gjenstår, står i [sprintstatus](_bmad-output/implementation-artifacts/sprint-status.yaml).
 
 ## Forutsetninger
 
@@ -55,6 +55,20 @@ npm run dev
 | `demo` | `demo` |
 
 Dette er det kjente demopassordet og ingen hemmelighet. Brukernavn og passord kan endres med miljøvariablene `RBE_DEMO_USERNAME` og `RBE_DEMO_PASSWORD`. [backend/.env.example](backend/.env.example) lister alle variablene, og alle er valgfrie. Kopier den til `backend/.env` for å sette variablene. Sett `RBE_SESSION_SECRET` hvis du ikke vil bli logget ut hver gang backend starter på nytt, også når `fastapi dev` laster koden på nytt. Endrer du `RBE_DEMO_USERNAME`, lages en ny bruker, og den gamle står igjen til databasefila slettes.
+
+## Prøv appen
+
+Slik prøver du brukerreisen UJ-2 fra [PRD-en](_bmad-output/planning-artifacts/prds/prd-Red%20Ball%20Express-2026-11-24/prd.md) (scenario C og D i fasiten). Start med en ny databasefil eller rett etter «Tilbakestill til testdata …».
+
+1. Logg inn med demobrukeren og velg **BOM-tre** i menyen. Treet viser testfartøyets fire nivåer.
+2. Velg **Bestillingsforslag og meldinger** og trykk «Kjør MRP» øverst på siden. **Gjør dette før du endrer noe.** Endringene markeres mot forrige kjøring. Uten denne kjøringen blir ingenting markert som «ny» i steg 4.
+3. Velg **MPS og lager**. Trykk «Endre» på GIR-220 i tabellen «Lagerbeholdning», skriv 0 og trykk Enter.
+4. Trykk «Kjør MRP» øverst på siden, og velg **Bestillingsforslag og meldinger**. Meldingen om forfalt bestilling for GIR-220 står øverst, og både den og forslaget for GIR-220 er merket «ny».
+5. På **MPS og lager**: trykk «Endre» på GIR-220, skriv -1 og trykk Enter. Under feltet står «Lagerbeholdningen kan ikke være negativ.», og ingenting lagres. Trykk Esc.
+6. Trykk «Endre» på byggenr. 1 i «Hovedplan (MPS)», skriv 4 i leveringsuke, trykk Enter og «Kjør MRP». Flere produksjonsordrer meldes som forfalt, uten at appen krasjer.
+7. Trykk «Tilbakestill til testdata …» nederst på **MPS og lager**. Alt er tilbake til utgangspunktet.
+
+Alle stegene som prøves for hånd, står i [den manuelle testplanen](docs/testplan.md).
 
 ## Tester og kvalitetssjekk
 

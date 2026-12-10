@@ -313,7 +313,7 @@ Flatt. Dybde lages med `{colors.surface}` mot `{colors.background}` og tynne `{c
 - **Dør-kort (`door-card`).** Hvitt kort med tittel, én setning og «Åpne →» nederst til høyre. Hele kortet er klikkbart. Ved fokus eller hover: kant i `{colors.accent}` og en myk ring.
 - **Meldingskort (`message-card-*`).** Hvitt kort med 4 px kant til venstre og en merkelapp i fargen til meldingens betydning: rød (forfalt, forverret), rav (obs) eller grønn (forbedret). Varenavnet er en lenke.
 - **Merkelapper.** `tag-past-due`: rød pille med «u−10 forfalt». `change-label`: «ny» i tekstfarge med tynn kant og uten fyll.
-- **Endret celle (`changed-cell`).** Tallet i vekt 800 med prikket understrek. Verdien fra forrige kjøring vises som verktøytips.
+- **Endret celle (`changed-cell`).** Tallet i vekt 800 med prikket understrek. Verdien fra forrige kjøring vises som verktøytips. Tallet vises alltid, også «0» der null ellers er en tom celle (story 5.3, vedtak 1).
 - **Fjernet rad (`removed-row`).** Dempet tekst, gjennomstreket, med merkelappen «borte».
 - **Datatabell (`data-table`).** Hvit, med tynne radlinjer, dempede kolonneoverskrifter og tabulære tall. Kolonnen «Før u1» har `{colors.surface-muted}`.
 - **Valgt rad eller node (`list-item-selected`).** `{colors.accent-subtle}` og 3 px strek til venstre i `{colors.accent}`.
@@ -331,7 +331,7 @@ Flatt. Dybde lages med `{colors.surface}` mot `{colors.background}` og tynne `{c
 - **Innloggingskort (`login-card`).** Sentrert hvitt kort (ca. 320 px) med stablet logo, to felt, en primærknapp over hele bredden og hjelpeteksten «Demobrukeren står i README». Til høyre for etiketten «Passord» står tekstknappen «Vis passord» / «Skjul passord» i aksentfargen, så brukeren kan se det som er skrevet. Passordet skjules igjen når skjemaet sendes (lagt til etter ønske fra brukeren 2026-11-26).
 - **Velkomstflate (`welcome-overlay`).** Lys flate oppå fotografiet, øverst til venstre, med «Velkommen» (`{typography.welcome-title}`) og «Hva vil du gjøre?».
 - **Hopp til innhold (`skip-link`).** Usynlig til den får fokus. Vises da øverst til venstre i aksentfarge.
-- **Avkrysningsboks (`checkbox`).** Native avkrysningsboks med kant i `{colors.border-strong}` og avkrysning i `{colors.accent}`. Brukes til «Vis verdier fra forrige kjøring» over MRP-tabellen. Påslått vises endrede celler som «24 ← 0», der forrige verdi står i dempet tekst.
+- **Avkrysningsboks (`checkbox`).** Native avkrysningsboks med kant i `{colors.border-strong}` og avkrysning i `{colors.accent}`. Brukes til «Vis verdier fra forrige kjøring» over MRP-tabellen, og vises bare når valgt vare har endrede celler (story 5.3, vedtak 3). Påslått vises endrede celler som «24 ← 0», der forrige verdi står i dempet tekst.
 - **Dialog (`dialog`).** Hvit, `{rounded.lg}`, skygge. Tittel, forklaring og knapper til høyre: «Avbryt» og så handlingen.
 - **Logo (`logo`).** Se Brand & Style. På mørk eller fotografisk bakgrunn brukes den ikke. Logoen står bare i menylinjen og på innloggingssiden.
 

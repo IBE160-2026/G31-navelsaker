@@ -63,6 +63,9 @@
   --font-weight-table-numeric: 400;
   --line-height-table-numeric: 1.4;
 
+  /* changed-cell (components i DESIGN.md) */
+  --font-weight-changed-cell: 800;
+
   /* rounded */
   --radius-sm: 6px;
   --radius-md: 10px;
