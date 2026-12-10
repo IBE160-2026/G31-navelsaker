@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router";
 import { MessagesSection } from "../mrp/MessagesSection";
 import { itemPath } from "../mrp/mrpTable";
@@ -9,21 +10,19 @@ import {
   weekLabel,
 } from "../mrp/proposals";
 import { RunContent, RunPanel } from "../mrp/RunPanel";
-import { useLatestRun } from "../mrp/useLatestRun";
-import { usePendingChanges } from "../mrp/usePendingChanges";
-import { usePageRun } from "../mrp/useRunFeedback";
+import { useRunPage } from "../mrp/RunProvider";
 import "./ProposalsPage.css";
 
 const TITLE = "Bestillingsforslag og meldinger";
+const TABLE_ID = "proposals-table";
 
 /**
- * Bestillingsforslag og meldinger, `/forslag` (FR-16, UX-DR6, UX-DR8, UX-DR20).
- * Meldingene (FR-13, FR-14) står over forslagene. Endringskolonnen fylles i epic 5.
+ * Bestillingsforslag og meldinger, `/forslag` (FR-16, FR-17, UX-DR6, UX-DR8, UX-DR20).
+ * Meldingene (FR-13, FR-14) står over forslagene. Endringene fra forrige kjøring kommer fra
+ * `changes` i kjøringen og vises så lenge kjøringen er siste (vedtak 5).
  */
 export function ProposalsPage() {
-  const latest = useLatestRun();
-  const pending = usePendingChanges();
-  const feedback = usePageRun(latest, pending);
+  const { latest, pending, feedback } = useRunPage();
   return (
     <div className="page proposals">
       <RunPanel
@@ -36,8 +35,8 @@ export function ProposalsPage() {
       <RunContent latest={latest}>
         {(run) => (
           <>
-            <MessagesSection result={run.result} />
-            <ProposalsSection rows={proposalRows(run.result)} />
+            <MessagesSection result={run.result} changes={run.changes} />
+            <ProposalsSection rows={proposalRows(run.result, run.changes)} />
           </>
         )}
       </RunContent>
@@ -45,26 +44,64 @@ export function ProposalsPage() {
   );
 }
 
+/**
+ * Forslagene i siste kjøring, med de fjernede bak «Vis N forslag som er borte siden forrige
+ * kjøring» (vedtak 4). Valget nullstilles ved sidebesøk og står gjennom en ny kjøring.
+ */
 function ProposalsSection({ rows }: { rows: ProposalRow[] }) {
+  const [showRemoved, setShowRemoved] = useState(false);
+  const current = rows.filter((row) => row.status !== "removed");
+  const removedCount = rows.length - current.length;
+  const visible = showRemoved ? rows : current;
+  const toggle = removedCount > 0 && (
+    <p className="proposals__toggle">
+      <button
+        type="button"
+        className="button-text"
+        aria-expanded={showRemoved}
+        aria-controls={visible.length > 0 ? TABLE_ID : undefined}
+        onClick={() => setShowRemoved((value) => !value)}
+      >
+        {showRemoved ? "Skjul" : "Vis"}{" "}
+        {removedCount === 1
+          ? "1 forslag som er borte siden forrige kjøring"
+          : `${removedCount} forslag som er borte siden forrige kjøring`}
+      </button>
+    </p>
+  );
   return (
     <section aria-labelledby="proposals-heading">
       <h2 id="proposals-heading" className="section-title">
-        Bestillingsforslag ({rows.length})
+        Bestillingsforslag ({current.length})
       </h2>
-      {rows.length === 0 ? (
-        <div className="empty-state">
-          <p>Ingen bestillingsforslag fra siste kjøring.</p>
-        </div>
+      {current.length === 0 ? (
+        <>
+          <div className="empty-state">
+            <p>Ingen bestillingsforslag fra siste kjøring.</p>
+          </div>
+          {toggle}
+          {visible.length > 0 && <ProposalsTable rows={visible} />}
+        </>
       ) : (
-        <ProposalsTable rows={rows} />
+        <>
+          {toggle}
+          <ProposalsTable rows={visible} />
+        </>
       )}
     </section>
   );
 }
 
+function ChangeCell({ status }: { status: ProposalRow["status"] }) {
+  if (status === "new") return <span className="tag tag--change">ny</span>;
+  if (status === "removed")
+    return <span className="tag tag--change">borte</span>;
+  return null;
+}
+
 function ProposalsTable({ rows }: { rows: ProposalRow[] }) {
   return (
-    <table className="data-table">
+    <table id={TABLE_ID} className="data-table">
       <thead>
         <tr>
           <th scope="col" className="proposals__change">
@@ -81,8 +118,15 @@ function ProposalsTable({ rows }: { rows: ProposalRow[] }) {
       </thead>
       <tbody>
         {rows.map((row) => (
-          <tr key={`${row.itemId}|${row.receiptWeek}|${row.releaseWeek}`}>
-            <td className="proposals__change" />
+          <tr
+            key={row.key}
+            className={
+              row.status === "removed" ? "proposals__removed" : undefined
+            }
+          >
+            <td className="proposals__change">
+              <ChangeCell status={row.status} />
+            </td>
             <td>
               <Link to={itemPath(row.itemId)}>
                 <strong>{row.itemId}</strong> {row.name}

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter } from "react-router";
+import { act, cleanup, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { renderWithRun } from "../mrp/run.testutil";
 import { scenarioARun } from "../mrp/scenarios.testdata";
 import { HomePage } from "./HomePage";
 
@@ -23,11 +23,7 @@ function statusLine(): HTMLElement {
 }
 
 function renderHome() {
-  render(
-    <MemoryRouter>
-      <HomePage />
-    </MemoryRouter>,
-  );
+  renderWithRun(<HomePage />);
 }
 
 afterEach(() => {

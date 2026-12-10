@@ -5,7 +5,7 @@
  * har beregnet.
  */
 import { ApiError } from "../api/client";
-import type { MrpResult, Source } from "../api/mrp";
+import type { MrpResult, RunChanges, Source } from "../api/mrp";
 
 export const SERVER_ERROR_TEXT =
   "Fikk ikke kontakt med serveren. Sjekk at backend kjører, og prøv igjen.";
@@ -13,42 +13,97 @@ export const SERVER_ERROR_TEXT =
 /** Ekte minustegn (U+2212), ikke bindestrek. */
 const MINUS = "−";
 
+export type ProposalStatus = "same" | "new" | "removed";
+
 export type ProposalRow = {
+  /** Unik per rad: vare, antall, uker og status, med løpenummer for like forslag. */
+  key: string;
   itemId: string;
   name: string;
   source: Source | undefined;
   quantity: number;
   releaseWeek: number;
   receiptWeek: number;
+  /**
+   * `"new"` når forslaget er i `changes.planned_orders.added`, `"removed"` for forslagene i
+   * `changes.planned_orders.removed`, ellers `"same"` (FR-17).
+   */
+  status: ProposalStatus;
 };
 
+type Order = {
+  item: string;
+  quantity: number;
+  receipt_week: number;
+  release_week: number;
+};
+
+function sameOrder(a: Order, b: Order): boolean {
+  return (
+    a.item === b.item &&
+    a.quantity === b.quantity &&
+    a.receipt_week === b.receipt_week &&
+    a.release_week === b.release_week
+  );
+}
+
+function ordersIn(value: unknown): Order[] {
+  return Array.isArray(value) ? (value as Order[]) : [];
+}
+
 /**
- * Alle `planned_orders` i kjøringen som én liste, sortert på frigivelsesuke, vare-id og
- * mottaksuke (FR-16). `null` og `undefined` gir en tom liste.
+ * Alle `planned_orders` i kjøringen som én liste, og de fjernede fra `changes`, sortert på
+ * frigivelsesuke, vare-id og mottaksuke (FR-16, vedtak 4 i 5.2). Et forslag er nytt når det er
+ * likt et forslag i `changes.planned_orders.added` på (vare, antall, mottaksuke,
+ * frigivelsesuke). Like duplikater tas i rekkefølge. Navn og type for fjernede forslag hentes
+ * fra varene i kjøringen. `null` og `undefined` gir en tom liste.
  */
 export function proposalRows(
   result: MrpResult | null | undefined,
+  changes?: RunChanges | null,
 ): ProposalRow[] {
   if (!result?.items) return [];
-  const rows: ProposalRow[] = [];
-  for (const [itemId, item] of Object.entries(result.items)) {
-    for (const order of item.planned_orders ?? []) {
-      rows.push({
-        itemId,
-        name: item.name,
-        source: item.source,
-        quantity: order.quantity,
-        releaseWeek: order.release_week,
-        receiptWeek: order.receipt_week,
-      });
+  const items = result.items;
+  const added = [...ordersIn(changes?.planned_orders?.added)];
+  const rows: Omit<ProposalRow, "key">[] = [];
+  const push = (order: Order, status: ProposalStatus) => {
+    const item = Object.hasOwn(items, order.item)
+      ? items[order.item]
+      : undefined;
+    rows.push({
+      itemId: order.item,
+      name: item?.name ?? "",
+      source: item?.source,
+      quantity: order.quantity,
+      releaseWeek: order.release_week,
+      receiptWeek: order.receipt_week,
+      status,
+    });
+  };
+  for (const [itemId, item] of Object.entries(items)) {
+    for (const planned of item.planned_orders ?? []) {
+      const order = { item: itemId, ...planned };
+      const index = added.findIndex((candidate) => sameOrder(candidate, order));
+      if (index >= 0) added.splice(index, 1);
+      push(order, index >= 0 ? "new" : "same");
     }
   }
-  return rows.sort(
+  for (const order of ordersIn(changes?.planned_orders?.removed)) {
+    push(order, "removed");
+  }
+  rows.sort(
     (a, b) =>
       a.releaseWeek - b.releaseWeek ||
       compareText(a.itemId, b.itemId) ||
       a.receiptWeek - b.receiptWeek,
   );
+  const seen = new Map<string, number>();
+  return rows.map((row) => {
+    const base = `${row.itemId}|${row.quantity}|${row.receiptWeek}|${row.releaseWeek}|${row.status}`;
+    const count = seen.get(base) ?? 0;
+    seen.set(base, count + 1);
+    return { ...row, key: `${base}|${count}` };
+  });
 }
 
 /** Sammenligning på kodepunkter, som sorteringen i backend (AD-3). */

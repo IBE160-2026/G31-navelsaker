@@ -3,18 +3,18 @@ import {
   act,
   cleanup,
   fireEvent,
-  render,
   screen,
   waitFor,
   within,
 } from "@testing-library/react";
-import { MemoryRouter, Route, Routes } from "react-router";
+import { Route, Routes } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Bom } from "../api/bom";
 import { scenarioABom } from "../bom/bom.testdata";
 import { NO_CHANGES } from "../bom/EditPanel";
 import { pendingStub, servePending } from "../mrp/pending.testutil";
 import { SERVER_ERROR_TEXT } from "../mrp/proposals";
+import { renderWithRun } from "../mrp/run.testutil";
 import { scenarioARun } from "../mrp/scenarios.testdata";
 import { BomPage } from "./BomPage";
 
@@ -41,12 +41,11 @@ function stubFetch(respond: () => Response) {
 }
 
 async function renderPage() {
-  render(
-    <MemoryRouter initialEntries={["/bom"]}>
-      <Routes>
-        <Route path="/bom" element={<BomPage />} />
-      </Routes>
-    </MemoryRouter>,
+  renderWithRun(
+    <Routes>
+      <Route path="/bom" element={<BomPage />} />
+    </Routes>,
+    ["/bom"],
   );
   return screen.findByRole("tree", { name: "Produktstruktur" });
 }
@@ -134,12 +133,11 @@ describe("FR-4: siden /bom", () => {
     const fetchMock = stubFetch(() =>
       fail ? json(500, { detail: "Intern feil" }) : json(200, scenarioABom()),
     );
-    render(
-      <MemoryRouter initialEntries={["/bom"]}>
-        <Routes>
-          <Route path="/bom" element={<BomPage />} />
-        </Routes>
-      </MemoryRouter>,
+    renderWithRun(
+      <Routes>
+        <Route path="/bom" element={<BomPage />} />
+      </Routes>,
+      ["/bom"],
     );
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toContain(SERVER_ERROR_TEXT);

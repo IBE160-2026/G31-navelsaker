@@ -1,12 +1,17 @@
 import { type MouseEvent, useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router";
 import { useAuth } from "../auth/AuthProvider";
+import { RunProvider } from "../mrp/RunProvider";
 import { TopNav } from "./TopNav";
 import "./AppLayout.css";
 
 const MAIN_ID = "innhold";
 
-/** Felles oppsett for alle vernede sider: «Hopp til innhold», menylinjen og `<main>` (UX-DR21, UX-DR22). */
+/**
+ * Felles oppsett for alle vernede sider: «Hopp til innhold», menylinjen og `<main>` (UX-DR21,
+ * UX-DR22). Kjørestatusen ligger i `RunProvider` rundt sidene, så den står ved sidebytte
+ * (tiltak 16).
+ */
 export function AppLayout() {
   const { user, logout } = useAuth();
   const [loggingOut, setLoggingOut] = useState(false);
@@ -57,7 +62,9 @@ export function AppLayout() {
             </p>
           )}
         </div>
-        <Outlet />
+        <RunProvider>
+          <Outlet />
+        </RunProvider>
       </main>
     </>
   );

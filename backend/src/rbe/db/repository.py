@@ -105,3 +105,13 @@ def latest_run(session: Session) -> MrpRunRow | None:
     Sorteres på ``id`` og ikke ``created_at``, fordi to kjøringer kan ha samme sekund.
     """
     return session.scalars(select(MrpRunRow).order_by(MrpRunRow.id.desc()).limit(1)).first()
+
+
+def previous_run(session: Session, run_id: int) -> MrpRunRow | None:
+    """Gi kjøringen med høyest ``id`` under ``run_id``, eller ``None`` uten en slik (FR-17).
+
+    Sorteres på ``id`` som ``latest_run``.
+    """
+    return session.scalars(
+        select(MrpRunRow).where(MrpRunRow.id < run_id).order_by(MrpRunRow.id.desc()).limit(1)
+    ).first()

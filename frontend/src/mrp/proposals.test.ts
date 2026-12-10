@@ -12,7 +12,11 @@ import {
   weekLabel,
   weeks,
 } from "./proposals";
-import { scenarioARun } from "./scenarios.testdata";
+import {
+  emptyChanges,
+  scenarioARun as runA,
+  scenarioARun,
+} from "./scenarios.testdata";
 
 function item(
   name: string,
@@ -209,5 +213,42 @@ describe("FR-16: tidspunktet for kjøringen", () => {
 
   it("klokkeslettet er lokal tid", () => {
     expect(clockTime(local(2026, 12, 1, 7, 3).toISOString())).toBe("07:03");
+  });
+});
+
+describe("FR-17: proposalRows med changes (story 5.2)", () => {
+  it("like duplikater tas i rekkefølge, og nøkkelen er unik per rad", () => {
+    const result = runA().result;
+    const plate = result.items["PLT-900"];
+    const [first] = plate.planned_orders;
+    plate.planned_orders = [...plate.planned_orders, { ...first }];
+    const changes = emptyChanges();
+    changes.planned_orders.added = [{ item: "PLT-900", ...first }];
+    changes.planned_orders.removed = [{ item: "PLT-900", ...first }];
+    const rows = proposalRows(result, changes).filter(
+      (row) =>
+        row.itemId === "PLT-900" &&
+        row.receiptWeek === first.receipt_week &&
+        row.releaseWeek === first.release_week,
+    );
+    expect(rows.map((row) => row.status).sort()).toEqual([
+      "new",
+      "removed",
+      "same",
+    ]);
+    expect(new Set(rows.map((row) => row.key)).size).toBe(3);
+    const removed = rows.find((row) => row.status === "removed");
+    expect(removed?.name).toBe(plate.name);
+    expect(removed?.source).toBe("purchase");
+  });
+
+  it("manglende eller ødelagt changes gir bare uendrede rader", () => {
+    const result = runA().result;
+    expect(
+      proposalRows(result, null).every((row) => row.status === "same"),
+    ).toBe(true);
+    expect(
+      proposalRows(result, {} as never).every((row) => row.status === "same"),
+    ).toBe(true);
   });
 });

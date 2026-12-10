@@ -19,9 +19,7 @@ import { LoadError } from "../components/LoadError";
 import { itemPath } from "../mrp/mrpTable";
 import { errorText, weekLabel } from "../mrp/proposals";
 import { RunPanel } from "../mrp/RunPanel";
-import { useLatestRun } from "../mrp/useLatestRun";
-import { usePendingChanges } from "../mrp/usePendingChanges";
-import { usePageRun } from "../mrp/useRunFeedback";
+import { useRunPage } from "../mrp/RunProvider";
 import { type Cell, EditRow } from "../plan/EditRow";
 import { intInput, saveErrors } from "../plan/fields";
 import { ResetPanel } from "../plan/ResetPanel";
@@ -60,9 +58,7 @@ const addId = (table: Table) => `plan-${table}-add`;
  * ordre og lagerbeholdning under hverandre, med radredigering mot API-et fra story 4.1.
  */
 export function PlanPage() {
-  const latest = useLatestRun();
-  const pending = usePendingChanges();
-  const feedback = usePageRun(latest, pending);
+  const { latest, pending, feedback } = useRunPage();
   const [data, setData] = useState<PlanData | undefined>(undefined);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [active, setActive] = useState<Active>(null);
@@ -190,8 +186,9 @@ export function PlanPage() {
 
   /**
    * Etter tilbakestilling: tabellene og siste kjøring hentes på nytt (FR-3), og «MRP er kjørt
-   * kl. …» fjernes (story 4.3). `RunPanel` monteres ikke på nytt, så vakten mot to kjøringer
-   * står (vedtak 3 i tiltak 19).
+   * kl. …» fjernes (story 4.3). Kjøringen eies av `RunProvider`, så vakten mot to kjøringer
+   * står (vedtak 3 i tiltak 19), og tilbakestillingen er låst mens en kjøring pågår, også en
+   * som ble startet på en annen side (tiltak 16).
    */
   function afterReset() {
     feedback.clear();

@@ -5,9 +5,7 @@ import { ItemList } from "../mrp/ItemList";
 import { MrpItemTable } from "../mrp/MrpItemTable";
 import { itemGroups, itemPath } from "../mrp/mrpTable";
 import { RunContent, RunPanel } from "../mrp/RunPanel";
-import { useLatestRun } from "../mrp/useLatestRun";
-import { usePendingChanges } from "../mrp/usePendingChanges";
-import { usePageRun } from "../mrp/useRunFeedback";
+import { useRunPage } from "../mrp/RunProvider";
 import "./MrpPage.css";
 
 const TITLE = "MRP-tabell";
@@ -26,9 +24,7 @@ function findItem(run: MrpRun | null | undefined, id: string | undefined) {
  */
 export function MrpPage() {
   const { vare } = useParams();
-  const latest = useLatestRun();
-  const pending = usePendingChanges();
-  const feedback = usePageRun(latest, pending);
+  const { latest, pending, feedback } = useRunPage();
   const item = findItem(latest.run, vare);
   const documentTitle = item
     ? `${TITLE}: ${vare} – Red Ball Express`

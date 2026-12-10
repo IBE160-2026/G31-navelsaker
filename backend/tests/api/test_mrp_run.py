@@ -19,6 +19,7 @@ from sqlalchemy import delete, select
 from rbe.db.models import BomLineRow, ItemRow, MpsLineRow, MrpRunRow, ScheduledReceiptRow
 from rbe.db.seed import seed_if_empty
 from rbe.fixture import load_input
+from rbe.mrp import compare_runs
 from tests.api.support import fasit_deviations
 from tests.mrp.support import SCENARIOS, exception_counter
 
@@ -204,3 +205,111 @@ def test_fr9_runs_cannot_be_changed_or_deleted(
     assert response.status_code in (404, 405), (method, path, response.status_code)
     (run,) = _runs(logged_in_client)
     assert run.id == 1
+
+
+# FR-17: endringene i svaret fra API-et (story 5.2).
+
+RESET = "/api/reset"
+
+
+def _empty_changes() -> dict[str, Any]:
+    return compare_runs(None, {"items": {}, "exceptions": []})
+
+
+@pytest.mark.parametrize(
+    ("first", "second"),
+    [("A", "B"), ("A", "C"), ("A", "E"), ("B", "A")],
+    ids=["A-B-FR-17-api", "A-C-FR-17-api", "A-E-FR-17-api", "B-A-FR-17-api"],
+)
+def test_fr17_changes_are_compare_runs_of_previous_and_latest(
+    first: str, second: str, logged_in_client: TestClient, input_path: Path
+) -> None:
+    """``changes`` i 201-svaret og i ``latest`` er ``compare_runs(forrige, siste)`` uendret, og
+    endringene lagres ikke i kjøringen."""
+    _load_scenario(logged_in_client, input_path, first)
+    before = logged_in_client.post(RUNS).json()
+    _load_scenario(logged_in_client, input_path, second)
+    created = logged_in_client.post(RUNS)
+    assert created.status_code == 201, created.text
+    after = created.json()
+    expected_changes = compare_runs(before["result"], after["result"])
+    assert expected_changes != _empty_changes()
+    assert after["changes"] == expected_changes
+    assert logged_in_client.get(LATEST).json()["changes"] == expected_changes
+    for run in _runs(logged_in_client):
+        assert "changes" not in json.loads(run.result_json)
+
+
+def test_fr17_previous_is_second_highest_id(logged_in_client: TestClient, input_path: Path) -> None:
+    """Med tre kjøringer sammenlignes siste med nest siste, ikke med den første."""
+    logged_in_client.post(RUNS)
+    _load_scenario(logged_in_client, input_path, "B")
+    middle = logged_in_client.post(RUNS).json()
+    latest = logged_in_client.post(RUNS).json()
+    assert middle["changes"] != _empty_changes()
+    assert latest["changes"] == _empty_changes()
+    assert logged_in_client.get(LATEST).json()["changes"] == _empty_changes()
+
+
+def test_fr17_first_run_has_empty_changes(logged_in_client: TestClient) -> None:
+    """Første kjøring, også rett etter tilbakestilling, har bare tomme lister i ``changes``."""
+    first = logged_in_client.post(RUNS).json()
+    assert first["changes"] == _empty_changes()
+    logged_in_client.post(RUNS)
+    assert logged_in_client.post(RESET).status_code == 204
+    after_reset = logged_in_client.post(RUNS).json()
+    assert after_reset["changes"] == _empty_changes()
+    assert logged_in_client.get(LATEST).json()["changes"] == _empty_changes()
+
+
+def _changes_deviations(changes: dict[str, Any], keys: dict[str, set[str]]) -> list[str]:
+    """Nøkler i ``changes`` som avviker fra ``mrp-run-changes-keys.json``, som tekst per sted."""
+    found: list[tuple[str, set[str], set[str]]] = [
+        ("changes", set(changes), keys["changes"]),
+        ("planned_orders", set(changes["planned_orders"]), keys["planned_orders"]),
+        ("exceptions", set(changes["exceptions"]), keys["exceptions"]),
+    ]
+    for name in ("added", "removed"):
+        for order in changes["planned_orders"][name]:
+            found.append((f"planned_orders.{name}", set(order), keys["order"]))
+    for pair in changes["exceptions"]["paired"]:
+        found.append(("exceptions.paired", set(pair), keys["pair"]))
+    for cell in changes["cells"]:
+        found.append(("cells", set(cell), keys["cell"]))
+    return [
+        f"{where}: mangler {sorted(expected - actual)}, ekstra {sorted(actual - expected)}"
+        for where, actual, expected in found
+        if actual != expected
+    ]
+
+
+def test_fr17_changes_keys_match_contract(
+    logged_in_client: TestClient, input_path: Path, changes_keys: dict[str, set[str]]
+) -> None:
+    """PR #34: nøklene i ``changes`` fra ``latest`` etter C→B og A→C er de samme som i
+    ``testdata/mrp-run-changes-keys.json``. Til sammen har de minst én oppføring i hver liste."""
+    seen: set[str] = set()
+    for first, second in (("C", "B"), ("A", "C")):
+        _load_scenario(logged_in_client, input_path, first)
+        logged_in_client.post(RUNS)
+        _load_scenario(logged_in_client, input_path, second)
+        logged_in_client.post(RUNS)
+        changes = logged_in_client.get(LATEST).json()["changes"]
+        assert _changes_deviations(changes, changes_keys) == []
+        lists = {
+            "planned_orders.added": changes["planned_orders"]["added"],
+            "planned_orders.removed": changes["planned_orders"]["removed"],
+            "exceptions.added": changes["exceptions"]["added"],
+            "exceptions.resolved": changes["exceptions"]["resolved"],
+            "exceptions.paired": changes["exceptions"]["paired"],
+            "cells": changes["cells"],
+        }
+        seen |= {name for name, entries in lists.items() if entries}
+    assert seen == {
+        "planned_orders.added",
+        "planned_orders.removed",
+        "exceptions.added",
+        "exceptions.resolved",
+        "exceptions.paired",
+        "cells",
+    }

@@ -3,7 +3,8 @@
 Fixturene ``client`` og ``logged_in_client`` gir appen mot en midlertidig database (AD-8).
 Fasitstien har én kilde her (``FIXTURE_DIR``, AD-4), og ``scenario_a`` gir inndataene for
 scenario A én gang per modul. ``run_keys`` gir kontrakten for en lagret kjøring
-(``testdata/mrp-run-keys.json``, tiltak 14 fra retrospektiven av epic 3).
+(``testdata/mrp-run-keys.json``, tiltak 14 fra retrospektiven av epic 3), og ``changes_keys``
+kontrakten for ``changes`` i den (``testdata/mrp-run-changes-keys.json``, story 5.2).
 ``pytest_generate_tests`` lager ett fasittilfelle per scenario × FR × vare × felt for tester
 som tar argumentet ``fasit_case``.
 FR-nummeret kommer fra modulens ``FIELD_FR``, eller fra ``fasit_fr`` hvis modulen har den.
@@ -147,6 +148,15 @@ def run_keys(fixture_dir: Path) -> dict[str, set[str]]:
     """Nøkkelsettene i ``testdata/mrp-run-keys.json``: kontrakten mellom backend og frontend
     for en lagret kjøring (tiltak 14 fra retrospektiven av epic 3, R1)."""
     data = json.loads((fixture_dir.parent / "mrp-run-keys.json").read_text(encoding="utf-8"))
+    return {name: set(keys) for name, keys in data.items() if name != "description"}
+
+
+@pytest.fixture(scope="session")
+def changes_keys(fixture_dir: Path) -> dict[str, set[str]]:
+    """Nøkkelsettene i ``testdata/mrp-run-changes-keys.json``: kontrakten for ``changes`` i en
+    lagret kjøring (FR-17, story 5.2)."""
+    path = fixture_dir.parent / "mrp-run-changes-keys.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
     return {name: set(keys) for name, keys in data.items() if name != "description"}
 
 

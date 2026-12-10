@@ -28,6 +28,7 @@ describe("AD-6: usePendingChanges (story 4.6)", () => {
       ),
     );
     const { result } = renderHook(() => usePendingChanges());
+    act(() => result.current.reload());
     await waitFor(() => expect(answers).toHaveLength(1));
     act(() => result.current.reload());
     await waitFor(() => expect(answers).toHaveLength(2));

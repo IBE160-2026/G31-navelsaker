@@ -3,17 +3,24 @@ import {
   act,
   cleanup,
   fireEvent,
-  render,
   screen,
   waitFor,
 } from "@testing-library/react";
-import { MemoryRouter, Route, Routes } from "react-router";
+import { Route, Routes } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { MrpRun } from "../api/mrp";
 import { AuthProvider, RequireAuth } from "../auth/AuthProvider";
 import { pendingStub, servePending } from "../mrp/pending.testutil";
 import { SERVER_ERROR_TEXT } from "../mrp/proposals";
-import { scenarioARun, scenarioCRun } from "../mrp/scenarios.testdata";
+import { renderWithRun } from "../mrp/run.testutil";
+import {
+  emptyChanges,
+  runAfter,
+  scenarioARun,
+  scenarioBRun,
+  scenarioCRun,
+  scenarioERun,
+} from "../mrp/scenarios.testdata";
 import { LoginPage } from "./LoginPage";
 import { ProposalsPage } from "./ProposalsPage";
 
@@ -57,12 +64,11 @@ function deferred<T>() {
 }
 
 function renderPage() {
-  return render(
-    <MemoryRouter initialEntries={["/forslag"]}>
-      <Routes>
-        <Route path="/forslag" element={<ProposalsPage />} />
-      </Routes>
-    </MemoryRouter>,
+  return renderWithRun(
+    <Routes>
+      <Route path="/forslag" element={<ProposalsPage />} />
+    </Routes>,
+    ["/forslag"],
   );
 }
 
@@ -81,6 +87,7 @@ function emptyRun(id: number): MrpRun {
     id,
     created_at: new Date().toISOString(),
     result: { items: {}, exceptions: [] },
+    changes: emptyChanges(),
   };
 }
 
@@ -605,17 +612,16 @@ describe("FR-13, FR-14: meldinger på /forslag", () => {
 
 /** Siden bak `AuthProvider` og `RequireAuth`, med innloggingssiden, som i appen. */
 function renderWithAuth() {
-  render(
-    <MemoryRouter initialEntries={["/forslag"]}>
-      <AuthProvider>
-        <Routes>
-          <Route path="/logg-inn" element={<LoginPage />} />
-          <Route element={<RequireAuth />}>
-            <Route path="/forslag" element={<ProposalsPage />} />
-          </Route>
-        </Routes>
-      </AuthProvider>
-    </MemoryRouter>,
+  renderWithRun(
+    <AuthProvider>
+      <Routes>
+        <Route path="/logg-inn" element={<LoginPage />} />
+        <Route element={<RequireAuth />}>
+          <Route path="/forslag" element={<ProposalsPage />} />
+        </Route>
+      </Routes>
+    </AuthProvider>,
+    ["/forslag"],
   );
 }
 
@@ -667,5 +673,344 @@ describe("UX-DR16: statuslinjen om endrede inndata (story 4.6)", () => {
     await screen.findByText(/^Siste kjøring:/);
     await waitFor(() => expect(pending.fetches).toBe(1));
     expect(screen.queryByText(STALE)).toBeNull();
+  });
+});
+
+/** Radene i forslagstabellen som [endring, varenummer, klasse]. */
+function proposalTableRows(): {
+  change: string;
+  item: string;
+  removed: boolean;
+}[] {
+  const table = document.getElementById("proposals-table");
+  if (!table) return [];
+  return Array.from(table.querySelectorAll("tbody tr")).map((row) => ({
+    change: row.querySelector(".proposals__change")?.textContent ?? "",
+    item: row.querySelector("a strong")?.textContent ?? "",
+    removed: row.classList.contains("proposals__removed"),
+  }));
+}
+
+function removedButton(): HTMLButtonElement | null {
+  return screen.queryByRole("button", {
+    name: /forslag som er borte siden forrige kjøring$/,
+  });
+}
+
+function changeTags(card: HTMLElement): string[] {
+  return Array.from(card.querySelectorAll(".tag")).map(
+    (tag) => tag.textContent ?? "",
+  );
+}
+
+function resolvedTexts(): string[] {
+  const list = document.getElementById("messages-resolved");
+  return list
+    ? Array.from(list.querySelectorAll("li")).map((li) => li.textContent ?? "")
+    : [];
+}
+
+async function showRun(run: MrpRun, heading: RegExp | string = /^Meldinger/) {
+  stubApi({ [LATEST]: () => json(200, run), [RUNS]: () => json(201, run) });
+  renderPage();
+  await screen.findByRole("heading", { name: heading });
+}
+
+describe("FR-17, UX-DR8, UX-DR19: markeringer på /forslag (story 5.2)", () => {
+  it("første kjøring: ingen merkelapper, ingen «Vis … borte» og ingen «Løst»", async () => {
+    await showRun(scenarioARun(1), "Meldinger (3)");
+    expect(messageCardsOnPage().map((card) => changeTags(card).length)).toEqual(
+      [1, 1, 1],
+    );
+    expect(proposalTableRows().every((row) => row.change === "")).toBe(true);
+    expect(removedButton()).toBeNull();
+    expect(resolvedTexts()).toEqual([]);
+  });
+
+  it("B etter A: hovedmotoren øverst med «▲ Forverret: 9 → 11 uker», 11 nye, og 11 borte bak knappen", async () => {
+    await showRun(
+      runAfter(scenarioARun(1), scenarioBRun(2)),
+      "Meldinger (3: 1 forverret)",
+    );
+    const [first] = messageCardsOnPage();
+    expect(first.querySelector("a")?.getAttribute("href")).toBe("/mrp/MOT-210");
+    expect(changeTags(first)).toEqual(["Forfalt", "▲ Forverret: 9 → 11 uker"]);
+    expect(first.classList.contains("card--danger")).toBe(true);
+    expect(first.querySelectorAll(".tag")[1].classList).toContain(
+      "tag--danger",
+    );
+
+    screen.getByRole("heading", { name: "Bestillingsforslag (19)" });
+    const rows = proposalTableRows();
+    expect(rows).toHaveLength(19);
+    expect(rows.filter((row) => row.change === "ny")).toHaveLength(11);
+    expect(rows.some((row) => row.removed)).toBe(false);
+
+    const button = removedButton();
+    expect(button?.textContent).toBe(
+      "Vis 11 forslag som er borte siden forrige kjøring",
+    );
+    expect(button?.getAttribute("aria-expanded")).toBe("false");
+    if (!button) throw new Error("fant ikke knappen");
+    fireEvent.click(button);
+    expect(button.getAttribute("aria-expanded")).toBe("true");
+    expect(button.textContent).toBe(
+      "Skjul 11 forslag som er borte siden forrige kjøring",
+    );
+    const all = proposalTableRows();
+    expect(all).toHaveLength(30);
+    const removed = all.filter((row) => row.removed);
+    expect(removed).toHaveLength(11);
+    expect(removed.every((row) => row.change === "borte")).toBe(true);
+    // Fjernede står sortert sammen med de andre (vedtak 4), ikke til slutt.
+    expect(all.slice(-11).every((row) => row.removed)).toBe(false);
+    expect(all.slice(0, 19).every((row) => !row.removed)).toBe(false);
+    expect(
+      screen.getByRole("heading", { name: "Bestillingsforslag (19)" }),
+    ).toBeTruthy();
+  });
+
+  it("C etter A: E2 og forslaget for GIR-220 har «ny», ingenting annet", async () => {
+    await showRun(
+      runAfter(scenarioARun(1), scenarioCRun(2)),
+      "Meldinger (4: 1 ny)",
+    );
+    const marked = messageCardsOnPage().filter(
+      (card) => changeTags(card).length > 1,
+    );
+    expect(marked).toHaveLength(1);
+    expect(marked[0].querySelector("a")?.getAttribute("href")).toBe(
+      "/mrp/GIR-220",
+    );
+    expect(changeTags(marked[0])).toEqual(["Forfalt", "ny"]);
+    expect(marked[0].querySelectorAll(".tag")[1].classList).toContain(
+      "tag--change",
+    );
+    const newRows = proposalTableRows().filter((row) => row.change !== "");
+    expect(newRows).toEqual([
+      { change: "ny", item: "GIR-220", removed: false },
+    ]);
+    expect(removedButton()).toBeNull();
+    expect(resolvedTexts()).toEqual([]);
+  });
+
+  it("E etter A: 6 forslag med «ny», «Vis 4 forslag …», ingen meldinger markert", async () => {
+    await showRun(runAfter(scenarioARun(1), scenarioERun(2)), "Meldinger (3)");
+    expect(
+      proposalTableRows().filter((row) => row.change === "ny"),
+    ).toHaveLength(6);
+    expect(removedButton()?.textContent).toBe(
+      "Vis 4 forslag som er borte siden forrige kjøring",
+    );
+    expect(
+      messageCardsOnPage().every((card) => changeTags(card).length === 1),
+    ).toBe(true);
+  });
+
+  it("A etter B: «▼ Forbedret: 11 → 9 uker» for MOT-210 i et grønt kort etter de rav", async () => {
+    await showRun(
+      runAfter(scenarioBRun(1), scenarioARun(2)),
+      "Meldinger (3: 1 forbedret)",
+    );
+    const cards = messageCardsOnPage();
+    const last = cards.at(-1);
+    if (!last) throw new Error("ingen kort");
+    expect(last.querySelector("a")?.getAttribute("href")).toBe("/mrp/MOT-210");
+    expect(changeTags(last)).toEqual(["Forfalt", "▼ Forbedret: 11 → 9 uker"]);
+    expect(last.classList).toContain("card--success");
+    expect(
+      Array.from(last.querySelectorAll(".tag")).every((tag) =>
+        tag.classList.contains("tag--success"),
+      ),
+    ).toBe(true);
+    expect(cards.map((card) => card.className)).toEqual([
+      "card card--danger",
+      "card card--warning",
+      "card card--success",
+    ]);
+    expect(
+      proposalTableRows().filter((row) => row.change === "ny"),
+    ).toHaveLength(11);
+    expect(removedButton()?.textContent).toBe(
+      "Vis 11 forslag som er borte siden forrige kjøring",
+    );
+  });
+
+  it("A etter C: «Løst: …» for GIR-220 i grønt under meldingene, «Vis 1 forslag …», ingen «ny»", async () => {
+    await showRun(
+      runAfter(scenarioCRun(1), scenarioARun(2)),
+      "Meldinger (3: 1 løst)",
+    );
+    expect(resolvedTexts()).toEqual([
+      "Løst: Gir og propellanlegg (GIR-220) skulle vært bestilt for 1 uke siden. " +
+        "Bestilles den nå, kommer den tidligst i uke 9.",
+    ]);
+    const resolved = document.getElementById("messages-resolved");
+    expect(resolved?.querySelector("li")?.classList).toContain("card--success");
+    const list = document.getElementById("messages-list");
+    expect(
+      list && resolved
+        ? list.compareDocumentPosition(resolved) &
+            Node.DOCUMENT_POSITION_FOLLOWING
+        : 0,
+    ).toBeTruthy();
+    expect(removedButton()?.textContent).toBe(
+      "Vis 1 forslag som er borte siden forrige kjøring",
+    );
+    expect(proposalTableRows().some((row) => row.change === "ny")).toBe(false);
+    expect(
+      messageCardsOnPage().every((card) => changeTags(card).length === 1),
+    ).toBe(true);
+  });
+
+  it("ny ledetid: E1 «Endret: ledetid 20 → 22 uker» i rav, E2 forverret, forslag med «ny» og «borte»", async () => {
+    const latest = scenarioARun(2);
+    const [e1, e2] = latest.result.exceptions;
+    if (
+      e1.type !== "LEAD_TIME_EXCEEDS_HORIZON" ||
+      e2.type !== "PAST_DUE_RELEASE"
+    )
+      throw new Error("uventet rekkefølge i fasiten");
+    const newE1 = { ...e1, lead_time_weeks: 22 };
+    const newE2 = { ...e2, release_week: -10, weeks_past_due: 11 };
+    latest.result.exceptions = [newE1, newE2, latest.result.exceptions[2]];
+    latest.result.items["MOT-210"].planned_orders = [
+      { receipt_week: 12, release_week: -10, quantity: 1 },
+    ];
+    latest.changes = {
+      planned_orders: {
+        added: [
+          { item: "MOT-210", quantity: 1, receipt_week: 12, release_week: -10 },
+        ],
+        removed: [
+          { item: "MOT-210", quantity: 1, receipt_week: 12, release_week: -8 },
+        ],
+      },
+      exceptions: {
+        added: [],
+        resolved: [],
+        paired: [
+          { before: e1, after: newE1, direction: "changed" },
+          { before: e2, after: newE2, direction: "worsened" },
+        ],
+      },
+      cells: [],
+    };
+    await showRun(latest, "Meldinger (3: 1 forverret, 1 endret)");
+    const cards = messageCardsOnPage();
+    expect(changeTags(cards[0])).toEqual([
+      "Forfalt",
+      "▲ Forverret: 9 → 11 uker",
+    ]);
+    const obs = cards.find((card) => changeTags(card)[0] === "Obs");
+    if (!obs) throw new Error("fant ikke E1");
+    expect(changeTags(obs)).toEqual(["Obs", "Endret: ledetid 20 → 22 uker"]);
+    expect(obs.classList).toContain("card--warning");
+    expect(obs.querySelectorAll(".tag")[1].classList).toContain("tag--change");
+
+    expect(proposalTableRows().filter((row) => row.change === "ny")).toEqual([
+      { change: "ny", item: "MOT-210", removed: false },
+    ]);
+    const button = removedButton();
+    if (!button) throw new Error("fant ikke knappen");
+    fireEvent.click(button);
+    expect(proposalTableRows().filter((row) => row.removed)).toEqual([
+      { change: "borte", item: "MOT-210", removed: true },
+    ]);
+  });
+
+  it("skjult seksjon: står skjult gjennom en ny kjøring, og overskriften viser endringene", async () => {
+    const previous = scenarioARun(1);
+    stubApi({
+      [LATEST]: () => json(200, previous),
+      [RUNS]: () => json(201, runAfter(previous, scenarioBRun(2))),
+    });
+    renderPage();
+    await screen.findByRole("heading", { name: "Meldinger (3)" });
+    fireEvent.click(toggleButton());
+    expect(document.getElementById("messages-list")?.hidden).toBe(true);
+
+    fireEvent.click(runButton());
+
+    expect(
+      await screen.findByRole("heading", {
+        name: "Meldinger (3: 1 forverret)",
+      }),
+    ).toBeTruthy();
+    expect(document.getElementById("messages-list")?.hidden).toBe(true);
+    expect(toggleButton().getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("«Vis … borte» står gjennom en ny kjøring og nullstilles ved nytt sidebesøk", async () => {
+    const before = runAfter(scenarioARun(1), scenarioBRun(2));
+    const after = runAfter(scenarioARun(2), scenarioBRun(3));
+    after.changes = before.changes;
+    stubApi({
+      [LATEST]: () => json(200, before),
+      [RUNS]: () => json(201, after),
+    });
+    renderPage();
+    await screen.findByRole("heading", { name: "Meldinger (3: 1 forverret)" });
+    const button = removedButton();
+    if (!button) throw new Error("fant ikke knappen");
+    fireEvent.click(button);
+    fireEvent.click(runButton());
+    await screen.findByText(/^MRP er kjørt kl\./);
+    expect(removedButton()?.getAttribute("aria-expanded")).toBe("true");
+    cleanup();
+
+    renderPage();
+    await screen.findByRole("heading", { name: "Meldinger (3: 1 forverret)" });
+    expect(removedButton()?.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("uten meldinger i siste kjøring: tom tilstand med «Løst: …» under", async () => {
+    const previous = scenarioARun(1);
+    const latest = emptyRun(2);
+    latest.result.items = scenarioARun().result.items;
+    latest.changes = {
+      ...emptyChanges(),
+      exceptions: {
+        added: [],
+        paired: [],
+        resolved: previous.result.exceptions,
+      },
+    };
+    await showRun(latest, "Meldinger (0: 3 løst)");
+    expect(screen.getByText("Ingen meldinger fra siste kjøring.")).toBeTruthy();
+    expect(resolvedTexts()).toHaveLength(3);
+    expect(document.getElementById("messages-resolved")?.hidden).toBe(false);
+    expect(screen.queryByRole("button", { name: /meldinger$/ })).toBeNull();
+  });
+
+  it("uten forslag i siste kjøring: tom tilstand med knappen under, som viser de borte", async () => {
+    const latest = emptyRun(2);
+    latest.result.items = scenarioARun().result.items;
+    for (const item of Object.values(latest.result.items))
+      item.planned_orders = [];
+    latest.changes = {
+      ...emptyChanges(),
+      planned_orders: {
+        added: [],
+        removed: [
+          { item: "PLT-900", quantity: 25, receipt_week: 3, release_week: 0 },
+        ],
+      },
+    };
+    await showRun(latest, "Meldinger (0)");
+    screen.getByRole("heading", { name: "Bestillingsforslag (0)" });
+    const empty = screen.getByText(
+      "Ingen bestillingsforslag fra siste kjøring.",
+    );
+    const button = removedButton();
+    if (!button) throw new Error("fant ikke knappen");
+    expect(
+      empty.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(proposalTableRows()).toEqual([]);
+    fireEvent.click(button);
+    expect(proposalTableRows()).toEqual([
+      { change: "borte", item: "PLT-900", removed: true },
+    ]);
   });
 });

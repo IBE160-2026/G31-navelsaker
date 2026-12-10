@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getLatestRun, type MrpRun } from "../api/mrp";
 import { errorText } from "./proposals";
 
@@ -7,7 +7,7 @@ export type LatestRun = {
   run: MrpRun | null | undefined;
   /** Feilteksten når `latest` feilet. Aldri satt ved 401, der `AuthProvider` tar over. */
   error: string | null;
-  /** Henter siste kjøring på nytt («Prøv igjen»). */
+  /** Henter siste kjøring på nytt (sidebesøk, «Prøv igjen», tilbakestilling). */
   reload: () => void;
   /**
    * Viser en kjøring siden selv har fått, som 201-svaret fra «Kjør MRP». Et `latest`-svar
@@ -16,7 +16,10 @@ export type LatestRun = {
   showRun: (run: MrpRun) => void;
 };
 
-/** Henter siste kjøring med `GET /api/mrp-runs/latest` (FR-9, FR-16). */
+/**
+ * Siste kjøring fra `GET /api/mrp-runs/latest` (FR-9, FR-16). Eies av `RunProvider`, og
+ * hentes når en side monteres (`useRunPage`), ikke når hooken monteres.
+ */
 export function useLatestRun(): LatestRun {
   const [run, setRun] = useState<MrpRun | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
@@ -39,11 +42,10 @@ export function useLatestRun(): LatestRun {
   }, []);
 
   useEffect(() => {
-    reload();
     return () => {
       generation.current++;
     };
-  }, [reload]);
+  }, []);
 
   const showRun = useCallback((next: MrpRun) => {
     generation.current++;
@@ -51,5 +53,8 @@ export function useLatestRun(): LatestRun {
     setRun(next);
   }, []);
 
-  return { run, error, reload, showRun };
+  return useMemo(
+    () => ({ run, error, reload, showRun }),
+    [run, error, reload, showRun],
+  );
 }
