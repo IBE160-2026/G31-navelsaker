@@ -1,5 +1,5 @@
 {
-  "description": "Ekte svar fra compare_runs (FR-17, AD-6) for overgangene frontendtestene bruker. Nøkkelen er «forrige-siste», for eksempel A-B for B etter A. Kjøringene er bygget fra fasiten med fasit_run i backend/tests/mrp/support.py, som scenarioResult i frontend/src/mrp/scenarios.testdata.ts. Backendtesten FR-17-eksempler i test_compare.py feiler hvis fila ikke er lik compare_runs på kjøringene, og frontend leser changes herfra i stedet for å regne dem selv. Lages på nytt med samme beregning når compare_runs eller fasiten endres.",
+  "description": "Ekte svar fra compare_runs (FR-17, AD-6) for overgangene frontendtestene bruker. Nøkkelen er «forrige-siste», for eksempel A-B for B etter A. Kjøringene er bygget fra fasiten med fasit_run i backend/tests/mrp/support.py, som scenarioResult i frontend/src/mrp/scenarios.testdata.ts. Backendtesten FR-17-eksempler i test_compare.py feiler hvis fila ikke er lik compare_runs på kjøringene, og frontend leser changes herfra i stedet for å regne dem selv. Lages på nytt med «cd backend && uv run python -m tests.mrp.write_change_examples» når compare_runs eller fasiten endres.",
   "examples": {
     "A-B": {
       "planned_orders": {
