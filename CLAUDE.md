@@ -40,6 +40,21 @@ Etter hver økt som endrer kode, tester eller planleggingsdokumenter, legg til e
 - **Hvert krav står ett sted i specen** (innført etter specen for story 3.2, som ble kortet fra om lag 3 800 til 2 400 tokens uten å miste innhold). Tilstander, feil og eksempler står i I/O-matrisen og gjentas ikke i reglene eller akseptansekriteriene. Akseptansekriteriene tar bare med det matrisen ikke dekker. Et vedtak står som én beslutning, og testene det gir, står i oppgavelista.
 - **Det som ikke styrer implementeringen, fjernes:** filer i Code Map som verken endres eller gjenbrukes, begrunnelser som står i planleggingsdokumentene, og tall som står i fasiten eller matrisen. Gå gjennom specen for gjentakelser før den legges fram for godkjenning.
 
+## Vedtak og avvik
+
+Innført som tiltak 17 etter retrospektiven av epic 3, og gjort til fast regel etter retrospektiven av epic 5.
+
+- **Åpne valg legges fram som spørsmål med anbefaling.** Et vedtak skrives først når Thobias har svart. En årsak skrives bare når kilden viser den.
+- **Et funn som endrer et vedtak, gir et nytt spørsmål.** Claude løser det ikke selv «etter vedtaket» og sier fra etterpå.
+- **Avviker det som er levert fra planen, rettes det som er levert, eller Thobias spørres.** Spec, testplan eller annen dokumentasjon skrives ikke om etter resultatet i stillhet. Eksempelet som ga regelen: skjermbildet i 5.3 viste noe annet enn testplanen sa, og testplanen ble rettet etter bildet.
+
+## Testing i nettleseren
+
+Innført som tiltak 18 (epic 3) og 22 (epic 4), og gjort til fast regel etter retrospektiven av epic 5.
+
+- **Før Thobias skal gjøre stegene i nettleseren,** starter Claude backend og frontend selv, med ny databasefil når testplanen sier det. Stegene står i chatten, med side og plassering på siden for hvert steg.
+- **Etterpå stoppes hele prosesstreet:** stopp oppgavene og se etter lyttere på port 8000 og 5173. Står en prosess igjen, som Vite ofte gjør etter `npm run dev`, stoppes den. Sesjonsloggen sier at portene er ledige.
+
 ## Sporbarhet fra krav til kode
 
 - Krav har faste nummer i PRD-en (`_bmad-output/planning-artifacts/prds/`): FR-n, NFR-n, SM-n. Bruk dem.
