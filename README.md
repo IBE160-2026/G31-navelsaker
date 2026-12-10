@@ -10,7 +10,7 @@ Video: [innlogging, startside og meny](docs/media/2026-11-26-innlogging-og-meny.
 
 ## Status
 
-Dette virker nå: innlogging og utlogging, startsiden med tidspunktet for siste MRP-kjøring, menylinjen, testfartøyet i databasen, MRP-beregningen og «Kjør MRP» med bestillingsforslagene under Bestillingsforslag og meldinger. Meldingene, MRP-tabellen, BOM-tre og MPS og lager kommer i senere stories og epics (se [sprintstatus](_bmad-output/implementation-artifacts/sprint-status.yaml)).
+Dette virker nå, etter epic 1–4 og story 5.1–5.2: innlogging og utlogging, menylinjen og startsiden med tidspunktet for siste MRP-kjøring. Startsiden har også en linje når inndata er endret etter kjøringen. Under **MPS og lager** kan MPS-linjer, åpne ordre og lagerbeholdning endres, og alt kan tilbakestilles til testdataene. **BOM-tre** viser testfartøyets fire nivåer, og der kan mengde per, ledetid og partiregel justeres. «Kjør MRP» regner ut planen og lagrer kjøringen. **Bestillingsforslag og meldinger** viser forslagene og meldingene om forfalte bestillinger og for lang ledetid. Siden markerer også hva som er nytt, borte, forverret, forbedret eller løst siden forrige kjøring. **MRP-tabell** viser tabellen uke for uke for hver vare. Det som gjenstår, står i [sprintstatus](_bmad-output/implementation-artifacts/sprint-status.yaml).
 
 ## Forutsetninger
 
