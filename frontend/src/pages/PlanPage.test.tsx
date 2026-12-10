@@ -3,16 +3,16 @@ import {
   act,
   cleanup,
   fireEvent,
-  render,
   screen,
   waitFor,
   within,
 } from "@testing-library/react";
-import { MemoryRouter, Route, Routes } from "react-router";
+import { Route, Routes } from "react-router";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Item, MpsLine, ScheduledReceipt } from "../api/plan";
 import { pendingStub, servePending } from "../mrp/pending.testutil";
 import { SERVER_ERROR_TEXT } from "../mrp/proposals";
+import { renderWithRun } from "../mrp/run.testutil";
 import { scenarioARun } from "../mrp/scenarios.testdata";
 import { stubDialog } from "../plan/dialog.testutil";
 import { RESET_DONE } from "../plan/ResetPanel";
@@ -164,12 +164,11 @@ function item(id: string, name: string, onHand: number): Item {
 }
 
 async function renderPage() {
-  render(
-    <MemoryRouter initialEntries={["/plan"]}>
-      <Routes>
-        <Route path="/plan" element={<PlanPage />} />
-      </Routes>
-    </MemoryRouter>,
+  renderWithRun(
+    <Routes>
+      <Route path="/plan" element={<PlanPage />} />
+    </Routes>,
+    ["/plan"],
   );
   await screen.findByRole("heading", { name: /Hovedplan \(MPS\)/ });
 }
@@ -688,11 +687,7 @@ describe("tomme tilstander og henting", () => {
       override: ({ path }) =>
         fail && path === "/api/items" ? json(500, {}) : undefined,
     });
-    render(
-      <MemoryRouter initialEntries={["/plan"]}>
-        <PlanPage />
-      </MemoryRouter>,
-    );
+    renderWithRun(<PlanPage />, ["/plan"]);
     await screen.findByText(SERVER_ERROR_TEXT);
     fail = false;
     fireEvent.click(screen.getByRole("button", { name: "Prøv igjen" }));

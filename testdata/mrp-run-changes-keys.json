@@ -1,0 +1,35 @@
+{
+  "description": "Kontrakten mellom backend og frontend for changes i en lagret MRP-kjøring (FR-17, AD-6, Thobias sin observasjon i PR #34): nøkkelsettet for changes, planned_orders og exceptions i changes, hvert forslag i planned_orders.added og planned_orders.removed, hvert par i exceptions.paired og hver celle i cells. Kilden er compare_runs i mrp/compare.py og MrpRunOut i api/mrp_runs.py i backend, og typene RunChanges, ChangedOrder, ExceptionPair og ChangedCell i api/mrp.ts i frontend. Testdataene med endringer er ekte svar fra compare_runs i mrp-run-changes-examples.json, som backendtesten FR-17-eksempler sjekker mot compare_runs. Fila endres bare i samme commit som disse. Backendtesten sjekker ekte svar fra GET /api/mrp-runs/latest etter C→B og A→C, som til sammen har minst én oppføring i hver liste, og frontendtesten sjekker typene og alle eksemplene i mrp-run-changes-examples.json, som til sammen har minst én oppføring i hver liste. Nøklene i selve meldingene (exceptions.added, exceptions.resolved, before og after i et par) er med vilje ikke med: de er festet av fasittestene.",
+  "changes": [
+    "cells",
+    "exceptions",
+    "planned_orders"
+  ],
+  "planned_orders": [
+    "added",
+    "removed"
+  ],
+  "exceptions": [
+    "added",
+    "paired",
+    "resolved"
+  ],
+  "order": [
+    "item",
+    "quantity",
+    "receipt_week",
+    "release_week"
+  ],
+  "pair": [
+    "after",
+    "before",
+    "direction"
+  ],
+  "cell": [
+    "after",
+    "before",
+    "field",
+    "item",
+    "week"
+  ]
+}

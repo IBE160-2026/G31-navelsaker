@@ -3,14 +3,12 @@ import {
   act,
   cleanup,
   fireEvent,
-  render,
   screen,
   waitFor,
   within,
 } from "@testing-library/react";
 import {
   Link,
-  MemoryRouter,
   Route,
   Routes,
   useLocation,
@@ -29,12 +27,14 @@ import { scenarioARun, scenarioDRun } from "../mrp/scenarios.testdata";
 let MrpPage: typeof import("./MrpPage").MrpPage;
 let ProposalsPage: typeof import("./ProposalsPage").ProposalsPage;
 let rememberInitialLocation: typeof import("../components/navigation").rememberInitialLocation;
+let renderWithRun: typeof import("../mrp/run.testutil").renderWithRun;
 
 beforeEach(async () => {
   vi.resetModules();
   ({ MrpPage } = await import("./MrpPage"));
   ({ ProposalsPage } = await import("./ProposalsPage"));
   ({ rememberInitialLocation } = await import("../components/navigation"));
+  ({ renderWithRun } = await import("../mrp/run.testutil"));
 });
 
 afterEach(() => {
@@ -114,11 +114,7 @@ function TestApp() {
 }
 
 function renderAt(path: string) {
-  return render(
-    <MemoryRouter initialEntries={[path]}>
-      <TestApp />
-    </MemoryRouter>,
-  );
+  return renderWithRun(<TestApp />, [path]);
 }
 
 function location(): string {

@@ -26,6 +26,7 @@ describe("FR-9: useLatestRun når latest ikke gir en kjøring (R3)", () => {
       }),
     );
     const { result } = renderHook(() => useLatestRun());
+    act(() => result.current.reload());
     await waitFor(() => expect(result.current.run).toEqual(shown));
 
     act(() => result.current.reload());

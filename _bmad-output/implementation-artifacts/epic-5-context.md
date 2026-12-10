@@ -15,7 +15,7 @@ Epicen viser planleggeren konsekvensen av en endring uten at hun må sammenligne
 ## Requirements & Constraints
 
 - **Endringsmarkering (FR-17):** sammenligner siste kjøring med nest siste. Første kjøring (også rett etter tilbakestilling) har ingen forrige kjøring og viser ingen markeringer.
-- **Identitet:** et bestillingsforslag er det samme når vare, antall, mottaksuke og frigivelsesuke er like. Ellers er det nytt, og det gamle er fjernet. Meldinger pares på (type, vare), flere av samme type for samme vare i rekkefølge etter `receipt_week`. Et par med like tallfelt er uendret og er ikke med. For E2 gir høyere `weeks_past_due` `worsened`, lavere `improved`, ellers `changed`. Meldinger uten par er `added` eller `resolved`. Celler har nøkkel (vare, felt, uke).
+- **Identitet:** et bestillingsforslag er det samme når vare, antall, mottaksuke og frigivelsesuke er like. Ellers er det nytt, og det gamle er fjernet. Meldinger pares på (type, vare), flere av samme type for samme vare i rekkefølge etter `receipt_week`. Meldinger som er helt like i begge kjøringene, tas ut før paringen (vedtak 9 i 5.1). Et par er uendret bare når alle felt er like, og er da ikke med. For E2 gir høyere `weeks_past_due` `worsened`, lavere `improved`, ellers `changed`. Meldinger uten par er `added` eller `resolved`. Celler har nøkkel (vare, felt, uke).
 - **Fasit for sammenligningen:**
   - A→B: 11 nye og 11 fjernede forslag, alle for byggenr. 2. E2 for MOT-210 er `worsened` fra 9 til 11 uker. E2 for VIN-920 og E1 for MOT-210 er uendret.
   - A→C: bare GIR-220 endret: ett nytt forslag (1 stk, mottak u8, frigivelse u0), én ny E2, og endrede celler bare for GIR-220, også i uke 0.
@@ -31,7 +31,7 @@ Epicen viser planleggeren konsekvensen av en endring uten at hun må sammenligne
 ## Technical Decisions
 
 - **Ren funksjon i kjernen (AD-1, AD-6):** sammenligningen ligger i `rbe.mrp` (planlagt som modulen `compare`), importerer bare standardbiblioteket og egne moduler og tar to resultater i formen fra AD-2. Den er generell, ikke tilpasset testfartøyet.
-- **Returform (AD-6):** `{planned_orders: {added, removed}, exceptions: {added, resolved, paired: [{before, after, direction}]}, cells: [{item, field, week}]}`, der `direction` er `worsened`, `improved` eller `changed`. Uten nest siste kjøring er alle listene tomme.
+- **Returform (AD-6, presisert i 5.1):** `compare_runs(previous, latest)` i `rbe/mrp/compare.py` gir `{planned_orders: {added, removed}, exceptions: {added, resolved, paired: [{before, after, direction}]}, cells: [{item, field, week, before, after}]}`, der `direction` er `worsened`, `improved` eller `changed`. Forslagene er `{item, quantity, receipt_week, release_week}`, og meldingene er hele meldingene i formen fra AD-2. Et endret E1-par er alltid `changed`. Rekkefølge: forslag på (`item`, `receipt_week`), meldinger og par (etter `after`) på (`type`, `item`, `receipt_week` eller 0), celler på (`item`, felt, uke). Uten nest siste kjøring er alle listene tomme.
 - **Uke 0 i cellenøkkelen er «Før u1»:** `projected_on_hand` uke 0 er startlageret (`on_hand`), og `planned_order_releases` uke 0 er summen av forfalte frigivelser. Ukesarrayene har ellers indeks 0 = uke 1.
 - **Deterministisk rekkefølge (AD-3):** varer på (`low_level_code`, `id`), forslag på `receipt_week`, meldinger på (`type`, `item`, `receipt_week`).
 - **Ikke identitetsnøkler:** `past_due_requirements` og de beskrivende feltene per vare (`name`, `source`, `unit` osv.) inngår ikke i sammenligningen.

@@ -32,3 +32,27 @@
 .messages__cards p {
   margin: var(--space-2) 0 0;
 }
+
+/* Typemerkelappen og endringen fra forrige kjøring på én linje (UX-DR19). */
+.messages__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Løste meldinger i grønt under meldingene (FR-17, UX-DR19). */
+.messages__resolved {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.messages__resolved[hidden] {
+  display: none;
+}
+
+.messages__resolved .card {
+  color: var(--color-success);
+}

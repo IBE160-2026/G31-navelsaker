@@ -24,6 +24,7 @@ Thobias ba Claude starte epic 5 med story 5.1: en ren funksjon i kjernen som fin
 - **PR #34:** opprettet etter at Thobias sa ja til push. Thobias gikk gjennom den med `bmad-walkthrough` og godkjente. Observasjonen og refleksjonsnotatet skrev han selv, og observasjonen står ordrett i PR-en.
 - **Funn 10 og 11 fra tiltak 19 og 20:** blir stående i `deferred-work.md` og vurderes på nytt i 6.1, fordi ingen story i epic 5 endrer `/bom` eller `/plan` (Thobias).
 - **Ført tilbake:** AD-6 i arkitekturen og FR-17 i PRD-en.
+- **Fletting:** Thobias flettet PR #34 med merge-commit `7ad6bd1` (2026-12-09). 5.1 settes til `done` i spec-commiten for 5.2.
 
 ### Åpne punkter
 - Specen for 5.2 må vurdere en kontraktfil for formen på svaret fra `compare_runs`, som frontend også sjekker (Thobias sin observasjon i PR #34, `deferred-work.md`).

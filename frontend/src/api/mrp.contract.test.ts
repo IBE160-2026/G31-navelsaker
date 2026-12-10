@@ -1,16 +1,29 @@
 /**
  * Tiltak 14 fra retrospektiven av epic 3 (R1): testdataene og typen `ItemResult` har de samme
- * nøklene som `testdata/mrp-run-keys.json`. Backendtesten `{s}-FR-9-kontrakt` sjekker ekte
+ * nøklene som `testdata/mrp-run-keys.json`, og typene for `changes` og testdataene med endringer
+ * de samme som `testdata/mrp-run-changes-keys.json` (PR #34). Backendtesten `{s}-FR-9-kontrakt` sjekker ekte
  * svar fra API-et mot den samme fila, så et feltnavn kan ikke endres i bare én ende.
  */
 import { describe, expect, it } from "vitest";
+import changeExamples from "../../../testdata/mrp-run-changes-examples.json";
+import changesContract from "../../../testdata/mrp-run-changes-keys.json";
 import contract from "../../../testdata/mrp-run-keys.json";
 import {
+  type ChangePair,
   scenarioARun,
   scenarioCRun,
   scenarioDRun,
+  withChanges,
 } from "../mrp/scenarios.testdata";
-import { type ItemResult, isMrpRun, type MrpRun } from "./mrp";
+import {
+  type ChangedCell,
+  type ChangedOrder,
+  type ExceptionPair,
+  type ItemResult,
+  isMrpRun,
+  type MrpRun,
+  type RunChanges,
+} from "./mrp";
 
 /**
  * Alle nøklene i `ItemResult`. `satisfies` gjør at typesjekken i `npm run build` (`tsc -b`)
@@ -34,6 +47,40 @@ const ITEM_KEYS = {
   planned_orders: true,
   past_due_requirements: true,
 } satisfies Record<keyof ItemResult, true>;
+
+/** Nøklene i typene for `changes`, bundet til `mrp-run-changes-keys.json` på samme måte. */
+const CHANGES_KEYS = {
+  planned_orders: true,
+  exceptions: true,
+  cells: true,
+} satisfies Record<keyof RunChanges, true>;
+const PLANNED_ORDERS_KEYS = {
+  added: true,
+  removed: true,
+} satisfies Record<keyof RunChanges["planned_orders"], true>;
+const EXCEPTIONS_KEYS = {
+  added: true,
+  resolved: true,
+  paired: true,
+} satisfies Record<keyof RunChanges["exceptions"], true>;
+const ORDER_KEYS = {
+  item: true,
+  quantity: true,
+  receipt_week: true,
+  release_week: true,
+} satisfies Record<keyof ChangedOrder, true>;
+const PAIR_KEYS = {
+  before: true,
+  after: true,
+  direction: true,
+} satisfies Record<keyof ExceptionPair, true>;
+const CELL_KEYS = {
+  item: true,
+  field: true,
+  week: true,
+  before: true,
+  after: true,
+} satisfies Record<keyof ChangedCell, true>;
 
 function keys(value: object): string[] {
   return Object.keys(value).sort();
@@ -84,6 +131,83 @@ describe("FR-9: kontrakten for en lagret kjøring (testdata/mrp-run-keys.json)",
   });
 });
 
+/**
+ * Alle de ekte svarene fra `compare_runs` i `testdata/mrp-run-changes-examples.json`. C→B og
+ * A→C har til sammen minst én oppføring i hver liste.
+ */
+function changedRuns(): MrpRun[] {
+  return (Object.keys(changeExamples.examples) as ChangePair[]).map((pair) =>
+    withChanges(scenarioARun(), pair),
+  );
+}
+
+function changesDeviations(changes: RunChanges): string[] {
+  const found: [string, string[], string[]][] = [
+    ["changes", keys(changes), changesContract.changes],
+    [
+      "planned_orders",
+      keys(changes.planned_orders),
+      changesContract.planned_orders,
+    ],
+    ["exceptions", keys(changes.exceptions), changesContract.exceptions],
+  ];
+  for (const name of ["added", "removed"] as const) {
+    for (const order of changes.planned_orders[name]) {
+      found.push([
+        `planned_orders.${name}`,
+        keys(order),
+        changesContract.order,
+      ]);
+    }
+  }
+  for (const pair of changes.exceptions.paired) {
+    found.push(["exceptions.paired", keys(pair), changesContract.pair]);
+  }
+  for (const cell of changes.cells) {
+    found.push(["cells", keys(cell), changesContract.cell]);
+  }
+  return found.flatMap(([where, actual, expected]) => {
+    const missing = expected.filter((key) => !actual.includes(key));
+    const extra = actual.filter((key) => !expected.includes(key));
+    return missing.length || extra.length
+      ? [`${where}: mangler [${missing}], ekstra [${extra}]`]
+      : [];
+  });
+}
+
+describe("FR-17: kontrakten for changes (testdata/mrp-run-changes-keys.json)", () => {
+  it.each([
+    ["changes", CHANGES_KEYS, changesContract.changes],
+    ["planned_orders", PLANNED_ORDERS_KEYS, changesContract.planned_orders],
+    ["exceptions", EXCEPTIONS_KEYS, changesContract.exceptions],
+    ["order", ORDER_KEYS, changesContract.order],
+    ["pair", PAIR_KEYS, changesContract.pair],
+    ["cell", CELL_KEYS, changesContract.cell],
+  ])("typen for %s har nøklene i fila", (_, typeKeys, fileKeys) => {
+    expect(keys(typeKeys)).toEqual([...fileKeys].sort());
+  });
+
+  it("alle eksemplene fra compare_runs har nøklene i fila", () => {
+    for (const run of changedRuns()) {
+      expect(changesDeviations(run.changes)).toEqual([]);
+    }
+  });
+
+  it("eksemplene har til sammen minst én oppføring i hver liste", () => {
+    const lists = changedRuns().map(({ changes }) => [
+      changes.planned_orders.added,
+      changes.planned_orders.removed,
+      changes.exceptions.added,
+      changes.exceptions.resolved,
+      changes.exceptions.paired,
+      changes.cells,
+    ]);
+    for (let index = 0; index < 6; index++) {
+      expect(lists.some((list) => list[index].length > 0)).toBe(true);
+    }
+  });
+});
+
 describe("FR-9: isMrpRun (R3)", () => {
   const valid = () => scenarioARun(1);
   const without = (field: string) => {
@@ -107,6 +231,8 @@ describe("FR-9: isMrpRun (R3)", () => {
     ["id som tekst", { ...valid(), id: "1" }],
     ["uten created_at", without("created_at")],
     ["uten result", without("result")],
+    ["uten changes", without("changes")],
+    ["changes som liste", { ...valid(), changes: [] }],
     ["result som liste", { ...valid(), result: [] }],
     ["items som liste", withResult({ items: [] })],
     ["items som null", withResult({ items: null })],

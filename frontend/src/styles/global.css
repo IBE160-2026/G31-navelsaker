@@ -159,6 +159,11 @@ a {
   border-left: 4px solid var(--color-warning);
 }
 
+/* card--success: forbedret melding og «Løst: …» (UX-DR19). */
+.card--success {
+  border-left: 4px solid var(--color-success);
+}
+
 /* button-text: knapp som ser ut som tekst, f.eks. «Skjul»/«Vis» ved en seksjonsoverskrift. */
 .button-text {
   padding: 0;
@@ -246,6 +251,18 @@ a {
 .tag--warning {
   background: var(--color-warning-subtle);
   color: var(--color-warning);
+}
+
+.tag--success {
+  background: var(--color-success-subtle);
+  color: var(--color-success);
+}
+
+/* tag--change: nøytral endring («ny», «borte», «Endret»): tekstfarge, tynn kant, uten fyll. */
+.tag--change {
+  padding: 1px calc(var(--space-2) - 1px);
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-text);
 }
 
 /* visually-hidden: bare for skjermleser. */

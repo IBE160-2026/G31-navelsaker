@@ -1,13 +1,23 @@
 /**
- * Testdata: kjøringer på scenario A, C og D slik backend gir dem, bygd fra fasiten i
+ * Testdata: kjøringer på scenario A–E slik backend gir dem, bygd fra fasiten i
  * `testdata/testfartoy-v1/` (fasitfeltene fra `expected.json`, varefeltene fra `input.json`).
  * Brukes bare av testene. Frontend regner ikke MRP, så fasiten er svaret fra API-et.
  */
+import changeExamples from "../../../testdata/mrp-run-changes-examples.json";
 import expected from "../../../testdata/testfartoy-v1/expected.json";
 import input from "../../../testdata/testfartoy-v1/input.json";
-import type { ItemResult, MrpResult, MrpRun } from "../api/mrp";
+import type { ItemResult, MrpResult, MrpRun, RunChanges } from "../api/mrp";
 
 type Scenario = keyof typeof expected.scenarios;
+
+/** `changes` for første kjøring: alle listene tomme. */
+export function emptyChanges(): RunChanges {
+  return {
+    planned_orders: { added: [], removed: [] },
+    exceptions: { added: [], resolved: [], paired: [] },
+    cells: [],
+  };
+}
 
 /**
  * Kjøringen for et scenario. `onHand` overstyrer lageret for varene som scenarioet endrer
@@ -50,18 +60,38 @@ export function scenarioCResult(): MrpResult {
   return scenarioResult("C", { "GIR-220": 0 });
 }
 
+function makeRun(id: number, createdAt: string, result: MrpResult): MrpRun {
+  return { id, created_at: createdAt, result, changes: emptyChanges() };
+}
+
 export function scenarioARun(
   id = 1,
   createdAt = new Date().toISOString(),
 ): MrpRun {
-  return { id, created_at: createdAt, result: scenarioAResult() };
+  return makeRun(id, createdAt, scenarioAResult());
+}
+
+/** Scenario B: byggenr. 2 framskyndet fra uke 16 til uke 14. */
+export function scenarioBRun(
+  id = 1,
+  createdAt = new Date().toISOString(),
+): MrpRun {
+  return makeRun(id, createdAt, scenarioResult("B"));
 }
 
 export function scenarioCRun(
   id = 1,
   createdAt = new Date().toISOString(),
 ): MrpRun {
-  return { id, created_at: createdAt, result: scenarioCResult() };
+  return makeRun(id, createdAt, scenarioCResult());
+}
+
+/** Scenario E: mengde per for SKR-100 → SEK-110 endret fra 4 til 5. */
+export function scenarioERun(
+  id = 1,
+  createdAt = new Date().toISOString(),
+): MrpRun {
+  return makeRun(id, createdAt, scenarioResult("E"));
 }
 
 /**
@@ -91,5 +121,21 @@ export function scenarioDRun(
   for (const [itemId, item] of Object.entries(result.items)) {
     item.past_due_requirements = D_PAST_DUE[itemId] ?? [];
   }
-  return { id, created_at: createdAt, result };
+  return makeRun(id, createdAt, result);
+}
+
+/** Overgangene i `testdata/mrp-run-changes-examples.json`, som «forrige-siste». */
+export type ChangePair = keyof typeof changeExamples.examples;
+
+/**
+ * `run` med `changes` som API-et gir etter overgangen `pair`, for eksempel `"A-B"` for B etter
+ * A (FR-17). Endringene er ekte svar fra `compare_runs`, lest fra
+ * `testdata/mrp-run-changes-examples.json`. Backendtesten `{pair}-FR-17-eksempler` sjekker
+ * fila mot `compare_runs`, så frontend regner aldri endringer selv, heller ikke i testene.
+ */
+export function withChanges(run: MrpRun, pair: ChangePair): MrpRun {
+  return {
+    ...run,
+    changes: structuredClone(changeExamples.examples[pair]) as RunChanges,
+  };
 }

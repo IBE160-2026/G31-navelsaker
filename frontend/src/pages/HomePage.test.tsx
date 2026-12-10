@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter } from "react-router";
+import { act, cleanup, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { renderWithRun } from "../mrp/run.testutil";
 import { scenarioARun } from "../mrp/scenarios.testdata";
 import { HomePage } from "./HomePage";
 
@@ -12,8 +12,17 @@ function json(status: number, body: unknown): Response {
   });
 }
 
+/** `latest` svarer med `response`. Antallet ikke-kjørte endringer, som siden også henter når den
+ * monteres (tiltak 16), er 0. */
 function stubLatest(response: () => Promise<Response>) {
-  vi.stubGlobal("fetch", vi.fn(response));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((input: RequestInfo | URL) =>
+      String(input) === "/api/pending-changes"
+        ? Promise.resolve(json(200, { count: 0 }))
+        : response(),
+    ),
+  );
 }
 
 function statusLine(): HTMLElement {
@@ -23,11 +32,7 @@ function statusLine(): HTMLElement {
 }
 
 function renderHome() {
-  render(
-    <MemoryRouter>
-      <HomePage />
-    </MemoryRouter>,
-  );
+  renderWithRun(<HomePage />);
 }
 
 afterEach(() => {

@@ -1,5 +1,5 @@
 /**
- * Kjøring av MRP og siste kjøring (FR-9, FR-16).
+ * Kjøring av MRP og siste kjøring (FR-9, FR-16, FR-17).
  *
  * Typene følger resultatformen fra AD-2 med `snake_case`, uten omdøping. Kallene går med
  * `apiFetch` og relativ adresse, så de går gjennom Vite-proxyen og er `same-origin` for vernet
@@ -82,11 +82,52 @@ export type MrpResult = {
   exceptions: MrpException[];
 };
 
+/** Et bestillingsforslag i `changes`, med identiteten fra FR-17. */
+export type ChangedOrder = {
+  item: string;
+  quantity: number;
+  receipt_week: number;
+  release_week: number;
+};
+
+export type PairDirection = "worsened" | "improved" | "changed";
+
+/** To meldinger av samme type for samme vare, ulike i minst ett felt. */
+export type ExceptionPair = {
+  before: MrpException;
+  after: MrpException;
+  direction: PairDirection;
+};
+
+/** En endret celle. Uke 0 er «Før u1» (AD-6). Brukes i story 5.3. */
+export type ChangedCell = {
+  item: string;
+  field: WeekField;
+  week: number;
+  before: number;
+  after: number;
+};
+
+/**
+ * Endringene fra forrige kjøring til denne, `compare_runs` i backend uendret (FR-17, AD-6).
+ * Uten forrige kjøring er alle listene tomme. Frontend regner aldri endringer selv.
+ */
+export type RunChanges = {
+  planned_orders: { added: ChangedOrder[]; removed: ChangedOrder[] };
+  exceptions: {
+    added: MrpException[];
+    resolved: MrpException[];
+    paired: ExceptionPair[];
+  };
+  cells: ChangedCell[];
+};
+
 /** En lagret kjøring. `created_at` er UTC i ISO 8601. */
 export type MrpRun = {
   id: number;
   created_at: string;
   result: MrpResult;
+  changes: RunChanges;
 };
 
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -94,10 +135,10 @@ function isObject(value: unknown): value is Record<string, unknown> {
 }
 
 /**
- * Om et svar ser ut som en kjøring: tall `id`, tekst `created_at`, og `result` med objektet
- * `items` og lista `exceptions`. Hver vare sjekkes ikke: backend gir alltid hele varer, og
- * kontraktstesten i backend sjekker det. Sjekken fanger bare svar som ikke er en kjøring i det
- * hele tatt, som `index.html` fra en feil satt opp proxy.
+ * Om et svar ser ut som en kjøring: tall `id`, tekst `created_at`, `result` med objektet
+ * `items` og lista `exceptions`, og objektet `changes`. Hver vare og hver endring sjekkes ikke:
+ * backend gir alltid hele kjøringer, og kontraktstestene i backend sjekker det. Sjekken fanger
+ * bare svar som ikke er en kjøring i det hele tatt, som `index.html` fra en feil satt opp proxy.
  */
 export function isMrpRun(value: unknown): value is MrpRun {
   return (
@@ -106,7 +147,8 @@ export function isMrpRun(value: unknown): value is MrpRun {
     typeof value.created_at === "string" &&
     isObject(value.result) &&
     isObject(value.result.items) &&
-    Array.isArray(value.result.exceptions)
+    Array.isArray(value.result.exceptions) &&
+    isObject(value.changes)
   );
 }
 

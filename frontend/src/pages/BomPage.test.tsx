@@ -3,18 +3,18 @@ import {
   act,
   cleanup,
   fireEvent,
-  render,
   screen,
   waitFor,
   within,
 } from "@testing-library/react";
-import { MemoryRouter, Route, Routes } from "react-router";
+import { Route, Routes } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Bom } from "../api/bom";
 import { scenarioABom } from "../bom/bom.testdata";
 import { NO_CHANGES } from "../bom/EditPanel";
 import { pendingStub, servePending } from "../mrp/pending.testutil";
 import { SERVER_ERROR_TEXT } from "../mrp/proposals";
+import { renderWithRun } from "../mrp/run.testutil";
 import { scenarioARun } from "../mrp/scenarios.testdata";
 import { BomPage } from "./BomPage";
 
@@ -27,6 +27,15 @@ function json(status: number, body: unknown): Response {
 
 let pending = pendingStub();
 
+/**
+ * Antallet ikke-kjørte endringer fra `pending`, og `null` fra `latest`, som siden henter når den
+ * monteres (tiltak 16). Ingen av dem er med i kallogger og `fetch`-mocker.
+ */
+function serveStatus(input: RequestInfo | URL): Response | null {
+  if (String(input) === "/api/mrp-runs/latest") return json(200, null);
+  return servePending(input, pending);
+}
+
 /** `fetch` som svarer med `respond`. Antallet ikke-kjørte endringer kommer fra `pending`, og
  * hentingene av det er ikke med i `fetchMock`. */
 function stubFetch(respond: () => Response) {
@@ -34,19 +43,17 @@ function stubFetch(respond: () => Response) {
   const fetchMock = vi.fn(async (_input: RequestInfo | URL) => respond());
   vi.stubGlobal(
     "fetch",
-    async (input: RequestInfo | URL) =>
-      servePending(input, pending) ?? fetchMock(input),
+    async (input: RequestInfo | URL) => serveStatus(input) ?? fetchMock(input),
   );
   return fetchMock;
 }
 
 async function renderPage() {
-  render(
-    <MemoryRouter initialEntries={["/bom"]}>
-      <Routes>
-        <Route path="/bom" element={<BomPage />} />
-      </Routes>
-    </MemoryRouter>,
+  renderWithRun(
+    <Routes>
+      <Route path="/bom" element={<BomPage />} />
+    </Routes>,
+    ["/bom"],
   );
   return screen.findByRole("tree", { name: "Produktstruktur" });
 }
@@ -134,12 +141,11 @@ describe("FR-4: siden /bom", () => {
     const fetchMock = stubFetch(() =>
       fail ? json(500, { detail: "Intern feil" }) : json(200, scenarioABom()),
     );
-    render(
-      <MemoryRouter initialEntries={["/bom"]}>
-        <Routes>
-          <Route path="/bom" element={<BomPage />} />
-        </Routes>
-      </MemoryRouter>,
+    renderWithRun(
+      <Routes>
+        <Route path="/bom" element={<BomPage />} />
+      </Routes>,
+      ["/bom"],
     );
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toContain(SERVER_ERROR_TEXT);
@@ -263,7 +269,7 @@ function stubApi(
   vi.stubGlobal(
     "fetch",
     vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-      const served = servePending(input, pending);
+      const served = serveStatus(input);
       if (served) return served;
       const call = {
         url: String(input),
@@ -807,7 +813,7 @@ describe("R4: bare svaret på siste henting av treet brukes (vedtak 4 i tiltak 1
     vi.stubGlobal(
       "fetch",
       vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-        const served = servePending(input, pending);
+        const served = serveStatus(input);
         if (served) return served;
         if ((init?.method ?? "GET") !== "GET") {
           const body = JSON.parse(String(init?.body));

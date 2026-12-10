@@ -1,5 +1,5 @@
 """Felles hjelpere for kjernetestene: scenarioene, typen til ``result_for``, inndata i ny
-rekkefølge, meldinger som multimengde og kjøringer bygget fra fasiten.
+rekkefølge, meldinger som multimengde, kjøringer bygget fra fasiten og eksempelfila for FR-17.
 
 Importeres som ``tests.mrp.support`` fra testmodulene, også fra ``tests/api``. Fixturer ligger
 i ``conftest.py``.
@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from rbe.fixture import load_input
-from rbe.mrp import MrpInput
+from rbe.mrp import MrpInput, compare_runs
 
 SCENARIOS = ("A", "B", "C", "D", "E")
 """Scenarioene i fasiten for testfartøyet."""
@@ -85,3 +85,28 @@ def fasit_run(expected: dict[str, Any], input_path: Path, scenario: str) -> dict
         } | copy.deepcopy(fasit)
     ordered = sorted(out.items(), key=lambda pair: (pair[1]["low_level_code"], pair[0]))
     return {"items": dict(ordered), "exceptions": copy.deepcopy(result["exceptions"])}
+
+
+EXAMPLE_PAIRS = ("A-B", "A-C", "A-E", "B-A", "C-A", "C-B")
+"""Overgangene i ``testdata/mrp-run-changes-examples.json``, som «forrige-siste»."""
+
+EXAMPLES_DESCRIPTION = (
+    "Ekte svar fra compare_runs (FR-17, AD-6) for overgangene frontendtestene bruker. "
+    "Nøkkelen er «forrige-siste», for eksempel A-B for B etter A. Kjøringene er bygget fra "
+    "fasiten med fasit_run i backend/tests/mrp/support.py, som scenarioResult i "
+    "frontend/src/mrp/scenarios.testdata.ts. Backendtesten FR-17-eksempler i test_compare.py "
+    "feiler hvis fila ikke er lik compare_runs på kjøringene, og frontend leser changes herfra "
+    "i stedet for å regne dem selv. Lages på nytt med "
+    "«cd backend && uv run python -m tests.mrp.write_change_examples» når compare_runs eller "
+    "fasiten endres."
+)
+
+
+def change_examples(expected: dict[str, Any], input_path: Path) -> dict[str, Any]:
+    """Innholdet i ``testdata/mrp-run-changes-examples.json``: ``compare_runs`` for hver
+    overgang i ``EXAMPLE_PAIRS``, med kjøringene fra ``fasit_run`` (story 5.2)."""
+    examples: dict[str, Any] = {}
+    for pair in EXAMPLE_PAIRS:
+        previous, latest = (fasit_run(expected, input_path, s) for s in pair.split("-"))
+        examples[pair] = compare_runs(previous, latest)
+    return {"description": EXAMPLES_DESCRIPTION, "examples": examples}

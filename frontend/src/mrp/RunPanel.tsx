@@ -52,11 +52,11 @@ type RunPanelProps = {
   title: string;
   /** Dokumenttittelen, se `PageTitle`. */
   documentTitle?: string;
-  /** Siste kjøring fra `useLatestRun`, som siden selv eier. */
+  /** Siste kjøring fra `useRunPage` (`RunProvider`). */
   latest: LatestRun;
-  /** Antallet ikke-kjørte endringer fra `usePendingChanges`, som siden selv eier. */
+  /** Antallet ikke-kjørte endringer fra `useRunPage` (`RunProvider`). */
   pending: PendingChanges;
-  /** Kjøringen fra `usePageRun`, som siden selv eier (vedtak 3 i tiltak 19). */
+  /** Kjøringen fra `useRunPage`, som `RunProvider` eier over rutene (tiltak 16). */
   feedback: RunFeedback;
   /**
    * `"line"` på `/plan`: linjen om ikke-kjørte endringer med en liten «Kjør MRP».

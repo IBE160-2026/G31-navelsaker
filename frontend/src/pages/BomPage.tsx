@@ -8,8 +8,7 @@ import { PageTitle } from "../components/PageTitle";
 import { PendingLine } from "../mrp/PendingLine";
 import { errorText } from "../mrp/proposals";
 import { RunMessages } from "../mrp/RunPanel";
-import { usePendingChanges } from "../mrp/usePendingChanges";
-import { useRunFeedback } from "../mrp/useRunFeedback";
+import { useRunPage } from "../mrp/RunProvider";
 import "./BomPage.css";
 
 /**
@@ -27,10 +26,8 @@ export function BomPage() {
   );
   const header = useRef<HTMLDivElement>(null);
   const [treeFocus, setTreeFocus] = useState<{ key: string } | null>(null);
-  const pending = usePendingChanges();
-  const { running, run, runError, confirmation } = useRunFeedback(
-    pending.reload,
-  );
+  const { pending, feedback } = useRunPage();
+  const { running, run, runError, confirmation } = feedback;
 
   // Bare svaret på siste henting brukes, så et eldre tre ikke overskriver et nyere når to
   // lagringer eller «Prøv igjen» og en lagring henter samtidig (R4, vedtak 4 i tiltak 19).

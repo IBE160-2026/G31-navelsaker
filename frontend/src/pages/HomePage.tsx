@@ -2,7 +2,8 @@ import { Link } from "react-router";
 import seaPhoto from "../assets/hav-stavanger-oleksii-topolianskyi.webp";
 import { PageTitle } from "../components/PageTitle";
 import { formatRunTime } from "../mrp/proposals";
-import { useLatestRun } from "../mrp/useLatestRun";
+import { useRunPage } from "../mrp/RunProvider";
+import type { LatestRun } from "../mrp/useLatestRun";
 import "./HomePage.css";
 
 const DOORS = [
@@ -30,6 +31,7 @@ const DOORS = [
 
 /** Startsiden `/` med fire dører (UX-DR4). Viser aldri meldinger. */
 export function HomePage() {
+  const { latest } = useRunPage();
   return (
     <div className="home">
       <div className="home-hero">
@@ -55,7 +57,7 @@ export function HomePage() {
           ))}
         </ul>
 
-        <StatusLine />
+        <StatusLine latest={latest} />
         <p className="home-credit">Foto: Oleksii Topolianskyi / Unsplash</p>
       </div>
     </div>
@@ -66,8 +68,8 @@ export function HomePage() {
  * Statuslinjen med tidspunktet for siste kjøring (FR-16, UX-DR4). Aldri farge eller antall.
  * Viser ingenting før `latest` har svart, og ingenting ved feil.
  */
-function StatusLine() {
-  const { run, error } = useLatestRun();
+function StatusLine({ latest }: { latest: LatestRun }) {
+  const { run, error } = latest;
   let content = null;
   if (!error && run !== undefined) {
     content =

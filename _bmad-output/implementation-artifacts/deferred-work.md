@@ -57,7 +57,7 @@
   evidence: Thobias sin observasjon i PR #19: vernet mot andre sider (AD-8, tiltak 6) står og faller på Vite-proxyen og bør stå tydeligere enn bare i AD-8. README har fått et punkt under «Feilsøking». 3.2 er første story der frontend sender et skrivende kall utenom innloggingen.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-3-3-meldinger-med-norsk-tekst.md`
-  summary: Story 5.2 må gjøre nye og endrede meldinger synlige også når meldingsseksjonen på `/forslag` er skjult, for eksempel med antall nye i overskriften («Meldinger (4, 1 ny)»).
+  summary: Story 5.2 må gjøre nye og endrede meldinger synlige også når meldingsseksjonen på `/forslag` er skjult, for eksempel med antall nye i overskriften («Meldinger (4, 1 ny)»). *Løst i story 5.2 (2026-12-10):* overskriften viser endringene også når seksjonen er skjult, for eksempel «Meldinger (4: 1 ny)» (vedtak 2, `messagesHeading` i `frontend/src/mrp/messages.ts`), og «Løst: …» skjules sammen med kortene.
   evidence: Thobias sin observasjon i PR #22: når seksjonen er skjult, er det bare tallet i overskriften som viser at det har kommet nye meldinger, og det kan være lett å overse. Steg 6 i testplanen (scenario C med skjult seksjon) viste det. 3.3 beholder vedtaket i matrisen om at skjult seksjon forblir skjult gjennom en ny kjøring (vedtak 2026-12-02, Thobias).
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-4-1-api-for-mps-apne-ordre-og-lagerbeholdning-med-validering.md`
@@ -101,5 +101,9 @@
 ## Deferred from: Thobias sin gjennomgang av story 5.1 (2026-12-09)
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-5-1-sammenligning-av-kjoringer-i-kjernen.md`
-  summary: Specen for 5.2 må vurdere en kontraktfil for formen på svaret fra `compare_runs` (`planned_orders`, `exceptions` og `cells` med `before`/`after`), sjekket mot et ekte svar fra `GET /api/mrp-runs/latest` i backend og mot typen i frontend, slik `testdata/mrp-run-keys.json` er for kjøringene (tiltak 14).
+  summary: Specen for 5.2 må vurdere en kontraktfil for formen på svaret fra `compare_runs` (`planned_orders`, `exceptions` og `cells` med `before`/`after`), sjekket mot et ekte svar fra `GET /api/mrp-runs/latest` i backend og mot typen i frontend, slik `testdata/mrp-run-keys.json` er for kjøringene (tiltak 14). *Løst i story 5.2 (2026-12-10):* `testdata/mrp-run-changes-keys.json` sjekkes mot et ekte svar i `test_fr17_changes_keys_match_contract` og mot `RunChanges` med `satisfies` i `mrp.contract.test.ts`. Frontendtestene bruker ekte svar fra `testdata/mrp-run-changes-examples.json`, som skrives av `tests/mrp/write_change_examples.py`.
   evidence: Thobias sin observasjon i PR #34. I dag er formen bare låst av testene i `backend/tests/mrp/test_compare.py`, så et omdøpt felt fanges ikke av noen test i frontend.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-5-2-markering-i-bestillingsforslag-og-meldinger.md`
+  summary: UJ-2 i PRD-en og README må si at sensor kjører MRP én gang før lagerbeholdningen for giret settes til 0. Ellers er kjøringen den første etter en ny databasefil eller en tilbakestilling, og ingenting blir markert som «ny». Tas i README-storyen eller i 5.3.
+  evidence: Videoen av UJ-2 (2026-12-10): med ny databasefil ga steg 4 ingen «ny», fordi første kjøring ikke har noe å sammenligne med (raden «Første kjøring» i matrisen). Thobias sin observasjon i PR #35.

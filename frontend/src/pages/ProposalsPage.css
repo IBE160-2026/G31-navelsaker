@@ -1,6 +1,30 @@
 /* Bestillingsforslag og meldinger (UX-DR6). Forbildet er forslagssiden i mockups/key-screens.html. */
 
-/* Endringskolonnen er tom til epic 5. */
+/* Endringskolonnen med «ny» og «borte» (UX-DR8). */
 .proposals__change {
-  width: var(--space-6);
+  width: 1%;
+  white-space: nowrap;
+}
+
+/* «Vis N forslag som er borte …» mellom overskriften og tabellen (vedtak 4 i 5.2). */
+.proposals__toggle {
+  margin: 0 0 var(--space-3);
+}
+
+.empty-state + .proposals__toggle {
+  margin-top: var(--space-3);
+}
+
+/* removed-row: dempet og gjennomstreket (DESIGN.md). Merkelappen streikes ikke. */
+.proposals__removed td {
+  color: var(--color-text-muted);
+}
+
+.proposals__removed td:not(.proposals__change),
+.proposals__removed td a {
+  text-decoration: line-through;
+}
+
+.proposals__removed td a {
+  color: inherit;
 }

@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
-import type { MrpResult } from "../api/mrp";
-import { messageCards, messageText } from "./messages";
-import { scenarioAResult, scenarioCResult } from "./scenarios.testdata";
+import type { MrpException, MrpResult } from "../api/mrp";
+import { messageCards, messagesHeading, messageText } from "./messages";
+import {
+  emptyChanges,
+  scenarioAResult,
+  scenarioCResult,
+} from "./scenarios.testdata";
 
 function summary(result: MrpResult | null | undefined) {
   return messageCards(result).map((card) => [card.tag, card.itemId]);
@@ -165,5 +169,65 @@ describe("FR-13, FR-14: avvik i data", () => {
     expect(messageCards({ items: {} } as unknown as MrpResult)).toEqual([]);
     expect(messageCards(null)).toEqual([]);
     expect(messageCards(undefined)).toEqual([]);
+  });
+});
+
+describe("FR-17: endringer på meldingene (story 5.2)", () => {
+  it("like duplikater tas i rekkefølge: bare én av to like meldinger er «ny»", () => {
+    const result = scenarioAResult();
+    const extra = pastDue("GIR-220", 8) as MrpException;
+    result.exceptions.push(extra, { ...extra });
+    const changes = emptyChanges();
+    changes.exceptions.added = [{ ...extra }];
+    const marked = messageCards(result, changes).filter(
+      (card) => card.change?.kind === "added",
+    );
+    expect(marked).toHaveLength(1);
+  });
+
+  it("en melding er bare endret når alle feltene er like: et ekstra felt gir ingen merkelapp", () => {
+    const result = scenarioAResult();
+    const changes = emptyChanges();
+    changes.exceptions.added = [{ ...result.exceptions[0], extra: 1 } as never];
+    expect(messageCards(result, changes).some((card) => card.change)).toBe(
+      false,
+    );
+  });
+
+  it("E2 med samme antall uker, men andre tall: «Endret» uten farge, kortet beholder rødt", () => {
+    const result = scenarioAResult();
+    const [, before] = result.exceptions;
+    if (before.type !== "PAST_DUE_RELEASE") throw new Error("uventet fasit");
+    const after = { ...before, quantity: 2 };
+    result.exceptions[1] = after;
+    const changes = emptyChanges();
+    changes.exceptions.paired = [{ before, after, direction: "changed" }];
+    const card = messageCards(result, changes).find((c) => c.change);
+    expect(card?.change).toEqual({
+      kind: "changed",
+      text: "Endret",
+      tone: null,
+    });
+    expect(card?.tone).toBe("danger");
+  });
+
+  it("overskriften: bare typene som finnes, i rekkefølgen ny, forverret, forbedret, endret, løst", () => {
+    const card = (kind?: "added" | "worsened" | "improved" | "changed") =>
+      ({
+        key: "",
+        tone: "danger",
+        tag: "",
+        itemId: "",
+        itemLabel: "",
+        rest: "",
+        change: kind ? { kind, text: "", tone: null } : undefined,
+      }) as const;
+    expect(messagesHeading([card(), card()], 0)).toBe("Meldinger (2)");
+    expect(
+      messagesHeading(
+        [card("changed"), card("added"), card("improved"), card("added")],
+        2,
+      ),
+    ).toBe("Meldinger (4: 2 ny, 1 forbedret, 1 endret, 2 løst)");
   });
 });

@@ -5,6 +5,7 @@ varefeltene fra ``input.json``), uten ``run_mrp``. De forventede forslagene og
 meldingene leses fra ``expected.json``, ikke fra en kopi (SM-C2).
 """
 
+import json
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -20,7 +21,7 @@ from rbe.mrp import (
     run_mrp,
 )
 from rbe.mrp.run import WEEK_FIELDS
-from tests.mrp.support import fasit_run
+from tests.mrp.support import EXAMPLE_PAIRS, change_examples, fasit_run
 
 E1 = LeadTimeExceedsHorizon.type
 E2 = PastDueRelease.type
@@ -281,3 +282,28 @@ def test_fasit_run_matches_core_result(
     for item in core["items"].values():
         del item["past_due_requirements"]
     assert fasit_run(expected, input_path, scenario) == core
+
+
+@pytest.fixture(scope="module")
+def change_examples_file(input_path: Path) -> dict[str, Any]:
+    """``testdata/mrp-run-changes-examples.json``, som frontendtestene leser."""
+    path = input_path.parent.parent / "mrp-run-changes-examples.json"
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def test_change_examples_file_matches_generator(
+    change_examples_file: dict[str, Any], expected: dict[str, Any], input_path: Path
+) -> None:
+    """Hele fila, også beskrivelsen og overgangene, er det ``write_change_examples`` skriver.
+    Feiler testen, kjøres ``uv run python -m tests.mrp.write_change_examples`` (story 5.2)."""
+    assert change_examples_file == change_examples(expected, input_path)
+
+
+@pytest.mark.parametrize("pair", EXAMPLE_PAIRS, ids=[f"{p}-FR-17-eksempler" for p in EXAMPLE_PAIRS])
+def test_change_examples_match_compare_runs(
+    pair: str, change_examples_file: dict[str, Any], expected: dict[str, Any], input_path: Path
+) -> None:
+    """Eksemplene som frontend leser, er ``compare_runs`` på kjøringene bygget fra fasiten, så
+    frontendtestene bruker ekte svar og ikke en kopi av regelen (story 5.2)."""
+    previous, latest = (fasit_run(expected, input_path, scenario) for scenario in pair.split("-"))
+    assert change_examples_file["examples"][pair] == compare_runs(previous, latest)
