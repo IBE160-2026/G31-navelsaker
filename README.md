@@ -6,7 +6,7 @@ Gruppeprosjekt i **IBE160 Programmering med KI** ved Høgskolen i Molde, høsten
 
 ![Startsiden etter innlogging](docs/media/2026-11-26-startside.png)
 
-Video: [innlogging, startside og meny](docs/media/2026-11-26-innlogging-og-meny.mp4).
+Video: [innlogging, startside og meny](docs/media/2026-11-26-innlogging-og-meny.mp4) og [UJ-1: framskynd byggenr. 2 og se hva som endret seg](docs/media/2026-12-10-uj1-framskynd-byggenr2.mp4).
 
 ## Status
 

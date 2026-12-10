@@ -72,7 +72,7 @@ development_status:
   epic-5: in-progress
   5-1-sammenligning-av-kjøringer-i-kjernen: done
   5-2-markering-i-bestillingsforslag-og-meldinger: done
-  5-3-markering-av-endrede-celler-i-mrp-tabellen: in-progress
+  5-3-markering-av-endrede-celler-i-mrp-tabellen: review
   epic-5-retrospective: optional
 
   epic-6: backlog

@@ -105,5 +105,11 @@
   evidence: Thobias sin observasjon i PR #34. I dag er formen bare låst av testene i `backend/tests/mrp/test_compare.py`, så et omdøpt felt fanges ikke av noen test i frontend.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-5-2-markering-i-bestillingsforslag-og-meldinger.md`
-  summary: UJ-2 i PRD-en og README må si at sensor kjører MRP én gang før lagerbeholdningen for giret settes til 0. Ellers er kjøringen den første etter en ny databasefil eller en tilbakestilling, og ingenting blir markert som «ny». Tas i README-storyen eller i 5.3.
+  summary: UJ-2 i PRD-en og README må si at sensor kjører MRP én gang før lagerbeholdningen for giret settes til 0. Ellers er kjøringen den første etter en ny databasefil eller en tilbakestilling, og ingenting blir markert som «ny». Tas i README-storyen eller i 5.3. *Løst 2026-12-10 i `faaf14e`, først på branchen for 5.3:* UJ-2 i PRD-en kjører MRP på utgangspunktet først, og README har fått seksjonen «Prøv appen» med det som steg 2.
   evidence: Videoen av UJ-2 (2026-12-10): med ny databasefil ga steg 4 ingen «ny», fordi første kjøring ikke har noe å sammenligne med (raden «Første kjøring» i matrisen). Thobias sin observasjon i PR #35.
+
+## Deferred from: Thobias sin gjennomgang av story 5.3 (2026-12-10)
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-5-3-markering-av-endrede-celler-i-mrp-tabellen.md`
+  summary: Varelista på `/mrp` viser ikke hvilke varer som har endrede celler (vedtak 4), så for å følge forplantningen må planleggeren klikke seg gjennom varene eller gå via `/forslag`. Vurder en markering i varelista i epic 6 eller senere, med en beslutning om tastatur og skjermleser i lista.
+  evidence: Thobias sin observasjon i PR #36. I B etter A har alle 11 varene endrede celler, i C etter A bare GIR-220 og i E etter A tre varer.

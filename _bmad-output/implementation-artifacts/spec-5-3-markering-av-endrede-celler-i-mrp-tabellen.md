@@ -2,7 +2,8 @@
 title: 'Story 5.3: Markering av endrede celler i MRP-tabellen'
 type: 'feature'
 created: '2026-12-10'
-status: 'ready-for-dev'
+status: 'in-review'
+baseline_commit: '525c46d5e2644d2beab5d00d4adee7a654849c07'
 route: 'dispatch'
 review_loop_iteration: 0
 context:
@@ -64,13 +65,13 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `frontend/src/mrp/mrpTable.ts`, `mrpTable.test.ts` -- endringen per celle fra `changes.cells`, med tester for uke 0, uke 16 og tom `cells` -- FR-17.
-- [ ] `frontend/src/mrp/MrpItemTable.tsx`, `pages/MrpPage.tsx`, `MrpPage.css`, `styles/tokens.css` -- `changed-cell`, verktøytips, skjult tekst og avkrysningsboksen. `--font-weight-changed-cell: 800` og stilen for avkrysningsboksen etter DESIGN.md -- UX-DR11.
-- [ ] `frontend/src/pages/MrpPage.test.tsx` -- radene i matrisen med `withChanges`, at skjermleserteksten er «24, endret fra 0» én gang, og vedtak 2: boksen står gjennom en ny kjøring og er av etter besøk på en annen side.
-- [ ] `EXPERIENCE.md`, `DESIGN.md` (UX) -- vedtak 1 og 3 i avsnittet om celler, i raden for MRP-tabell og under `checkbox`.
-- [ ] `docs/testplan.md` -- ny seksjon «Endrede celler (`/mrp`), scenario B, C og E» etter seksjonen for `/mrp`, og en seksjon «UJ-1 fra start til slutt»: ny databasefil, kjør MRP på A, flytt byggenr. 2 til uke 14 på `/plan`, kjør, se markeringene på `/forslag` og cellene i `/mrp/PLT-900`. Hvert steg sier side og plass på siden.
-- [ ] `README.md` -- statuslinjen nevner endrede celler i MRP-tabellen når storyen er ferdig.
-- [ ] Media -- minn Thobias på `docs/media/YYYY-MM-DD-endrede-celler.png` og videoen `docs/media/YYYY-MM-DD-uj1-framskynd-byggenr2.mp4`, og om den dekker videoen av `/mrp` fra 3.4.
+- [x] `frontend/src/mrp/mrpTable.ts`, `mrpTable.test.ts` -- endringen per celle fra `changes.cells`, med tester for uke 0, uke 16 og tom `cells` -- FR-17.
+- [x] `frontend/src/mrp/MrpItemTable.tsx`, `pages/MrpPage.tsx`, `MrpPage.css`, `styles/tokens.css` -- `changed-cell`, verktøytips, skjult tekst og avkrysningsboksen. `--font-weight-changed-cell: 800` og stilen for avkrysningsboksen etter DESIGN.md -- UX-DR11.
+- [x] `frontend/src/pages/MrpPage.test.tsx` -- radene i matrisen med `withChanges`, at skjermleserteksten er «24, endret fra 0» én gang, og vedtak 2: boksen står gjennom en ny kjøring og er av etter besøk på en annen side.
+- [x] `EXPERIENCE.md`, `DESIGN.md` (UX) -- vedtak 1 og 3 i avsnittet om celler, i raden for MRP-tabell og under `checkbox`.
+- [x] `docs/testplan.md` -- ny seksjon «Endrede celler (`/mrp`), scenario B, C og E» etter seksjonen for `/mrp`, og en seksjon «UJ-1 fra start til slutt»: ny databasefil, kjør MRP på A, flytt byggenr. 2 til uke 14 på `/plan`, kjør, se markeringene på `/forslag` og cellene i `/mrp/PLT-900`. Hvert steg sier side og plass på siden.
+- [x] `README.md` -- statuslinjen nevner endrede celler i MRP-tabellen når storyen er ferdig.
+- [x] Media -- minn Thobias på `docs/media/YYYY-MM-DD-endrede-celler.png` og videoen `docs/media/YYYY-MM-DD-uj1-framskynd-byggenr2.mp4`, og om den dekker videoen av `/mrp` fra 3.4.
 
 **Acceptance Criteria:** matrisen over. Felles krav (tester, Ruff, Biome) står i `epics.md` under «Felles for alle stories».
 
@@ -81,6 +82,25 @@ context:
 ## Review Triage Log
 
 **Gjennomgang av specen (2026-12-10, underagent, før godkjenningen):** 13 punkter: 11 rettet, 1 avvist og 1 uten funn (vedtak 2 lar seg gjennomføre). Rettet blant annet: «Før u1» i planlagt frigivelse ble tom ved 1 → 0 (A etter C, rettet etter vedtak 1), den skjulte teksten ville blitt lest sammen med tallet to ganger, raden for eldre kjøring kunne ikke nås fordi `isMrpRun` krever `changes`, navnekollisjon med `TableRow.before`, og vedtak 3 manglet i oppgaven for UX-dokumentene. Tallene i matrisen stemmer med eksempelfila. Punktet om eksempelfila står, fordi Thobias ba om det. Avvist: fokus når boksen forsvinner under en kjøring, fordi fokus da står på «Kjør MRP».
+
+**Kodegjennomgang (2026-12-10, tre lag: Blind Hunter (BH), Edge Case Hunter (EC) og Verification Gap (VG)).** Diff `525c46d..82fdcf2` uten `_bmad-output/implementation-artifacts`, så bare EC så specen.
+
+| # | Lag | Funn | Vurdering | Utfall |
+|---|---|---|---|---|
+| 1 | VG | «Før u1» er aldri testet med avkrysningsboksen på. Bare A-C, C-A og C-B har endringer i uke 0, og ingen av de testene slår på boksen | lav | patch: «0 ← 1» og «1 (u0) ← 0» for GIR-220 i C etter A |
+| 2 | EC | `onShowPreviousChange` er valgfri, så boksen kan vises uten at et klikk gjør noe | lav | patch: propene er påkrevd |
+| 3 | BH | `title` og den skjulte teksten kan begge leses av skjermleseren, i strid med steg 5 i testplanen | lav | patch: steg 5 sier at navnet leses én gang og at noen skjermlesere i tillegg leser verktøytipset (`title` er bestemt i specen) |
+| 4 | BH | `.checkbox` er en felles komponent i DESIGN.md, men står i `MrpPage.css` | lav | patch: flyttet til `global.css` |
+| 5 | EC, BH | En endret uke større enn arraylengden forsvinner uten feil | false | Avvist: `compare_runs` gir uke 0 til horisonten og stopper med `ValueError` ved ulik lengde, og cellene kommer fra samme kjøring som tabellen |
+| 6 | BH | Uke 0 i de fire radene uten «Før u1» gir en tom, markert celle | false | Avvist: `_week_values` gir `None` for begge kjøringene i de radene, så `compare_runs` lager aldri slike celler |
+| 7 | BH | Boksen står på mens den er skjult, så neste vare med endringer viser «← …» med én gang | false | Avvist: følger vedtak 2, ført i EXPERIENCE.md |
+| 8 | BH | «← N» kan bryte linja i smale celler | false | Avvist: `.mrp-table td` har `white-space: nowrap` (`MrpPage.css:104`) |
+| 9 | BH | Skjermbildet og videoen som testplanen nevner, er ikke med | false | Avvist: de tas etter nettlesertesten, og påminnelsen står i oppgavelista |
+| 10 | BH | `ChangedCell.before` og `TableRow.before` betyr forskjellige ting | lav | Avvist: `TableRow.before` er fra 3.4, og specen valgte `previousBefore` for å unngå kollisjonen. Å døpe om endrer alle testene for tabellen uten å fange en feil |
+| 11 | BH | Testene bruker radindeks i stedet for radnavn | lav | Avvist: samme mønster som testene fra 3.4, og rekkefølgen på radene er låst i UX-dokumentene |
+| 12 | BH | «ingen endrede celler» tester ikke to like kjøringer | false | Avvist: frontend ser bare `cells`, og `test_identical_runs` i `test_compare.py` viser at like kjøringer gir tomme lister |
+
+**Thobias sin gjennomgang (2026-12-10, `bmad-walkthrough`, PR #36):** godkjent uten rettinger. Observasjonen hans om at varelista ikke viser hvilke varer som har endringer (vedtak 4), er ført i `deferred-work.md` til vurdering senere.
 
 ## Verification
 
