@@ -50,6 +50,7 @@ Specen skulle ha åpne valg som spørsmål med anbefaling (tiltak 17). Før test
 - **Lukket:**
   - i `issues.md`: punktet fra 3.3, tiltak 16, tiltak 21 og kontraktfila fra PR #34
   - i `deferred-work.md`: punktet fra 3.3 og kontraktfila
+- **Fletting:** Thobias flettet PR #35 med merge-commit `de79b7f` (2026-12-10). 5.2 settes til `done` i spec-commiten for 5.3.
 
 ### Åpne punkter
 - UJ-2 i PRD-en og README må si at sensor kjører MRP én gang før lageret for giret settes til 0, ellers blir ingenting markert som «ny». Tas i README-storyen eller 5.3 (`deferred-work.md`).
