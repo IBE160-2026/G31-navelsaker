@@ -1103,3 +1103,69 @@ Legg til én ny oppføring under **Logg** etter en KI-sesjon som endrer kode, te
   - Valg Claude tok uten å spørre: diffen til kodegjennomgangen utelot `_bmad-output/implementation-artifacts`, så bare Edge Case Hunter så specen. Triageloggen og statusen i specen ble holdt utenfor rettingscommiten, etter CLAUDE.md og ikke etter `bmad-build`.
   - Claude spurte før push, som Thobias hadde bedt om. Thobias ba om fakta til observasjonen og refleksjonsnotatet og skrev begge selv. Observasjonen står ordrett i PR #34.
 - **Commit**: `d256a3d` (spec), `465f9a3` (FR-17), `a236ca9` (retting), pluss dokumentasjonscommiten som inneholder denne oppføringen.
+
+## 2026-12-10 — Story 5.2: markering i bestillingsforslag og meldinger
+
+- **Hvorfor**: Andre story i epic 5 (FR-17, UX-DR8, UX-DR19). `compare_runs` fra 5.1 fant endringene, men API-et sendte dem ikke, og `/forslag` markerte ingenting. Storyen tok også inn fire saker:
+  - tiltak 16: kjørestatusen eies på tvers av sidene
+  - tiltak 21: antallet ikke-kjørte endringer settes til 0 når en kjøring lykkes
+  - observasjonen i PR #34: en kontraktfil for svaret
+  - punktet fra 3.3: nye meldinger skal synes også når seksjonen er skjult
+- **Prompt(er)**: Thobias ba Claude fortsette med 5.2:
+  - lese CLAUDE.md, `issues.md`, sesjonslogg 961, spec 5.1, `epic-5-context.md`, tiltakene og `deferred-work.md`
+  - lage branchen fra `main`, så `9a0c30e` blir med i spec-commiten
+  - ta tiltak 16 og 21, PR #34 og punktet fra 3.3 inn i specen
+  - legge fram åpne valg som spørsmål med anbefaling (tiltak 17)
+  - slette `rbe.db` og starte serverne før testing, og stoppe hele prosesstreet etterpå (tiltak 22)
+  - minne om skjermbilde og video, og spørre før push
+
+  Deretter svarte Thobias:
+  - «Anbefalingen på alle, behold hele specen»
+  - «Det er ikke mulig å forkorte specen uten å miste kvalitet?» og «Ja, kort den slik før jeg godkjenner»
+  - «Gå gjennom specen med underagent først», «Anbefalingen på alle, rett resten slik du foreslår» og «Godkjenn og fortsett»
+  - «Send alle stegene her», «Alle stegene OK» og «Ja, push og opprett PR-en»
+  - «Det kommer ikke noe "ny" … i steg 4» under videoopptaket, og «Klipp bort det mellom 01:36 og 01:41»
+  - `bmad-walkthrough`, «neste» to ganger og «Godkjent, legg generatorskriptet for eksempelfila i repoet»
+  - ba om fakta til observasjonen og refleksjonsnotatet, og skrev begge selv
+- **Verktøy/modell**: Claude Code (Opus 5.5) med `bmad-build`, `bmad-walkthrough` og `sesjonslogg`. Underagentene:
+  - én gikk gjennom specen før godkjenningen
+  - én skrev koden og laget selv kode-commiten
+  - tre gikk gjennom koden (Blind Hunter, Edge Case Hunter og Verification Gap)
+
+  ffmpeg fra PyPI-pakken `imageio-ffmpeg` gjennom uv ble brukt til å klippe og komprimere videoen.
+- **Endringer**:
+  - Backend:
+    - `changes` i `MrpRunOut` (`api/mrp_runs.py`) og `previous_run` i `db/repository.py`
+    - API-tester i `tests/api/test_mrp_run.py`
+    - `change_examples` i `tests/mrp/support.py` og skriptet `tests/mrp/write_change_examples.py`
+  - Testdata:
+    - `mrp-run-changes-keys.json` (ny)
+    - `mrp-run-changes-examples.json` (ny, ekte compare_runs-svar for seks overganger)
+    - `"changes"` i `mrp-run-keys.json`
+  - Frontend:
+    - `RunProvider` (ny) i `AppLayout`, og `useRunPage` på alle sidene
+    - `settle()` i `usePendingChanges`
+    - markeringene i `messages.ts`, `MessagesSection.tsx`, `ChangeTag.tsx` (ny), `proposals.ts` og `ProposalsPage.tsx`
+    - typene for `changes` i `api/mrp.ts`, og tester
+  - Dokumenter:
+    - presisering under AD-6 i `ARCHITECTURE-SPINE.md`, og vedtak 9 i `epic-5-context.md`
+    - specen med vedtak 1–5 og triagelogg
+    - 16 steg i `docs/testplan.md`, skjermbilde og video i `docs/media/`
+    - `deferred-work.md`: to punkter løst og ett nytt
+    - sprintstatus: 5.2 `review`, og tiltak 16 og 21 `done`
+- **Verifisering**:
+  - Backend: 1037 tester består (1023 før), 0 skipped. Frontend: 338 tester i 28 filer. Ruff, `tsc -b` og Biome har ingen funn.
+  - Kontraktfila sjekkes mot et ekte svar i backend og mot `RunChanges` med `satisfies` i frontend. Eksempelfila sjekkes mot `compare_runs` og mot generatoren. En vaktprøve (ett forslag fjernet fra A-B) ga to feilende tester.
+  - Gjennomgangen av specen ga 15 funn. 11 er rettet, og 4 ble vedtak.
+  - Kodegjennomgangen ga 16 funn. 9 er rettet i `710567c`, og 7 er avvist.
+  - Thobias kjørte de 16 stegene i nettleseren med ny databasefil, og alle var OK. Vite lyttet to ganger på 5173 etter at oppgaven var stoppet, og prosesstreet ble stoppet for hånd (tiltak 22).
+- **Brukerens styring**:
+  - **Specen:** Thobias valgte anbefalingen på alle spørsmålene (vedtak 1–5), og valgte å beholde hele specen som én story. Han spurte om specen kunne kortes uten å miste kvalitet, og den ble kortet fra om lag 3 000 tokens ved å fjerne gjentakelser. Han ba om en uavhengig gjennomgang av specen før han godkjente den. Den fant 15 funn, blant dem feilformulerte rader i matrisen Claude hadde skrevet.
+  - **Videoen:** første opptak ga ingen «ny» i steg 4. Manuset til Claude hadde ingen kjøring før lageret ble endret, og Claude hadde i tillegg først kalt UJ-1 for UJ-2. Hullet viste seg å finnes også i UJ-2 i PRD-en og i README. Det er ført i `deferred-work.md` og ikke rettet, etter tiltak 17.
+  - **Walkthroughen:** Thobias ba om at generatoren for eksempelfila skulle inn i repoet. Claude hadde laget fila med et engangsskript i scratchpad-mappa, og ingen av gjennomgangene hadde tatt det opp.
+  - **Valg Claude tok uten å spørre:**
+    - underagenten laget kode-commiten selv
+    - tiltak 17 og 22 står åpne som faste arbeidsmåter, mens 16 og 21 er lukket
+    - skjermbildet, testplanen og videoen ble holdt utenfor rettingscommiten og lagt i dokumentasjonscommiten, som skjermbildene i 3.x
+  - **Push og PR:** Claude spurte før push, som Thobias hadde bedt om. Observasjonen hans står ordrett i PR #35.
+- **Commit**: `a995e14` (spec), `8b49a17` (FR-17), `710567c` (retting), `fcbaf25` (generatoren etter walkthroughen), pluss dokumentasjonscommiten som inneholder denne oppføringen.

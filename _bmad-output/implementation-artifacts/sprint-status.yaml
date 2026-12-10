@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-24-2026 15:36
-last_updated: 12-10-2026 09:26
+last_updated: 12-10-2026 13:30
 project: Red Ball Express
 project_key: NOKEY
 tracking_system: file-system
@@ -71,7 +71,7 @@ development_status:
 
   epic-5: in-progress
   5-1-sammenligning-av-kjøringer-i-kjernen: done
-  5-2-markering-i-bestillingsforslag-og-meldinger: in-progress
+  5-2-markering-i-bestillingsforslag-og-meldinger: review
   5-3-markering-av-endrede-celler-i-mrp-tabellen: backlog
   epic-5-retrospective: optional
 
@@ -190,7 +190,7 @@ action_items:
     action: "Ta inn i specen for 5.2 at kjørestatusen eies over rutene, og avgjør
       om bekreftelse og feillinje skal stå når en annen vare velges (R2, V4)"
     owner: "Claude, Thobias velger"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-3-retro-2026-12-03.md"
   - id: "epic-3-retro-item-17-skriv-et-vedtak-først-når-thobias-har-sv"
     epic: 3
@@ -229,7 +229,7 @@ action_items:
     action: "Ta inn i specen for 5.2 at antallet ikke-kjørte endringer settes til
       0 når en kjøring lykkes, sammen med tiltak 16 (R5)"
     owner: "Claude"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-4-retro-2026-12-08.md"
   - id: "epic-4-retro-item-22-stopp-hele-prosesstreet"
     epic: 4

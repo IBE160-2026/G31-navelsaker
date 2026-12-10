@@ -185,3 +185,9 @@ Jeg valgte anbefalingen på alle syv spørsmålene, og jeg må passe på at det 
 Regler som ble skrevet tidlig i prosjektet, kan vise seg å ha svakheter først når koden finnes, så planleggingsdokumentene er ikke fasit bare fordi de er eldre. Når jeg velger anbefalingen fra KI-en hver gang, må jeg passe på at det er fordi jeg har vurdert alternativene, og ikke av vane.
 
 *(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*
+
+## 2026-12-10 — Story 5.2: markering i bestillingsforslag og meldinger ([sesjonslogg](../.logs/thobias-navelsaker/960-2026-12-10-13-27-00-story-5-2-markering-i-bestillingsforslag-og-meldinger.md))
+
+Jeg lærte at en manuell test av en hel brukerreise kan avsløre feil i planene og dokumentasjonen, ikke bare i koden. Testdata som er laget automatisk, er bare til å stole på hvis man også kan lage dem på nytt. Svakhetene lå denne gangen mest rundt koden, ikke i den, og det var jeg som måtte stille spørsmålene som gjennomgangene ikke stilte.
+
+*(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*

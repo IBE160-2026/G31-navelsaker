@@ -2,7 +2,7 @@
 title: 'Story 5.2: Markering i bestillingsforslag og meldinger'
 type: 'feature'
 created: '2026-12-10'
-status: 'in-progress'
+status: 'in-review'
 baseline_commit: '9a0c30e11ff45367d8df3cdb1926dd356e9ea34c'
 route: 'dispatch'
 review_loop_iteration: 0
@@ -78,16 +78,43 @@ Bare det oppgavelista ikke sier:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `backend/src/rbe/db/repository.py`, `api/mrp_runs.py` -- `previous_run` og `changes` i `MrpRunOut` -- FR-17, AD-6.
-- [ ] `testdata/mrp-run-changes-keys.json` (ny), `mrp-run-keys.json` (også beskrivelsen), `backend/tests/api/test_mrp_run.py` -- kontraktfila og testene for API-radene i matrisen og C→B og A→C mot fila.
-- [ ] `frontend/src/api/mrp.ts`, `mrp.contract.test.ts`, `mrp/scenarios.testdata.ts` -- typene for `changes`, kontrakttesten, tomme `changes` i scenariokjøringene og testdata med minst én oppføring i hver liste.
-- [ ] `frontend/src/mrp/RunProvider.tsx` (ny), `useRunFeedback.ts`, `useLatestRun.ts`, `usePendingChanges.ts`, `RunPanel.tsx`, `components/AppLayout.tsx`, `pages/HomePage.tsx` og de fire sidene med «Kjør MRP» -- tiltak 16 og 21. En felles testhjelper `renderWithRun` for sidetestene, og tester for de fire siste radene i matrisen.
-- [ ] `frontend/src/mrp/messages.ts`, `proposals.ts`, `MessagesSection.tsx`, `pages/ProposalsPage.tsx`, CSS -- markeringene, med tester for radene for `/forslag` i matrisen.
-- [ ] `docs/testplan.md` -- ny seksjon etter «Meldinger, scenario A og C» med radene for `/forslag`, sidebytte og tilbakestilling under kjøring, med side og plass på siden.
-- [ ] `ARCHITECTURE-SPINE.md` -- AD-6: `changes` også i 201-svaret, forrige er nest høyest `id`, kontraktfila og `before`/`after` i cellene i returformen.
-- [ ] Media -- minn Thobias på `docs/media/YYYY-MM-DD-endringer-forslag.png` etter scenario B og videoen `docs/media/YYYY-MM-DD-uj2-sensor.mp4`.
+- [x] `backend/src/rbe/db/repository.py`, `api/mrp_runs.py` -- `previous_run` og `changes` i `MrpRunOut` -- FR-17, AD-6.
+- [x] `testdata/mrp-run-changes-keys.json` (ny), `mrp-run-keys.json` (også beskrivelsen), `backend/tests/api/test_mrp_run.py` -- kontraktfila og testene for API-radene i matrisen og C→B og A→C mot fila.
+- [x] `frontend/src/api/mrp.ts`, `mrp.contract.test.ts`, `mrp/scenarios.testdata.ts` -- typene for `changes`, kontrakttesten, tomme `changes` i scenariokjøringene og testdata med minst én oppføring i hver liste.
+- [x] `frontend/src/mrp/RunProvider.tsx` (ny), `useRunFeedback.ts`, `useLatestRun.ts`, `usePendingChanges.ts`, `RunPanel.tsx`, `components/AppLayout.tsx`, `pages/HomePage.tsx` og de fire sidene med «Kjør MRP» -- tiltak 16 og 21. En felles testhjelper `renderWithRun` for sidetestene, og tester for de fire siste radene i matrisen.
+- [x] `frontend/src/mrp/messages.ts`, `proposals.ts`, `MessagesSection.tsx`, `pages/ProposalsPage.tsx`, CSS -- markeringene, med tester for radene for `/forslag` i matrisen.
+- [x] `docs/testplan.md` -- ny seksjon etter «Meldinger, scenario A og C» med radene for `/forslag`, sidebytte og tilbakestilling under kjøring, med side og plass på siden.
+- [x] `ARCHITECTURE-SPINE.md` -- AD-6: `changes` også i 201-svaret, forrige er nest høyest `id`, kontraktfila og `before`/`after` i cellene i returformen.
+- [x] Media -- minn Thobias på `docs/media/YYYY-MM-DD-endringer-forslag.png` etter scenario B og videoen `docs/media/YYYY-MM-DD-uj2-sensor.mp4`.
 
 **Acceptance Criteria:** matrisen over. Felles krav (tester, Ruff, Biome) står i `epics.md` under «Felles for alle stories».
+
+## Review Triage Log
+
+**Gjennomgang av specen (2026-12-10, underagent, før godkjenningen):** 15 funn. 11 ble rettet i specen, og 4 ble spørsmål som Thobias svarte på (vedtak 1, 2, 4 og 5).
+
+**Kodegjennomgang (2026-12-10, tre lag: Blind Hunter (BH), Edge Case Hunter (EC) og Verification Gap (VG)).** Diff `9a0c30e..8b49a17` uten `_bmad-output/implementation-artifacts`, så bare EC så specen. Nr. 1 er et avvik Claude fant da diffen ble lest, før gjennomgangen.
+
+| # | Lag | Funn | Vurdering | Utfall |
+|---|---|---|---|---|
+| 1 | Claude | `/` henter bare siste kjøring og `/bom` bare antallet, men specen sier at hver side henter begge | lav | patch: alle sidene henter begge |
+| 2 | VG | Ingen test viser at `RunProvider` ligger i `AppLayout`, fordi `renderWithRun` gir provideren i alle sidetestene | middels | patch: `AppLayout.test.tsx` uten `renderWithRun` |
+| 3 | VG | Ingen test skjuler seksjonen mens det finnes løste meldinger (`hidden` og `aria-controls` på `#messages-resolved`) | lav | patch: tilfelle med C→A |
+| 4 | BH | `testChanges` i `scenarios.testdata.ts` er en kopi av `compare_runs`, som ingenting sjekker mot backend, og den parer på plass i stedet for etter `receipt_week` | middels | patch: ekte svar i en fil i `testdata/`, sjekket av en backendtest |
+| 5 | BH | `_empty_changes()` lages av `compare_runs(None, …)`, så testene for første kjøring er sirkulære | lav | patch: den bokstavelige tomme strukturen |
+| 6 | BH | `ResolvedMessage.itemId` brukes ikke | lav | patch: feltet fjernes |
+| 7 | BH | ▲ og ▼ leses opp av skjermlesere | lav | patch: pilen får `aria-hidden` |
+| 8 | BH | `ChangeCell` og `ChangeTag` lager samme merkelapp hver for seg | lav | patch: én komponent |
+| 9 | BH | Testen for like duplikater i `proposals.test.ts` bruker en tilstand `compare_runs` ikke kan gi | lav | patch: realistisk tilfelle |
+| 10 | BH, EC | `ValueError` fra `compare_runs` (ulik horisont) gir 500 på `latest` | false | Avvist: horisonten kan ikke endres i v1 (nr. 11 i triageloggen for 5.1) |
+| 11 | EC | En forrige kjøring fra før 3.2 eller 3.4 gir `KeyError` | false | Avvist: `compare_runs` bruker bare felt som har vært med siden 3.1, og skjemasjekken fra 4.6 stopper eldre databasefiler ved oppstart |
+| 12 | EC | Et par uten `before` krasjer `/forslag` | false | Avvist: `compare_runs` gir alltid `before`, og kontraktfila låser nøkkelen |
+| 13 | BH | `showRemoved` står når en kjøring har 0 borte, så en senere kjøring kan vise dem utvidet | false | Avvist: følger regelen om at valget står gjennom en ny kjøring, og knappen sier da «Skjul …» |
+| 14 | BH | `changes` er `dict[str, Any]` uten Pydantic-modeller | lav | Avvist: formen er låst av kontraktfila, og modellene gir mer kode uten en feil de fanger |
+| 15 | BH | Kontrasten for grønn tekst er ikke sjekket, og «Meldinger (0: 3 løst)» er kronglete | false | Avvist: `--color-success` på `--color-success-subtle` gir om lag 5,5:1, og overskriften følger vedtak 2 |
+| 16 | BH | Hvert sidebesøk leser to kjøringer og kjører `compare_runs` | lav | Avvist: ubetydelig med testfartøyet, og at endringene beregnes ved lesing er bestemt i AD-6 |
+
+**Thobias sin gjennomgang (2026-12-10, `bmad-walkthrough`, PR #35):** `testdata/mrp-run-changes-examples.json` var laget av et engangsskript utenfor repoet, så fila kunne ikke lages på nytt når `compare_runs` eller fasiten endres. Rettet i `fcbaf25`: `change_examples` i `tests/mrp/support.py`, skriptet `tests/mrp/write_change_examples.py` og en test som sjekker hele fila mot generatoren. Videoen av UJ-2 viste at UJ-2 og README forutsetter en kjøring før lageret endres. Det er ført som åpent punkt for README-storyen eller 5.3, ikke rettet her.
 
 ## Verification
 
