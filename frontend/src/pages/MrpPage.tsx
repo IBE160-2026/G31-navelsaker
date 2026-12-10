@@ -1,9 +1,10 @@
+import { useState } from "react";
 import { Navigate, useParams } from "react-router";
 import type { MrpRun } from "../api/mrp";
 import { KEEP_FOCUS } from "../components/navigation";
 import { ItemList } from "../mrp/ItemList";
 import { MrpItemTable } from "../mrp/MrpItemTable";
-import { itemGroups, itemPath } from "../mrp/mrpTable";
+import { itemChangedCells, itemGroups, itemPath } from "../mrp/mrpTable";
 import { RunContent, RunPanel } from "../mrp/RunPanel";
 import { useRunPage } from "../mrp/RunProvider";
 import "./MrpPage.css";
@@ -20,11 +21,15 @@ function findItem(run: MrpRun | null | undefined, id: string | undefined) {
 /**
  * MRP-tabell, `/mrp` og `/mrp/:vare` (FR-15, UX-DR9, UX-DR10): varelista til venstre og
  * tabellen for valgt vare til høyre, fra siste kjøring. `/mrp` sender videre til første vare.
- * Varenummeret leses med `useParams`, som allerede har dekodet det.
+ * Varenummeret leses med `useParams`, som allerede har dekodet det. Avkrysningsboksen «Vis
+ * verdier fra forrige kjøring» eies her, over `RunContent` og utenfor `key={vare}`, så den
+ * står ved varebytte og gjennom en ny kjøring, og nullstilles når siden forlates (vedtak 2 i
+ * story 5.3).
  */
 export function MrpPage() {
   const { vare } = useParams();
   const { latest, pending, feedback } = useRunPage();
+  const [showPrevious, setShowPrevious] = useState(false);
   const item = findItem(latest.run, vare);
   const documentTitle = item
     ? `${TITLE}: ${vare} – Red Ball Express`
@@ -54,7 +59,14 @@ export function MrpPage() {
               <ItemList groups={groups} selected={item ? vare : undefined} />
               <div className="mrp__content">
                 {item ? (
-                  <MrpItemTable key={vare} id={vare} item={item} />
+                  <MrpItemTable
+                    key={vare}
+                    id={vare}
+                    item={item}
+                    changedCells={itemChangedCells(run.changes.cells, vare)}
+                    showPrevious={showPrevious}
+                    onShowPreviousChange={setShowPrevious}
+                  />
                 ) : (
                   <div className="empty-state">
                     <p>Fant ikke varen {vare}.</p>

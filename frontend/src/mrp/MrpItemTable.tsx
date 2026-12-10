@@ -1,6 +1,6 @@
 import { Fragment, useId } from "react";
 import { Link } from "react-router";
-import type { ItemResult } from "../api/mrp";
+import type { ChangedCell, ItemResult } from "../api/mrp";
 import {
   itemPath,
   itemSummary,
@@ -11,14 +11,64 @@ import {
 } from "./mrpTable";
 
 /**
- * MRP-tabellen for én vare (FR-15, UX-DR10): overskrift, seks rader per uke med «Før u1»
- * først, og merknaden om behov i uke 1 fra forfalte forslag hos foreldrene (R11).
+ * Innholdet i én celle. En endret celle (FR-17, UX-DR11) har tallet uthevet, verktøytipset
+ * «Forrige kjøring: …» på cellen og skjult tekst for skjermleser. Med `showPrevious` står
+ * forrige verdi dempet etter tallet, skjult for skjermleser, som da har den skjulte teksten.
  */
-export function MrpItemTable({ id, item }: { id: string; item: ItemResult }) {
-  const rows = tableRows(item);
+function CellContent({
+  text,
+  previous,
+  showPrevious,
+}: {
+  text: string;
+  previous: number | null;
+  showPrevious: boolean;
+}) {
+  if (previous === null) return text;
+  return (
+    <>
+      <span className="changed-cell">{text}</span>
+      <span className="visually-hidden">, endret fra {previous}</span>
+      {showPrevious && (
+        <span className="mrp-table__previous" aria-hidden="true">
+          {" "}
+          ← {previous}
+        </span>
+      )}
+    </>
+  );
+}
+
+/** Verktøytipset for en endret celle, `undefined` for en uendret. */
+function previousTitle(previous: number | null): string | undefined {
+  return previous === null ? undefined : `Forrige kjøring: ${previous}`;
+}
+
+/**
+ * MRP-tabellen for én vare (FR-15, UX-DR10): overskrift, seks rader per uke med «Før u1»
+ * først, og merknaden om behov i uke 1 fra forfalte forslag hos foreldrene (R11). Cellene i
+ * `changedCells` markeres (FR-17, UX-DR11), og avkrysningsboksen «Vis verdier fra forrige
+ * kjøring» vises bare når varen har endrede celler (vedtak 3 i story 5.3). Tilstanden til
+ * boksen eies av siden, så den står ved varebytte (vedtak 2).
+ */
+export function MrpItemTable({
+  id,
+  item,
+  changedCells = [],
+  showPrevious = false,
+  onShowPreviousChange,
+}: {
+  id: string;
+  item: ItemResult;
+  changedCells?: ChangedCell[];
+  showPrevious?: boolean;
+  onShowPreviousChange?: (show: boolean) => void;
+}) {
+  const rows = tableRows(item, changedCells);
   const count = weekCount(item);
   const note = pastDueNote(item);
   const headingId = useId();
+  const hasChanges = changedCells.length > 0;
 
   return (
     <section className="mrp-item" aria-labelledby={headingId}>
@@ -28,6 +78,17 @@ export function MrpItemTable({ id, item }: { id: string; item: ItemResult }) {
         </h2>
         <p className="mrp-item__summary">{itemSummary(item)}</p>
       </div>
+
+      {hasChanges && (
+        <label className="checkbox mrp-item__previous-toggle">
+          <input
+            type="checkbox"
+            checked={showPrevious}
+            onChange={(event) => onShowPreviousChange?.(event.target.checked)}
+          />
+          Vis verdier fra forrige kjøring
+        </label>
+      )}
 
       {/* biome-ignore lint/a11y/useSemanticElements: rulleområdet er en navngitt region rundt tabellen, ikke en egen seksjon. */}
       <div
@@ -57,13 +118,33 @@ export function MrpItemTable({ id, item }: { id: string; item: ItemResult }) {
             {rows.map((row) => (
               <tr key={row.label}>
                 <th scope="row">{row.label}</th>
-                <td className="numeric mrp-table__before">{row.before}</td>
-                {Array.from({ length: count }, (_, index) => (
-                  // biome-ignore lint/suspicious/noArrayIndexKey: kolonnene er ukene, og indeksen er uka.
-                  <td key={index} className="numeric">
-                    {row.cells[index] ?? ""}
-                  </td>
-                ))}
+                <td
+                  className="numeric mrp-table__before"
+                  title={previousTitle(row.previousBefore)}
+                >
+                  <CellContent
+                    text={row.before}
+                    previous={row.previousBefore}
+                    showPrevious={showPrevious}
+                  />
+                </td>
+                {Array.from({ length: count }, (_, index) => {
+                  const previous = row.previous[index] ?? null;
+                  return (
+                    <td
+                      // biome-ignore lint/suspicious/noArrayIndexKey: kolonnene er ukene, og indeksen er uka.
+                      key={index}
+                      className="numeric"
+                      title={previousTitle(previous)}
+                    >
+                      <CellContent
+                        text={row.cells[index] ?? ""}
+                        previous={previous}
+                        showPrevious={showPrevious}
+                      />
+                    </td>
+                  );
+                })}
               </tr>
             ))}
           </tbody>
