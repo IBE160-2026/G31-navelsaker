@@ -663,6 +663,12 @@ describe("FR-17, UX-DR11: endrede celler på /mrp/:vare", () => {
     }
     expect(changedCells("GIR-220")).toContain(cell("GIR-220", 3, 8));
     expect(changedCells("GIR-220")).toContain(cell("GIR-220", 4, 8));
+    const box = showPreviousBox();
+    if (!box) throw new Error("avkrysningsboksen mangler");
+    fireEvent.click(box);
+    expect(visibleText(onHandBefore)).toBe("0 ← 1");
+    expect(visibleText(releasesBefore)).toBe("1 (u0) ← 0");
+    fireEvent.click(box);
     for (const id of ["PLT-900", "MOT-210", "RBE-000"]) {
       await selectItem(id);
       expect(changedCells(id)).toEqual([]);

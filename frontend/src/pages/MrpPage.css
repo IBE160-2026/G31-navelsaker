@@ -129,23 +129,6 @@
   color: var(--color-text-muted);
 }
 
-/* Avkrysningsboks (checkbox i DESIGN.md): native, avkrysning i aksentfargen. */
-.checkbox {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 24px;
-  cursor: pointer;
-}
-
-.checkbox input {
-  width: 16px;
-  height: 16px;
-  margin: 0;
-  accent-color: var(--color-accent);
-  cursor: pointer;
-}
-
 .mrp-item__previous-toggle {
   margin-bottom: var(--space-2);
 }

@@ -55,14 +55,14 @@ export function MrpItemTable({
   id,
   item,
   changedCells = [],
-  showPrevious = false,
+  showPrevious,
   onShowPreviousChange,
 }: {
   id: string;
   item: ItemResult;
   changedCells?: ChangedCell[];
-  showPrevious?: boolean;
-  onShowPreviousChange?: (show: boolean) => void;
+  showPrevious: boolean;
+  onShowPreviousChange: (show: boolean) => void;
 }) {
   const rows = tableRows(item, changedCells);
   const count = weekCount(item);
@@ -84,7 +84,7 @@ export function MrpItemTable({
           <input
             type="checkbox"
             checked={showPrevious}
-            onChange={(event) => onShowPreviousChange?.(event.target.checked)}
+            onChange={(event) => onShowPreviousChange(event.target.checked)}
           />
           Vis verdier fra forrige kjøring
         </label>

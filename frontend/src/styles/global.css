@@ -265,6 +265,23 @@ a {
   color: var(--color-text);
 }
 
+/* Avkrysningsboks (checkbox i DESIGN.md): native, avkrysning i aksentfargen. */
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 24px;
+  cursor: pointer;
+}
+
+.checkbox input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+
 /* visually-hidden: bare for skjermleser. */
 .visually-hidden {
   position: absolute;
