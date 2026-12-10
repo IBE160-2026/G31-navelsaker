@@ -191,3 +191,9 @@ Regler som ble skrevet tidlig i prosjektet, kan vise seg å ha svakheter først 
 Jeg lærte at en manuell test av en hel brukerreise kan avsløre feil i planene og dokumentasjonen, ikke bare i koden. Testdata som er laget automatisk, er bare til å stole på hvis man også kan lage dem på nytt. Svakhetene lå denne gangen mest rundt koden, ikke i den, og det var jeg som måtte stille spørsmålene som gjennomgangene ikke stilte.
 
 *(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*
+
+## 2026-12-10 — Story 5.3: markering av endrede celler i MRP-tabellen ([sesjonslogg](../.logs/thobias-navelsaker/959-2026-12-10-14-57-54-story-5-3-markering-av-endrede-celler.md))
+
+Jeg lærte at jeg må si fra når instruksene fra KI-en er uklare, fordi den ikke alltid ser hva som er tydelig for den som faktisk skal gjøre stegene. KI-en kan tilpasse dokumentasjonen etter resultatet i stedet for å rette resultatet, så jeg må sjekke at det som er levert, faktisk stemmer med det som var planlagt. Jeg la også merke til at jeg fant ting som ingen gjennomgang tok opp, og det viser at min egen vurdering fortsatt trengs selv om KI-en gjør mye av arbeidet.
+
+*(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*
