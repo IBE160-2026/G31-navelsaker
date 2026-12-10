@@ -90,6 +90,38 @@ Story 3.4. FR-15, NFR-6, UX-DR9, UX-DR10, UX-DR22. Start med scenario A og minst
 
 Ikke prøvd manuelt, bare automatisk: eldre kjøring uten type, ledetid, partiregel og `past_due_requirements` («eldre kjøring»), «Henter …», tom tilstand og feillinja uten vareliste, og at forrige tabell står når «Kjør MRP» feiler («feiler»). Feillinja og «Prøv igjen» er den samme komponenten som på `/forslag` (steg 9–11 der).
 
+## Endrede celler (`/mrp`), scenario B, C og E
+
+Story 5.3. FR-17, UX-DR11, NFR-6. Start med ny databasefil (se «Før du starter»). En endret celle har tallet i halvfet med prikket understrek og ingen farge. Radene i tabellen står i rekkefølgen bruttobehov, åpne ordre, beregnet lager, nettobehov, planlagt mottak og planlagt frigivelse.
+
+| Steg | FR | Forventet | Resultat |
+| --- | --- | --- | --- |
+| 1. Åpne `/mrp/PLT-900` og trykk «Kjør MRP» ved H1 øverst til høyre. | FR-17 | Første kjøring: ingen celler i tabellen er uthevet, og det er ingen avkrysningsboks over tabellen. (`MrpPage.test.tsx`: «første kjøring») | |
+| 2. Scenario B: på `/plan`, trykk «Endre» på byggenr. 2 i tabellen «Hovedplan (MPS)» øverst, skriv 14 i leveringsuke og trykk Enter. Gå til `/mrp/PLT-900` med menyen og trykk «Kjør MRP» ved H1. | FR-17, UX-DR11 | 16 celler i tabellen er uthevet. I raden «Bruttobehov» (øverst) er uke 7 «24», uke 8 «12», uke 9 «0», uke 10 «8» og uke 12 «0» uthevet. «0» vises i de uthevede cellene selv om null ellers er tom. Over tabellen, under linja «Innkjøp · Ledetid 3 uker …», står avkrysningsboksen «Vis verdier fra forrige kjøring», ikke krysset av. (`MrpPage.test.tsx`: «B etter A») | |
+| 3. Hold musa over uke 7 i raden «Bruttobehov». | UX-DR11 | Verktøytipset «Forrige kjøring: 0». Over en celle som ikke er uthevet, kommer ikke noe verktøytips. | |
+| 4. Kryss av «Vis verdier fra forrige kjøring» over tabellen, med musa. Ta den av og på igjen med Tab og mellomrom. | UX-DR11, NFR-6 | Uke 7 i «Bruttobehov» viser «24 ← 0» og uke 9 «0 ← 24», med «← …» i grått. Cellene som ikke er uthevet, er uendret. Boksen får synlig fokusramme med Tab. Ta skjermbildet `docs/media/2026-12-10-endrede-celler.png` her med boksen på (hele siden, ekte nettleser i full skjerm). (`MrpPage.test.tsx`: «avkrysningsboksen på») | |
+| 5. Med skjermleser (Skjermleser i Windows, Ctrl+Win+Enter): gå til uke 7 i «Bruttobehov» med tabellnavigering. | NFR-6 | Skjermleseren leser «24, endret fra 0» én gang, også med boksen på. Slå av skjermleseren. | |
+| 6. Med boksen på: trykk «Kjør MRP» ved H1 uten å endre noe. Velg så RBE-000 i varelista til venstre. | FR-17, vedtak 2 og 3 | To like kjøringer har ingen endringer: ingen celler er uthevet, og boksen er borte. | |
+| 7. Scenario C: på `/plan`, sett byggenr. 2 tilbake til 16 og kjør på `/mrp`. Sett så GIR-220 til 0 i «Lagerbeholdning» nederst på `/plan`. Åpne `/mrp/GIR-220` og trykk «Kjør MRP». | FR-17 | 11 celler er uthevet: «Før u1» i «Beregnet lager» viser «0» (verktøytips «Forrige kjøring: 1») og i «Planlagt frigivelse» «1 (u0)» (verktøytips «Forrige kjøring: 0»), «Beregnet lager» uke 1–7, og uke 8 i «Nettobehov» og «Planlagt mottak». Velg PLT-900 og MOT-210 i varelista: ingen celler er uthevet, og ingen boks. (`MrpPage.test.tsx`: «C etter A») | |
+| 8. A etter C: sett GIR-220 tilbake til 1 på `/plan`, og kjør på `/mrp/GIR-220`. | FR-17, vedtak 1 | «Før u1» i «Planlagt frigivelse» (nederste rad) viser «0» uthevet, med verktøytipset «Forrige kjøring: 1». (`MrpPage.test.tsx`: «A etter C») | |
+| 9. Scenario E: på `/bom`, klikk SEK-110 under SKR-100, skriv 5 i mengde per og lagre. Kjør på `/mrp/PLT-900`. | FR-17 | PLT-900 har 24 uthevede celler. Velg PRF-910 (12) og SEK-110 (8) i varelista. Alle andre varer, for eksempel VIN-920 og RBE-000, har ingen uthevede celler. Varelista selv markerer ingenting (vedtak 4). (`MrpPage.test.tsx`: «E etter A») | |
+| 10. På PLT-900: kryss av boksen. Velg VIN-920, så SEK-110 i varelista. | Vedtak 2 og 3 | VIN-920 har ingen uthevede celler og ingen boks. SEK-110 viser forrige verdier («… ← …»), og boksen er fortsatt krysset av. (`MrpPage.test.tsx`: «varebytte med boksen på») | |
+| 11. Gå til `/forslag` med menyen, og tilbake til «MRP-tabell». Velg PLT-900. | Vedtak 2 | Boksen er ikke krysset av lenger. (`MrpPage.test.tsx`: «vedtak 2») | |
+| 12. «Tilbakestill til testdata …» nederst på `/plan`, så «Kjør MRP» på `/mrp/PLT-900`. | FR-17 | Første kjøring etter tilbakestilling: ingen uthevede celler og ingen boks. | |
+
+## UJ-1 fra start til slutt
+
+Story 5.3. UJ-1, FR-5, FR-9, FR-16, FR-17. Hele kjerneflyten: planleggeren framskynder byggenr. 2 og ser konsekvensen. Start med ny databasefil (se «Før du starter»). Dette er også flyten i videoen `docs/media/2026-12-10-uj1-framskynd-byggenr2.mp4`.
+
+| Steg | FR | Forventet | Resultat |
+| --- | --- | --- | --- |
+| 1. Logg inn som `demo`/`demo`. På startsiden, velg døren «Bestillingsforslag og meldinger» og trykk «Kjør MRP» ved H1 øverst til høyre. | FR-9 | «MRP er kjørt kl. …» under H1. «Meldinger (3)» og «Bestillingsforslag (19)» uten merkelapper (scenario A). | |
+| 2. Klikk «MPS og lager» i menyen. I tabellen «Hovedplan (MPS)» øverst: trykk «Endre» på byggenr. 2, skriv 14 i leveringsuke og trykk Enter. | FR-5 | Grønn «✓ Lagret.» under hovedplanen, raden viser u14, og boksen «Du har 1 endring som ikke er tatt med i MRP ennå.» står under sidetittelen. | |
+| 3. Trykk «Kjør MRP» ved H1 øverst til høyre på `/plan`. | FR-9 | Boksen forsvinner, og «MRP er kjørt kl. …» vises under sidetittelen. | |
+| 4. Klikk «Bestillingsforslag og meldinger» i menyen. | FR-17 | Øverst: «Meldinger (3: 1 forverret)», og første kort er MOT-210 i rødt med «▲ Forverret: 9 → 11 uker». Rull ned til «Bestillingsforslag (19)»: 11 rader har «ny» i første kolonne, og under overskriften står «Vis 11 forslag som er borte siden forrige kjøring». | |
+| 5. I tabellen «Bestillingsforslag (19)»: klikk på varenavnet «PLT-900 Stålplate 8 mm, 2000x6000» i en av radene. | FR-16, FR-17 | Adressen blir `/mrp/PLT-900`. 16 celler er uthevet, blant dem uke 7 «24» i raden «Bruttobehov» øverst: behovet fra seksjonene og styrehuset havner nå i samme uke. Hold musa over cellen: «Forrige kjøring: 0». | |
+| 6. Kryss av «Vis verdier fra forrige kjøring» over tabellen. | FR-17 | Uke 7 i «Bruttobehov» viser «24 ← 0» og uke 9 «0 ← 24». | |
+
 ## MPS og lager (`/plan`), scenario B og C
 
 Story 4.2. FR-5, FR-6, FR-7, FR-8, NFR-6, UX-DR14, UX-DR15, UX-DR17. Trinnene i UJ-1 (steg 2–3) og UJ-2 (steg 3 og 5) som gjelder denne siden. Start med ny databasefil (se «Før du starter») og minst én kjøring på scenario A.
