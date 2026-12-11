@@ -7,14 +7,18 @@ import { downloadCsv } from "./download";
 export function DownloadCsvButton({
   fileName,
   csv,
+  describedBy,
 }: {
   fileName: string;
   csv: () => string;
+  /** Id-en til overskriften, så skjermleseren hører hva som lastes ned. */
+  describedBy: string;
 }) {
   return (
     <button
       type="button"
       className="button-secondary"
+      aria-describedby={describedBy}
       onClick={() => downloadCsv(fileName, csv())}
     >
       Last ned som CSV

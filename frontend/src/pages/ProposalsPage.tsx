@@ -93,6 +93,7 @@ function ProposalsSection({
           <DownloadCsvButton
             fileName={proposalsFileName(createdAt)}
             csv={() => proposalsCsv(current)}
+            describedBy="proposals-heading"
           />
         )}
       </div>

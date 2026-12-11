@@ -12,6 +12,7 @@ export function downloadCsv(fileName: string, text: string): void {
   document.body.append(link);
   link.click();
   link.remove();
-  // Etter klikket, ikke i samme øyeblikk: enkelte nettlesere avbryter ellers nedlastingen.
-  setTimeout(() => URL.revokeObjectURL(url), 0);
+  // Et sekund etter klikket: enkelte nettlesere avbryter nedlastingen hvis adressen frigis
+  // før den har startet.
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

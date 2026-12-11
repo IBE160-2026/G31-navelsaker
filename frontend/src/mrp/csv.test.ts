@@ -100,9 +100,35 @@ describe("FR-19: bestillingsforslag, scenario A", () => {
     expect(rows.filter((row) => row.status === "removed")).toHaveLength(11);
     const current = rows.filter((row) => row.status !== "removed");
     const file = lines(proposalsCsv(current));
-    expect(file).toHaveLength(20);
-    expect(file.flat()).not.toContain("borte");
-    expect(file.flat()).not.toContain("ny");
+    expect(file.every((line) => line.length === 7)).toBe(true);
+    // Radene er nøyaktig forslagene i fasitens B (vare, antall, frigivelse, mottak).
+    const key = (parts: (string | number)[]) => parts.join("|");
+    const fasitB = Object.entries(expected.scenarios.B.items)
+      .flatMap(([id, item]) =>
+        item.planned_orders.map((order) =>
+          key([id, order.quantity, order.release_week, order.receipt_week]),
+        ),
+      )
+      .sort();
+    expect(
+      file
+        .slice(1)
+        .map((line) => key([line[0], line[3], line[4], line[5]]))
+        .sort(),
+    ).toEqual(fasitB);
+    expect(fasitB).toHaveLength(19);
+  });
+
+  it("antallene summerer til det samme som fasitens forslag i A (testplanen, steg 5)", () => {
+    const file = lines(proposalsCsv(proposalRows(scenarioAResult())));
+    const sum = file
+      .slice(1)
+      .reduce((total, line) => total + Number(line[3]), 0);
+    const fasitSum = Object.values(A)
+      .flatMap((item) => item.planned_orders)
+      .reduce((total, order) => total + order.quantity, 0);
+    expect(sum).toBe(fasitSum);
+    expect(sum).toBe(106);
   });
 
   it('tegn i navn: ; og " gir felt i anførselstegn, og alle rader har like mange felt', () => {

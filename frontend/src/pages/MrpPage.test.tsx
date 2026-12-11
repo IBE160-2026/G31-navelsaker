@@ -887,9 +887,10 @@ describe("FR-19: «Last ned som CSV» på /mrp/:vare", () => {
     const run = scenarioARun(1, CREATED);
     stubApi({ [LATEST]: () => json(200, run) });
     renderAt("/mrp/PLT-900");
-    await screen.findByRole("heading", { name: /^PLT-900 / });
+    const heading = await screen.findByRole("heading", { name: /^PLT-900 / });
 
     const button = downloadButton();
+    expect(button?.getAttribute("aria-describedby")).toBe(heading.id);
     expect(button?.className).toBe("button-secondary");
     expect(button?.getAttribute("tabindex")).toBeNull();
     expect(button?.closest(".mrp-item__header")).not.toBeNull();
@@ -897,6 +898,7 @@ describe("FR-19: «Last ned som CSV» på /mrp/:vare", () => {
     expect(document.activeElement).toBe(button);
 
     fireEvent.click(button as HTMLButtonElement);
+    expect(downloadCsv).toHaveBeenCalledTimes(1);
     expect(downloadCsv).toHaveBeenCalledWith(
       "mrp-tabell-PLT-900-2026-12-11-1042.csv",
       csv.mrpTableCsv(run.result.items["PLT-900"]),

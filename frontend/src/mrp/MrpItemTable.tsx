@@ -88,6 +88,7 @@ export function MrpItemTable({
         <DownloadCsvButton
           fileName={mrpTableFileName(id, createdAt)}
           csv={() => mrpTableCsv(item)}
+          describedBy={headingId}
         />
       </div>
 

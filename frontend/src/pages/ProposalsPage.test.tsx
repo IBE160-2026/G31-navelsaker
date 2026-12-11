@@ -1071,10 +1071,12 @@ describe("FR-19: «Last ned som CSV» på /forslag", () => {
     expect(button?.className).toBe("button-secondary");
     expect(button?.getAttribute("tabindex")).toBeNull();
     expect(button?.closest(".proposals__header")).not.toBeNull();
+    expect(button?.getAttribute("aria-describedby")).toBe("proposals-heading");
     button?.focus();
     expect(document.activeElement).toBe(button);
 
     fireEvent.click(button as HTMLButtonElement);
+    expect(downloadCsv).toHaveBeenCalledTimes(1);
     expect(downloadCsv).toHaveBeenCalledWith(
       proposalsFileName(CREATED),
       proposalsCsv(proposalRows(run.result)),
@@ -1099,6 +1101,7 @@ describe("FR-19: «Last ned som CSV» på /forslag", () => {
       (row) => row.status !== "removed",
     );
     expect(current).toHaveLength(19);
+    expect(downloadCsv).toHaveBeenCalledTimes(1);
     expect(downloadCsv).toHaveBeenCalledWith(
       proposalsFileName(CREATED),
       proposalsCsv(current),
