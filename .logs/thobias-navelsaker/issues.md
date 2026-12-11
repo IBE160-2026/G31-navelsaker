@@ -110,3 +110,4 @@
 - [ ] 2026-12-11 [nettversjon-render](956-2026-12-11-09-43-15-nettversjon-render.md) — story 6.2 «Appen på nett»: spec og bygging etter AD-12 (statisk servering, RBE_HTTPS_ONLY, Dockerfile, render.yaml, tester, testplan)
 - [ ] 2026-12-11 [nettversjon-render](956-2026-12-11-09-43-15-nettversjon-render.md) — Thobias lager Render-konto og kobler den til GitHub-repoet når 6.2 er klar for utrulling
 - [ ] 2026-12-11 [nettversjon-render](956-2026-12-11-09-43-15-nettversjon-render.md) — specen for 6.3 (README) tar med nettversjonen og URL-en fra 6.2
+- [ ] 2026-12-11 [nettversjon-render](956-2026-12-11-09-43-15-nettversjon-render.md) — specen for 6.2: test at den statiske ruten ikke fanger /api/…, og at render.yaml setter RBE_HTTPS_ONLY=true (funn 1 og 5 fra gjennomgangen av PR #39)
