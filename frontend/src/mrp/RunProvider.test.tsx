@@ -226,6 +226,33 @@ describe("Vedtak 1: bekreftelsen og feillinja fjernes ved ny adresse", () => {
     expect(screen.queryByText(CONFIRMATION)).toBeNull();
   });
 
+  it("tiltak 23 R6: står ved klikk på lenken til siden brukeren står på", async () => {
+    stubApi({
+      [LATEST]: () => json(200, scenarioARun(1)),
+      [RUNS]: () => json(201, scenarioARun(2)),
+    });
+    renderApp("/forslag");
+    await screen.findByRole("heading", { name: /^Meldinger/ });
+    fireEvent.click(runButton());
+    await screen.findByText(CONFIRMATION);
+
+    go("Til forslag");
+    expect(screen.getByText(CONFIRMATION)).toBeTruthy();
+  });
+
+  it("tiltak 23 R6: står etter videresendingen fra /mrp/ med skråstrek til første vare", async () => {
+    stubApi({
+      [LATEST]: () => json(200, null),
+      [RUNS]: () => json(201, scenarioARun(1)),
+    });
+    renderApp("/mrp/");
+    await screen.findByText(/Ingen MRP-kjøring ennå\./);
+    fireEvent.click(runButton());
+
+    await screen.findByRole("region", { name: "MRP-tabell for RBE-000" });
+    expect(await screen.findByText(CONFIRMATION)).toBeTruthy();
+  });
+
   it("feillinja fjernes ved bytte til en annen side", async () => {
     stubApi({
       [LATEST]: () => json(200, scenarioARun(1)),
