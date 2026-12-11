@@ -179,6 +179,31 @@ describe("Tiltak 16: kjørestatusen over rutene", () => {
   });
 });
 
+describe("Tiltak 23 R1: ingen gammel kjøring når hentingen ved sidebesøk feiler", () => {
+  it("bare feillinja med «Prøv igjen», og «Prøv igjen» viser kjøringen fra svaret", async () => {
+    let fails = false;
+    stubApi({
+      [LATEST]: () =>
+        fails ? new Response("", { status: 502 }) : json(200, scenarioARun(1)),
+    });
+    renderApp("/forslag");
+    await screen.findByRole("heading", { name: /^Meldinger/ });
+    expect(screen.getByText(/^Siste kjøring:/)).toBeTruthy();
+
+    fails = true;
+    go("Til RBE-000");
+    await screen.findByText(SERVER_ERROR_TEXT);
+    expect(screen.queryByRole("region", { name: /^MRP-tabell/ })).toBeNull();
+    expect(screen.queryByText(/^Siste kjøring:/)).toBeNull();
+    expect(screen.queryByText("Henter …")).toBeNull();
+
+    fails = false;
+    fireEvent.click(screen.getByRole("button", { name: "Prøv igjen" }));
+    await screen.findByRole("region", { name: "MRP-tabell for RBE-000" });
+    expect(screen.queryByText(SERVER_ERROR_TEXT)).toBeNull();
+  });
+});
+
 describe("Vedtak 1: bekreftelsen og feillinja fjernes ved ny adresse", () => {
   it("fjernes ved bytte til en annen side og til en annen vare på /mrp", async () => {
     stubApi({
