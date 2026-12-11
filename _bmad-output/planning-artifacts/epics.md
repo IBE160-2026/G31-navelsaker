@@ -51,6 +51,7 @@ Dette dokumentet bryter kravene i PRD-en, arkitekturen og UX-spinene ned i epics
 - **NFR-5** Ugyldig input, gjentatte kjøringer og tilbakestilling midt i bruk gir ikke krasj eller inkonsistente data.
 - **NFR-6** Lesbar kontrast, kan brukes med tastatur, etiketter på alle skjemafelt, norsk UI, beregnet på PC.
 - **NFR-7** Stories og automatiske tester viser til FR-nummer, og beregningstestene viser til scenario i fasiten.
+- **NFR-8** Tilgjengelig på nett med HTTPS uten installasjon, bygd fra `main`. Dataene nullstilles ved omstart. Lokal kjøring (NFR-1) er fortsatt veien for testene. *(Lagt til 2026-12-11.)*
 
 ### Suksessmål som binder stories
 
@@ -74,6 +75,7 @@ Dette dokumentet bryter kravene i PRD-en, arkitekturen og UX-spinene ned i epics
 - **AD-9** Konfigurasjon med `pydantic-settings` og prefikset `RBE_`. `backend/.env.example` lister variablene. Mangler sesjonsnøkkel, lages en tilfeldig med advarsel. Ingen annen kode leser `os.environ`.
 - **AD-10** `uv run python -m pytest` i `backend/` kjører alle backendtester. Fasittestene er parametrisert over scenario × vare × felt, og test-id-en oppgir scenario og FR. Integrasjonstester bruker `TestClient` og en midlertidig SQLite-fil.
 - **AD-11** Forutsetninger: uv og Node 26 LTS. Backend med `uv run python -m fastapi dev src/rbe/main.py`, frontend med `npm run dev`, og Vite-proxy for `/api`. Ingen Docker. Kommandoene bruker `python -m`-formen fordi den virker også der Windows sperrer konsollskriptene uv lager (os error 5), presisert i story 1.7 og i retrospektiven av epic 1.
+- **AD-12** Én webtjeneste på Render (gratisplan) fra `Dockerfile` og `render.yaml`, utrullet fra `main`. FastAPI serverer `frontend/dist` utenfor `/api/` med `index.html` som reserve. SQLite tømmes ved omstart. `RBE_HTTPS_ONLY=true` på nett. Demo/demo også på nett.
 - **Konvensjoner:** engelske navn i kode etter fasitens feltnavn, norsk UI-tekst. Meldingsteksten lages i frontend. REST under `/api` med ressurser i flertall og bindestrek. `created_at` i UTC, vist i lokal tid. `logging`, ikke `print`. Ruff og Biome.
 - **Stack:** versjonene i arkitekturens Stack-tabell (Python 3.14, FastAPI 0.165.0, SQLAlchemy 2.1.9, React 19.3.1, Vite 8.3.8, React Router 8.5.2, Biome 2.6.8, @fontsource/manrope 5.3.0 osv.).
 
@@ -133,7 +135,7 @@ Dette dokumentet bryter kravene i PRD-en, arkitekturen og UX-spinene ned i epics
 | FR-18 | 4 | Justere mengde per, ledetid og partiregel |
 | FR-19 | 7 | Eksport til CSV |
 
-NFR-1 og SM-3: epic 1 (README v1) og 6 (prøvd på ren maskin). NFR-2: epic 1. NFR-3, SM-1 og SM-C2: epic 2. NFR-4: epic 3. NFR-5: epic 3 og 4. NFR-6: alle stories med skjermbilder. NFR-7 og SM-4: alle stories, sjekket i epic 6. SM-2: testplanen opprettes i epic 3, utvides i 4 og 5 og gjennomføres i 6.
+NFR-1 og SM-3: epic 1 (README v1) og 6 (prøvd på ren maskin). NFR-2: epic 1. NFR-3, SM-1 og SM-C2: epic 2. NFR-4: epic 3. NFR-5: epic 3 og 4. NFR-6: alle stories med skjermbilder. NFR-7 og SM-4: alle stories, sjekket i epic 6. NFR-8: epic 6 (story 6.2). SM-2: testplanen opprettes i epic 3, utvides i 4 og 5 og gjennomføres i 6.
 
 ## Epic-liste
 
@@ -164,8 +166,8 @@ Etter en ny kjøring ser planleggeren nye og fjernede bestillingsforslag, forver
 
 ### Epic 6: Klar for sensor
 
-Den manuelle testplanen er gjennomført og dokumentert, sporbarheten fra FR til story til test er sjekket, README er prøvd på en ren maskin, og skjermbilder og demovideo er oppdatert.
-**FR:** ingen nye. **Også:** SM-2, SM-3, SM-4, NFR-1, NFR-7.
+Den manuelle testplanen er gjennomført og dokumentert, sporbarheten fra FR til story til test er sjekket, README er prøvd på en ren maskin, appen er tilgjengelig på nett, og skjermbilder og demovideo er oppdatert.
+**FR:** ingen nye. **Også:** SM-2, SM-3, SM-4, NFR-1, NFR-7, NFR-8, AD-12.
 
 ### Epic 7: Ta resultatet med ut av appen
 
@@ -884,7 +886,7 @@ slik at jeg kan følge forplantningen gjennom strukturen.
 
 ## Epic 6: Klar for sensor
 
-Den manuelle testplanen er gjennomført og dokumentert, sporbarheten er sjekket, README er prøvd på en ren maskin, og skjermbilder og demovideo er oppdatert.
+Den manuelle testplanen er gjennomført og dokumentert, sporbarheten er sjekket, README er prøvd på en ren maskin, appen er tilgjengelig på nett, og skjermbilder og demovideo er oppdatert.
 
 ### Story 6.1: Gjennomføre testplanen og sjekke sporbarheten
 
@@ -910,7 +912,37 @@ slik at jeg kan etterprøve kvaliteten.
 **Så** finnes hver testfil og hvert steg i testplanen som tabellen viser til, og hver FR-1–FR-19 har minst én story og én test (SM-4). FR-19 tas bare med hvis story 7.1 er flettet
 **Og** den oppdaterte tabellen ligger i `docs/sporbarhet.md`, med lenke fra README
 
-### Story 6.2: README for sensor, prøvd på ren maskin
+### Story 6.2: Appen på nett
+
+Som sensor
+vil jeg kunne åpne appen på en URL uten å installere noe,
+slik at jeg kan prøve den før eller i stedet for å kjøre den lokalt.
+
+**Krav:** NFR-8, FR-1, FR-2, AD-8, AD-12. **Tester:** `tests/api/test_routes_require_login.py` (utvidet), `tests/api/test_frontend_static.py` (ny), egne steg i `docs/testplan.md`. **Media:** skjermbilde av innloggingssiden på nett-URL-en.
+
+*(Lagt til 2026-12-11 etter [endringsforslaget](sprint-change-proposal-2026-12-11.md). README-storyen ble flyttet fra 6.2 til 6.3, så README skrives etter at URL-en finnes.)*
+
+**Akseptansekriterier:**
+
+**Gitt** en bygd `frontend/dist`
+**Når** appen får `GET /`, `GET /mrp/MOT-210` og `GET /assets/<fil>`
+**Så** gir de to første `index.html` og den siste fila, uten innlogging
+**Og** `GET /api/finnes-ikke` gir 404 som JSON, og alle andre ruter under `/api/` krever fortsatt innlogging (AD-8)
+
+**Gitt** at `frontend/dist` mangler
+**Når** appen startes og testene kjøres
+**Så** starter den som før, og alle tester består
+
+**Gitt** `RBE_HTTPS_ONLY=true`
+**Når** innloggingen lykkes
+**Så** har `rbe_session` flagget `Secure`, og uten variabelen har den det ikke
+
+**Gitt** `Dockerfile` og `render.yaml` på `main`
+**Når** Render bygger og starter tjenesten
+**Så** svarer `/api/health` på nett-URL-en, Thobias logger inn med demo/demo, kjører MRP og tilbakestiller, og resultatet står i testplanen med URL og dato
+**Og** README har en del «Prøv på nett» med URL-en, at dataene nullstilles, at første besøk kan ta opptil et minutt, og at alle kan endre dataene
+
+### Story 6.3: README for sensor, prøvd på ren maskin
 
 Som sensor
 vil jeg få appen og testene til å kjøre bare ved å følge README,
@@ -922,7 +954,7 @@ slik at jeg kan vurdere appen selv om jeg ikke kjenner prosjektet.
 
 **Gitt** README
 **Når** sensor leser den
-**Så** beskriver den appen med skjermbilder, forutsetninger og versjoner, oppstart, demobrukeren, tester, testplanen, sporbarheten, AI-loggen, mappestrukturen, avgrensningen av v1 og bildekrediteringen
+**Så** beskriver den appen med skjermbilder, forutsetninger og versjoner, oppstart, demobrukeren, nettversjonen (6.2), tester, testplanen, sporbarheten, AI-loggen, mappestrukturen, avgrensningen av v1 og bildekrediteringen
 
 **Gitt** en maskin eller Windows-bruker uten prosjektet installert, med bare uv og Node 26 LTS
 **Når** en person følger README fra kloning til innlogging og grønne tester
@@ -992,7 +1024,7 @@ slik at jeg kan sende dem videre til innkjøp eller regne videre på dem.
 
 Alle FR har minst én story og minst én test. FR-15 og FR-16 har bare manuelle tester, fordi frontendtester er utsatt i arkitekturen. SM-4 godtar det.
 
-**Plassering av de enkelte testene og dokumentene:** skalatesten (NFR-3) ligger i story 2.5, importtesten (AD-1) i 1.2 og rutetesten (AD-8) i 1.4. Sammenligningen av kjøringer (FR-17, AD-6) ligger i 5.1. Den manuelle testplanen (SM-2) opprettes i 3.2 og gjennomføres i 6.1. README (SM-3) skrives i 1.7 og ferdigstilles i 6.2.
+**Plassering av de enkelte testene og dokumentene:** skalatesten (NFR-3) ligger i story 2.5, importtesten (AD-1) i 1.2 og rutetesten (AD-8) i 1.4. Sammenligningen av kjøringer (FR-17, AD-6) ligger i 5.1. Den manuelle testplanen (SM-2) opprettes i 3.2 og gjennomføres i 6.1. README (SM-3) skrives i 1.7 og ferdigstilles i 6.3.
 
 ## Skjermbilder og video
 
@@ -1007,5 +1039,6 @@ Alle FR har minst én story og minst én test. FR-15 og FR-16 har bare manuelle 
 | 4.5 | BOM-tre med redigeringspanel | – |
 | 5.2 | Endringer i forslag og meldinger etter scenario B | UJ-2 fra start til slutt |
 | 5.3 | Endrede celler i MRP-tabellen | UJ-1 fra start til slutt |
-| 6.2 | Oppdaterte skjermbilder av alt | Demovideo av hele kjerneflyten |
+| 6.2 | Innloggingsside på nett-URL-en | – |
+| 6.3 | Oppdaterte skjermbilder av alt | Demovideo av hele kjerneflyten |
 | 7.1 | Eksportert fil åpnet i Excel | – |

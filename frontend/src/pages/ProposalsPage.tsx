@@ -124,6 +124,18 @@ function ChangeCell({ status }: { status: ProposalRow["status"] }) {
   );
 }
 
+/**
+ * Frigivelsesuka. Forfalt gir rød merkelapp (UX-DR19), men ikke på et forslag som er borte:
+ * der står «forfalt» som tekst, dempet og gjennomstreket som resten av raden (tiltak 23,
+ * vedtak 2).
+ */
+function ReleaseWeek({ row }: { row: ProposalRow }) {
+  const week = weekLabel(row.releaseWeek);
+  if (!isPastDue(row.releaseWeek)) return week;
+  if (row.status === "removed") return `${week} forfalt`;
+  return <span className="tag tag--danger">{week} forfalt</span>;
+}
+
 function ProposalsTable({ rows }: { rows: ProposalRow[] }) {
   return (
     <table id={TABLE_ID} className="data-table">
@@ -160,13 +172,7 @@ function ProposalsTable({ rows }: { rows: ProposalRow[] }) {
             <td>{sourceLabel(row.source)}</td>
             <td className="numeric">{row.quantity}</td>
             <td>
-              {isPastDue(row.releaseWeek) ? (
-                <span className="tag tag--danger">
-                  {weekLabel(row.releaseWeek)} forfalt
-                </span>
-              ) : (
-                weekLabel(row.releaseWeek)
-              )}
+              <ReleaseWeek row={row} />
             </td>
             <td>{weekLabel(row.receiptWeek)}</td>
           </tr>

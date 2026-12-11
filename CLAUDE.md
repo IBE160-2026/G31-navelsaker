@@ -55,6 +55,10 @@ Innført som tiltak 18 (epic 3) og 22 (epic 4), og gjort til fast regel etter re
 - **Før Thobias skal gjøre stegene i nettleseren,** starter Claude backend og frontend selv, med ny databasefil når testplanen sier det. Stegene står i chatten, med side og plassering på siden for hvert steg.
 - **Etterpå stoppes hele prosesstreet:** stopp oppgavene og se etter lyttere på port 8000 og 5173. Står en prosess igjen, som Vite ofte gjør etter `npm run dev`, stoppes den. Sesjonsloggen sier at portene er ledige.
 
+## Gjennomgang rundt diffen
+
+Innført som tiltak 24 etter retrospektiven av epic 5, der det Thobias fant lå rundt diffen. `bmad-code-review` og `bmad-walkthrough` stiller tre faste spørsmål fra [_bmad/custom/rundt-diffen.md](_bmad/custom/rundt-diffen.md): om testdataene kan lages på nytt fra repoet, om README, PRD, testplan og UX-dokumentene stemmer, og om instruksene til Thobias er til å følge. Overstyringene i [_bmad/custom/bmad-code-review.toml](_bmad/custom/bmad-code-review.toml) og [_bmad/custom/bmad-walkthrough.toml](_bmad/custom/bmad-walkthrough.toml) viser til fila. Kodegjennomgangen fører svarene i triageloggen under «Rundt diffen». Spørsmålene endres i `rundt-diffen.md`, ikke i `.claude/skills/`.
+
 ## Sporbarhet fra krav til kode
 
 - Krav har faste nummer i PRD-en (`_bmad-output/planning-artifacts/prds/`): FR-n, NFR-n, SM-n. Bruk dem.

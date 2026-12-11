@@ -254,6 +254,21 @@ Tiltak 19a, 19b, 19d og 19e. FR-18, FR-3, FR-9, UX-DR16, UX-DR17. Start med ny d
 
 Ikke prøvd manuelt, bare automatisk: at svar i feil rekkefølge forkastes på `/bom` og `/plan` (R4, `BomPage.test.tsx`, `PlanPage.test.tsx`), at et panel fra et gammelt tre ikke sender de gamle varedataene når hentingen etter lagringen har feilet, og 422 med to feltfeil på rotnoden (R12).
 
+## Tiltak 23 fra retrospektiven av epic 5 (`/forslag`, `/plan`, `/mrp`)
+
+R1, R2, R3 og R6. FR-9, FR-16, FR-17, UX-DR19. Start med ny databasefil (se «Før du starter»). Steg 5 stopper og starter backend, så backend må ha en fast `RBE_SESSION_SECRET` (se «Sesjonsnøkkel»). Stegene følger etter hverandre.
+
+| Steg | FR | Forventet | Resultat |
+| --- | --- | --- | --- |
+| 1. Klikk «Bestillingsforslag og meldinger» i menyen øverst, og trykk «Kjør MRP» ved H1 øverst til høyre. | FR-9 | «Meldinger (3)» og «MRP er kjørt kl. HH:MM.» under sidetittelen. | OK 2026-12-11 |
+| 2. Klikk «Bestillingsforslag og meldinger» i menyen øverst igjen, altså lenken til siden du står på. | FR-9, R6 | «MRP er kjørt kl. HH:MM.» står fortsatt under sidetittelen. (`RunProvider.test.tsx`: «tiltak 23 R6: står ved klikk på lenken …») | OK 2026-12-11 |
+| 3. Klikk «MPS og lager» i menyen. Trykk «Endre» på raden «Byggenr. 2» i tabellen «Hovedplan (MPS)», skriv 14 i leveringsuke og trykk Enter. Klikk «Bestillingsforslag og meldinger» i menyen og trykk «Kjør MRP» ved H1. Trykk «Vis 11 forslag som er borte siden forrige kjøring» under overskriften «Bestillingsforslag (19)», og se på de to radene for MOT-210 i kolonnen «Frigivelse». | FR-16, UX-DR19, R2 | Raden med «ny» har rød pille «u−10 forfalt». Raden med «borte» har «u−8 forfalt» som grå, gjennomstreket tekst, uten rød pille (vedtak 2). (`ProposalsPage.test.tsx`: «ny ledetid: …») | OK 2026-12-11 |
+| 4. Klikk «MPS og lager» i menyen. Trykk «Tilbakestill til testdata …» nederst og «Tilbakestill» i dialogen. Trykk «Kjør MRP» ved H1. Trykk «Endre» på «Byggenr. 1» i «Hovedplan (MPS)», skriv 4 i leveringsuke og trykk Enter. Trykk «Kjør MRP» ved H1 igjen. Klikk «Bestillingsforslag og meldinger» i menyen. | FR-17, R3 | Overskriften over meldingskortene er «Meldinger (10: 7 nye, 2 forverret)» (vedtak 3). (`messages.test.ts`: «overskriften: …») | OK 2026-12-11 |
+| 5. Si fra i chatten, så stopper Claude backend. Klikk så «MRP-tabell» i menyen. | FR-9, FR-16, R1 | Bare den røde linjen «Fikk ikke kontakt med serveren. Sjekk at backend kjører, og prøv igjen.» med «Prøv igjen» under sidetittelen. Ingen tabell, ingen vareliste, ingen «Siste kjøring: …» og ingen markerte celler fra kjøringen i steg 4 (vedtak 1). (`RunProvider.test.tsx`: «Tiltak 23 R1 …») | OK 2026-12-11 |
+| 6. Si fra i chatten, så starter Claude backend igjen. Trykk «Prøv igjen» i den røde linjen. | FR-9, R1 | Den røde linjen forsvinner. Tabellen for RBE-000 vises med uthevede celler, og «Siste kjøring: …» står under sidetittelen. | OK 2026-12-11 |
+
+Ikke prøvd manuelt, bare automatisk: at forrige kjøring står mens hentingen pågår (`useLatestRun.test.tsx`), at cellene på `/mrp` følger en ny kjøring, også når den startes på `/forslag` (R4, `MrpPage.test.tsx`), og videresendingen fra `/mrp/` med skråstrek (R6), som bare kan nås ved å skrive adressen, og da lastes appen på nytt.
+
 ## Innlogging (`/logg-inn`)
 
 Story 1.5. FR-1, NFR-6. Punktet fra 1.5 i [utsatt arbeid](../_bmad-output/implementation-artifacts/deferred-work.md).

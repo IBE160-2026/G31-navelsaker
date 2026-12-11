@@ -203,3 +203,13 @@ Jeg lærte at jeg må si fra når instruksene fra KI-en er uklare, fordi den ikk
 Jeg lærte at det jeg skriver i refleksjonsnotatene, kan bli til faste regler for hvordan KI-en skal jobbe, og at det gjør notatene til mer enn en oppsummering. Retrospektiven viste at de viktigste lærdommene handlet om prosessen og ikke om koden, og at gjennomgangene ikke ser det som ligger rundt diffen.
 
 *(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*
+
+## 2026-12-11 — Tiltak 23 og 24 fra retrospektiven av epic 5 ([sesjonslogg](../.logs/thobias-navelsaker/957-2026-12-11-09-23-41-tiltak-23-24-grenser-og-gjennomgang.md))
+
+Spørsmålene med anbefaling gjorde det lett å styre, men jeg må passe på at jeg ikke velger anbefalingen av vane, og jeg vil heller spørre «Hva anbefaler du?» og vurdere svaret. KI-en gjorde feil som den selv rapporterte som gode, blant annet en vaktprøve som bare besto ved et tilfelle, så jeg stoler mindre på dens egne kontroller enn før. Det var andre KI-lag som fanget feilene, ikke jeg, og det er nyttig, men jeg må fortsatt sjekke selv, for eksempel ved å teste i nettleseren og lese det jeg skal godkjenne.
+
+## 2026-12-11 — Endringsforslag: appen på nett via Render ([sesjonslogg](../.logs/thobias-navelsaker/956-2026-12-11-09-43-15-nettversjon-render.md))
+
+Det hjalp å starte med et åpent spørsmål og få en oversikt og en sammenligning av arbeid og kostnad før jeg bestemte noe, og jeg tok valgene selv, også da jeg gikk imot anbefalingen og valgte demo/demo etter å ha fått risikoen lagt fram. KI-en spurte meg når den oppdaget noe som endret planen, som nummerbyttet og ruteregelen, i stedet for å avgjøre det selv. Å endre PRD, arkitektur og epics før noen kode ble skrevet føltes som mye prosess for en liten endring, men det viste hvor mange steder i planene som forutsatte lokal kjøring, og gjør at koden i 6.2 kan spores tilbake til planene.
+
+*(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*

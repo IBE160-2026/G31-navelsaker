@@ -770,6 +770,50 @@ describe("FR-17, UX-DR11: endrede celler på /mrp/:vare", () => {
     expect(changedCells("RBE-000").length).toBeGreaterThan(0);
     expect(showPreviousBox()?.checked).toBe(false);
   });
+
+  it("tiltak 23 R4: cellene følger en ny kjøring med andre endringer (B etter C, så A etter B)", async () => {
+    stubApi({
+      [LATEST]: () => json(200, withChanges(scenarioBRun(2), "C-B")),
+      [RUNS]: () => json(201, withChanges(scenarioARun(3), "B-A")),
+    });
+    renderAt("/mrp/GIR-220");
+    await screen.findByRole("region", { name: "MRP-tabell for GIR-220" });
+    expect(changedCells("GIR-220")).toHaveLength(19);
+    expect(cell("GIR-220", 2, 0).getAttribute("title")).toBe(
+      "Forrige kjøring: 0",
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Kjør MRP" }));
+    await screen.findByText(/^MRP er kjørt kl\. \d\d:\d\d\.$/);
+
+    // B-A har 8 celler for GIR-220, så en celle fra C-B som står igjen, gir flere (funn 3).
+    expect(changedCells("GIR-220")).toHaveLength(8);
+    expect(cell("GIR-220", 2, 0).hasAttribute("title")).toBe(false);
+  });
+
+  it("tiltak 23 R4: kjøring startet på /forslag og besvart på /mrp markerer cellene der", async () => {
+    const created = deferred<Response>();
+    stubApi({
+      [LATEST]: () => json(200, withChanges(scenarioCRun(2), "A-C")),
+      [RUNS]: () => created.promise,
+    });
+    renderAt("/forslag");
+    await screen.findByRole("heading", { name: /^Bestillingsforslag \(/ });
+    fireEvent.click(screen.getByRole("button", { name: "Kjør MRP" }));
+    fireEvent.click(screen.getByRole("link", { name: "Til MRP" }));
+    await screen.findByRole("region", { name: "MRP-tabell for RBE-000" });
+    expect(changedCells("RBE-000")).toEqual([]);
+
+    await act(async () =>
+      created.resolve(json(201, withChanges(scenarioBRun(3), "C-B"))),
+    );
+
+    await waitFor(() => expect(changedCells("RBE-000")).toHaveLength(8));
+    expect(cell("RBE-000", 0, 16).getAttribute("title")).toBe(
+      "Forrige kjøring: 1",
+    );
+    expect(screen.getByText(/^MRP er kjørt kl\. \d\d:\d\d\.$/)).toBeTruthy();
+  });
 });
 
 describe("FR-15, FR-9: ny kjøring", () => {

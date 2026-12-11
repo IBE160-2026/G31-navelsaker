@@ -226,6 +226,7 @@ Planleggeren kan laste ned bestillingsforslagene fra siste kjøring og MRP-tabel
 - **NFR-5 Stabilitet:** ugyldig input, gjentatte kjøringer og tilbakestilling midt i bruk gir ikke krasj eller inkonsistente data.
 - **NFR-6 Tilgjengelighet:** skjermbildene har lesbar kontrast, kan brukes med tastatur og har etiketter på alle skjemafelt. Brukergrensesnittet er på norsk. Skjermbildene er beregnet på PC-skjerm. Mobil er ikke et mål i v1.
 - **NFR-7 Sporbarhet:** stories og automatiske tester viser til FR-nummerene i denne PRD-en, og beregningstestene viser til scenario i fasiten.
+- **NFR-8 Tilgjengelig på nett:** appen kan også brukes på en offentlig URL med HTTPS, uten installasjon. Nettversjonen bygges fra `main`. Dataene nullstilles til scenario A når tjenesten starter på nytt, og første besøk etter en pause kan ta opptil et minutt. Lokal kjøring etter README (NFR-1) er fortsatt veien for testene og SM-3. *(Lagt til 2026-12-11 etter Thobias sitt ønske om en egen URL. Se [endringsforslaget](../../sprint-change-proposal-2026-12-11.md).)*
 
 ## 6. Ikke-mål
 

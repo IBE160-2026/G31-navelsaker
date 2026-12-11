@@ -77,7 +77,8 @@ development_status:
 
   epic-6: backlog
   6-1-gjennomføre-testplanen-og-sjekke-sporbarheten: backlog
-  6-2-readme-for-sensor-prøvd-på-ren-maskin: backlog
+  6-2-appen-på-nett: backlog
+  6-3-readme-for-sensor-prøvd-på-ren-maskin: backlog
   epic-6-retrospective: optional
 
   epic-7: in-progress
@@ -249,7 +250,7 @@ action_items:
       forslag, «nye» i flertall, behold bekreftelsen ved lenke til samme side og /mrp/,
       og tester for at cellene på /mrp følger en ny kjøring (R1–R4, R6)"
     owner: "Claude"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-5-retro-2026-12-10.md"
   - id: "epic-5-retro-item-24-gi-kodegjennomgangen-og-walkthroughen-fa"
     epic: 5
@@ -257,7 +258,7 @@ action_items:
       rundt diffen: kan testdata lages på nytt fra repoet, stemmer README, PRD og
       brukerreisene, og er instruksene til Thobias til å følge (P1)"
     owner: "Claude"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-5-retro-2026-12-10.md"
   - id: "epic-5-retro-item-25-ta-skjermbildet-endrede-celler-png-på-ny"
     epic: 5
