@@ -1320,3 +1320,35 @@ Legg til én ny oppføring under **Logg** etter en KI-sesjon som endrer kode, te
     - vaktprøven for R4 tok bort `showRun` i stedet for å fjerne `changes` fra svaret
     - backend ble startet med fast `RBE_SESSION_SECRET`, så steg 6 ikke logget ut
 - **Commit**: `4a66a0a` (spec), `35844b9`, `e274b57`, `e934abe`, `46d5e48`, `271f212` (R1–R6), `758cf3f` (tiltak 24), `8b8e426` (retting), pluss dokumentasjonscommiten som inneholder denne oppføringen.
+
+## 2026-12-11 — Endringsforslag: appen på nett via Render (NFR-8, AD-12)
+
+- **Hvorfor**: Thobias vil at appen skal være tilgjengelig på nett med en egen URL. PRD-en og arkitekturen sa at appen bare kjøres lokalt (NFR-1, AD-8, AD-11, og «Drift utenfor lokal maskin» under Utsatt).
+- **Prompt(er)**:
+  - «Jeg ønsker at applikasjonen skal være tilgjengelig på nett, med en egen URL. Hvordan skal jeg gå frem?»
+  - «Hvor mye mer arbeid og kostnad ved fly.io?»
+  - «Vi går for Render, start med correct-course»
+  - svar på fire spørsmål, «demo/demo», og godkjenning av forslag 1–5 og hele endringsforslaget
+  - «Skal jeg ikke skrive observasjon til PR?», «Ja, angre, push og opprett PR-en»
+  - «Kjør bmad-walkthrough», «neste» to ganger, «Hva anbefaler du», «Ja» og «Godkjenn»
+- **Verktøy/modell**: Claude Code (Opus 5.5) med `bmad-correct-course`, `bmad-walkthrough` og `sesjonslogg`. Nettsøk for prisene hos Fly.io og Render.
+- **Endringer**:
+  - `_bmad-output/planning-artifacts/sprint-change-proposal-2026-12-11.md` (ny).
+  - PRD: nytt krav NFR-8.
+  - Arkitektur: nytt vedtak AD-12 (Render, `Dockerfile`, `render.yaml`, FastAPI serverer `frontend/dist`, SQLite tømmes ved omstart, `RBE_HTTPS_ONLY`, demo/demo). Tillegg i AD-8 (én statisk rute utenfor `/api/`), AD-9 (ny variabel) og AD-11 (Docker bare for Render). Nytt diagram, ny rad i kartet, og Utsatt-raden er avgjort.
+  - `epics.md`: NFR-8 og AD-12, ny story 6.2 «Appen på nett», README-storyen flyttet til 6.3.
+  - `sprint-status.yaml`: `6-2-appen-på-nett` og `6-3-readme-for-sensor-prøvd-på-ren-maskin`.
+- **Verifisering**:
+  - Hver tekstendring sjekket med at den gamle teksten fantes nøyaktig én gang, og diffene lest.
+  - Prisene hos Fly.io og Render sjekket på nett, med forbehold der kildene sprikte. Ingen kode er endret.
+  - `bmad-walkthrough` på PR #39 fant fem risikopunkter. Tre ble rettet i arkitekturen (`b580a4d`): faktafeilen i AD-8 om HTTPS, stiene i imaget og belastningen fra innloggingsforsøk i AD-12. To hører til specen for 6.2 (ruteregelen og at `RBE_HTTPS_ONLY` settes på Render).
+- **Brukerens styring**:
+  - Claude anbefalte Render gratis framfor Fly.io, fordi appen lager testdataene på nytt ved oppstart. Thobias valgte Render etter å ha spurt om arbeid og kostnad ved Fly.io.
+  - Claude anbefalte et eget demopassord på nett. Thobias spurte om risikoen ved demo/demo, fikk den lagt fram og valgte demo/demo. Risikoen står som kjent avveining i AD-12.
+  - Thobias valgte ny story i epic 6 og statiske filer som unntak i rutetesten, begge etter anbefalingen.
+  - Claude oppdaget at README-storyen (6.2) ville måtte endres på nytt hvis nettstoryen kom etter. Thobias valgte å bytte nummer, så nettstoryen ble 6.2.
+  - Claude spurte om en presisering av ruteregelen (appen må starte uten `dist` uansett) i stedet for å avgjøre den selv. Thobias godkjente den.
+  - Thobias spurte om han ikke skulle skrive en observasjon til PR-en. Det avslørte at Claude hadde laget dokumentasjonscommiten før gjennomgangen, mot CLAUDE.md. Den ble angret lokalt før push.
+  - **Feil Claude gjorde:** rettingscommiten `b580a4d` fikk også med AI-loggen, sesjonsloggen og `issues.md` fra før gjennomgangen, fordi de lå klare etter angringen og commiten ikke var begrenset til arkitekturfila. Commiten var pushet, så den står (ingen force-push). Thobias svarte «Godkjenn» uten å svare direkte på om feilen skulle stå med en merknad eller reverteres. Claude valgte merknaden og sa fra om det.
+  - Thobias skrev observasjonen selv, og den står ordrett som kommentar i PR #39.
+- **Commit**: `0ec3900` (endringsforslaget), `8b03e07` (PRD), `d59f447` (arkitektur), `006c864` (epics og sprintstatus), `b580a4d` (rettinger fra gjennomgangen, med loggfilene ved en feil), pluss dokumentasjonscommiten som inneholder denne oppføringen.
