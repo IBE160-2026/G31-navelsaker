@@ -988,7 +988,7 @@ slik at jeg kan sende dem videre til innkjøp eller regne videre på dem.
 | FR-16 | 3.2, 3.3, 5.2 | – | Scenario A, B |
 | FR-17 | 5.1, 5.2, 5.3 | `tests/mrp/test_compare.py` (A→B, A→C, A→E), `tests/api/test_mrp_run.py` | Scenario B, C, E |
 | FR-18 | 4.5 | `tests/api/test_bom_edit.py` (scenario E) | Scenario E |
-| FR-19 | 7.1 | Settes i specen for 7.1 | Eksport |
+| FR-19 | 7.1 | `frontend/src/mrp/csv.test.ts` (A, B etter A), `download.test.ts`, `ProposalsPage.test.tsx`, `MrpPage.test.tsx` | Eksport til CSV |
 
 Alle FR har minst én story og minst én test. FR-15 og FR-16 har bare manuelle tester, fordi frontendtester er utsatt i arkitekturen. SM-4 godtar det.
 
