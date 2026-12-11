@@ -35,6 +35,7 @@ Thobias ba om å fortsette etter retrospektiven av epic 5 (PR #37 flettet i `21a
 - **Tester:** frontend 359 (353 før), backend 1037. Bygget og Biome er rene.
 - **Nettleseren:** `rbe.db` ble slettet, og Claude startet backend med fast sesjonsnøkkel og frontend. Thobias tok de 6 stegene under «Tiltak 23», og alle var OK. Backend ble stoppet og startet for R1. Etterpå ble prosesstrærne stoppet, og port 8000 og 5173 var ledige.
 - **PR #38:** opprettet etter at Thobias sa ja til push. Thobias godkjente den i `bmad-walkthrough` uten rettinger. Observasjonen og refleksjonsnotatet skrev han selv, og observasjonen står ordrett i PR-en.
+- PR #38 flettet av Thobias 2026-12-11 i `5e42379` (merge-commit).
 - **Sprintstatus:** tiltak 23 og 24 er satt til `done` med `sprint_status.py`.
 - **Lukket i `issues.md`:** tiltak 23 og tiltak 24.
 

@@ -1387,3 +1387,45 @@ Legg til én ny oppføring under **Logg** etter en KI-sesjon som endrer kode, te
   - Feil Claude gjorde: et testnavn var gjettet til «Hovedmotor» (riktig er «Hovedmotor (import)»), og testen leser nå navnet fra `input.json`. To mutasjoner ble først kjørt samtidig, så den ene skjulte den andre, og de ble kjørt på nytt hver for seg.
   - Thobias skrev observasjonen selv, og den står ordrett som kommentar i PR #40.
 - **Commit**: `f0a37f6` (planendringen), `4e12105` (spec), `0e0fddf` (kode), `6a48937` (dokumenter), `6f1f334` (retting), `cc5dcc8` (filnavn), `9e3db5c` (fletting av main), pluss dokumentasjonscommiten som inneholder denne oppføringen.
+
+## 2026-12-11 — Retrospektiv av epic 7
+
+- **Hvorfor**: Epic 7 var ferdig da PR #40 ble flettet (`07290e9`). CLAUDE.md sier at `bmad-retrospective` kjøres før neste epic, og `issues.md` hadde punktet «kjør retrospektiven for epic 7 før story 6.1».
+- **Prompt(er)**: Thobias ba om å fortsette med specen for 6.1 i sju punkter. Bestillingen var skrevet før PR #39 og #40 ble flettet, og ba om å rydde i et notat som allerede lå på `main`, og avklare PR #39, som allerede var flettet.
+
+  Deretter svarte Thobias:
+  - «Kjør retroen først (Recommended)» da Claude viste at epic 7 var flettet uten retrospektiv
+  - anbefalingen på de fire spørsmålene i retrospektiven
+  - «Ja. Skal vi ikke gå gjennom den først?» om push, og deretter gjennomgang på PR-en etter push
+  - `bmad-walkthrough` med «neste» to ganger, «godkjenn» og «rett den i en egen commit» om R2
+  - «Gi meg informasjon til observasjon», og skrev observasjonen selv
+- **Verktøy/modell**: Claude Code (Opus 5.5) i worktreen `Red Ball Express-eksport`, med `bmad-retrospective`, `bmad-review`, `bmad-walkthrough` og `sesjonslogg`. Tre underagenter gikk gjennom kodediffen for 7.1 med hver sin linse (adversarial, edge-case og verification-gap). `sprint_status.py` oppdaterte sprintstatus. Rolldown pakket `csv.ts` til prøven mot ekte backend.
+- **Endringer**:
+  - `_bmad-output/implementation-artifacts/epic-7-retro-2026-12-11.md` (ny):
+    - sammendrag og 4 samlede visninger
+    - 12 funn fra kodediffen (R1–R12) og prøve av atferden
+    - 7 funn om prosessen (P1–P7)
+    - oppfølging av tiltak 25, tiltak 26, vurderingen og vedtakene
+  - `sprint-status.yaml`: 7.1, epic 7 og retrospektiven `done`. Tiltak 26 lagt inn.
+  - Sesjonslogg 957: flettehashen for PR #38. Sesjonslogg 955 og `issues.md`: flettehashen for PR #40 (`bb42e71`, fra før økten).
+- **Verifisering**:
+  - Backend: 1037 tester består. Ruff check og format er rene.
+  - Frontend: 378 tester består (30 filer). `npm run build` og Biome er rene. `csv.test.ts` består også med `TZ=UTC`, som viser hullet i R2.
+  - Mot ekte backend på port 8011 med en database i scratchpad: CSV fra en ekte kjøring ga 19 forslag med BOM og PLT-900 lik `expected.json`, med filnavn i lokal tid. Port 8000, 8011 og 5173 var ledige etterpå.
+  - Linsene ga 21 funn. De ble sjekket mot koden, slått sammen der de overlappet, og 12 ble ført. Tre ble droppet: tom fil uten uker (funn 14 i triageloggen), filteret i `proposalsCsv` (kontrakten står i kommentaren og testes på siden) og mellomrom i navn (W1).
+- **Brukerens styring**:
+  - Claude viste at bestillingen var utdatert (steg 2–4 var allerede gjort) og at epic 7 manglet retrospektiv. Thobias valgte å ta retroen før 6.1.
+  - Fire spørsmål med anbefaling, og Thobias valgte anbefalingen på alle:
+    - R1–R6 blir tiltak 26 i 6.1
+    - vedtak 4 beholdes (R7)
+    - ingen ny regel om worktrees (P1)
+    - accepted-with-open-items
+  - R7 ville endret vedtak 4, og Claude la det fram som spørsmål i stedet for å godta det selv.
+  - Thobias spurte om PR-en ikke skulle gjennomgås før push. Claude viste til rekkefølgen i CLAUDE.md og spurte, og Thobias valgte gjennomgang på PR-en.
+  - Walkthroughen fant at R2 påsto at hullet gjaldt tjeneren for nettversjonen. Det var en feil Claude gjorde, fordi filnavnet lages i nettleseren. Thobias valgte å rette den (`17f2c66`).
+  - Valg Claude tok uten å spørre:
+    - Flettehashen for PR #38 ble først committet på `main`, så flyttet til `retro/epic-7` med `cherry-pick`, og lokal `main` ble satt tilbake til `origin/main`.
+    - 7.1 og epic 7 ble satt til `done` for hånd i to linjer, som i retrospektiven av epic 5.
+    - Specen for 7.1 står fortsatt på `in-review`, som 5.3.
+  - Thobias skrev observasjonen selv etter fakta fra Claude, og den står ordrett i PR #41.
+- **Commit**: `c6951b1` (flettehashen for PR #38), `93fb099` (retrospektiven og sprintstatus), `17f2c66` (rettingen av R2), pluss dokumentasjonscommiten som inneholder denne oppføringen.

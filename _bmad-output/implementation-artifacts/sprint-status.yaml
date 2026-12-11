@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-24-2026 15:36
-last_updated: 12-11-2026 10:30
+last_updated: 12-11-2026 13:43
 project: Red Ball Express
 project_key: NOKEY
 tracking_system: file-system
@@ -81,9 +81,9 @@ development_status:
   6-3-readme-for-sensor-prøvd-på-ren-maskin: backlog
   epic-6-retrospective: optional
 
-  epic-7: in-progress
-  7-1-eksport-av-bestillingsforslag-og-mrp-tabell-til-csv: review
-  epic-7-retrospective: optional
+  epic-7: done
+  7-1-eksport-av-bestillingsforslag-og-mrp-tabell-til-csv: done
+  epic-7-retrospective: done
 action_items:
   - id: "epic-1-retro-item-1-avstem-epics-md-med-python-m-formen-i-ad"
     epic: 1
@@ -267,3 +267,12 @@ action_items:
     owner: "Thobias tar bildet, Claude retter testplanen"
     status: open
     ref: "_bmad-output/implementation-artifacts/epic-5-retro-2026-12-10.md"
+  - id: "epic-7-retro-item-26-tett-testhullene-i-csv-eksporten"
+    epic: 7
+    action: "Tett testhullene i CSV-eksporten i specen for 6.1: nedlasting etter ny
+      kjøring på samme side, tidssone låst til Europe/Oslo i npm test, kolonnen for
+      VIN-920, \\r i csvField, vi.spyOn for URL-funksjonene og knappen på /mrp/PLT-900
+      uten kjøring (R1–R6)"
+    owner: "Claude"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-7-retro-2026-12-11.md"

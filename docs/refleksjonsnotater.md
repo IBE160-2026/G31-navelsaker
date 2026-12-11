@@ -219,3 +219,9 @@ Det hjalp å starte med et åpent spørsmål og få en oversikt og en sammenlign
 KI-en gjorde det mulig å gå fra idé til levert funksjon på én dag, og gjennomgangen av specen fant et uklart punkt som ble et spørsmål til meg før koden ble skrevet, noe som sparte retting etterpå. Jeg valgte eksporten framfor anbefalingen og tok de viktige avgjørelsene selv, men KI-en gjorde også småfeil, som å gjette et varenavn og kjøre to vaktprøver samtidig, så jeg må fortsatt sjekke det den leverer. Jeg lærte hvordan git worktree lar flere spor gå parallelt, men også at sporene kan kollidere når de endrer de samme planleggingsdokumentene.
 
 *(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*
+
+## 2026-12-11 — Retrospektiv av epic 7 ([sesjonslogg](../.logs/thobias-navelsaker/954-2026-12-11-13-50-39-retro-epic-7.md))
+
+KI-en fungerer best når den sjekker hvordan ting faktisk står før den handler, og legger fram spørsmål i stedet for å avgjøre selv når noe berører vedtakene mine. Den gjør likevel feil den ikke ser selv, også når oppgaven er å gå gjennom arbeid, så jeg må fortsatt lese og sjekke det den leverer.
+
+*(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*
