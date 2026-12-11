@@ -115,8 +115,7 @@ function TestApp() {
       </button>
       <Routes>
         <Route path="/forslag" element={<ProposalsPage />} />
-        <Route path="/mrp" element={<MrpPage />} />
-        <Route path="/mrp/:vare" element={<MrpPage />} />
+        <Route path="/mrp/:vare?" element={<MrpPage />} />
       </Routes>
       <LocationProbe />
     </>
