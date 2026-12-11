@@ -1352,3 +1352,38 @@ Legg til én ny oppføring under **Logg** etter en KI-sesjon som endrer kode, te
   - **Feil Claude gjorde:** rettingscommiten `b580a4d` fikk også med AI-loggen, sesjonsloggen og `issues.md` fra før gjennomgangen, fordi de lå klare etter angringen og commiten ikke var begrenset til arkitekturfila. Commiten var pushet, så den står (ingen force-push). Thobias svarte «Godkjenn» uten å svare direkte på om feilen skulle stå med en merknad eller reverteres. Claude valgte merknaden og sa fra om det.
   - Thobias skrev observasjonen selv, og den står ordrett som kommentar i PR #39.
 - **Commit**: `0ec3900` (endringsforslaget), `8b03e07` (PRD), `d59f447` (arkitektur), `006c864` (epics og sprintstatus), `b580a4d` (rettinger fra gjennomgangen, med loggfilene ved en feil), pluss dokumentasjonscommiten som inneholder denne oppføringen.
+
+## 2026-12-11 — Story 7.1: eksport av bestillingsforslag og MRP-tabell til CSV (FR-19)
+
+- **Hvorfor**: Thobias spurte om sidespor kunne bygges parallelt med kjernen, og valgte idé 12 (eksport til Excel) fra en liste med forslag. Claude hadde anbefalt idé 10 (KI som testverktøy). Bestillingsforslagene og MRP-tabellen fantes bare som visning, så planleggeren kunne ikke ta dem med til innkjøp.
+- **Prompt(er)**:
+  - «Er det mulig å jobbe med sidespor, som enkelte nye funksjoner, parallellt med at jeg jobber med kjernen av systemet?», «Hvilken av disse vil du anbefale?» og «Jeg ønsker 12.»
+  - svar på spørsmålene om FR-19 og epic 7, CSV for Excel, innholdet og worktree. «Vent med Vite-endringen»
+  - «Unntak som kan kuttes» om SM-C1, «Alle samlet» og «Godkjent, før inn endringene»
+  - «Ja, start specen for 7.1», svar på de fem åpne valgene, «Gå gjennom», «Før u1» = 0 og «Godkjenn og fortsett»
+  - «Godta avviket (Recommended)» om `userEvent.tab()`
+  - stegene i nettleseren: «ja», «Jeg trenger mer tid» og «Skjermbildet ligger under redd ball express. Alt funket.»
+  - «Ja» til push og PR, `bmad-walkthrough` med «Neste» to ganger, «Hva anbefaler du?», «Godkjenn» og grunnlag til observasjonen, som Thobias skrev selv
+- **Verktøy/modell**: Claude Code (Opus 5.5) i en egen git worktree (`Red Ball Express-eksport`), med `bmad-correct-course`, `bmad-build`, `bmad-walkthrough` og `sesjonslogg`. En underagent gikk gjennom specen før godkjenningen. Kodegjennomgangen hadde tre lag med underagenter (Blind Hunter, Edge Case Hunter og Verification Gap). Koden ble skrevet av Claude selv. Pillow komprimerte skjermbildet.
+- **Endringer**:
+  - Planendringen: FR-19 i PRD-en som unntak fra SM-C1, epic 7 med story 7.1 i `epics.md` og sprintstatus, raden i arkitekturen og i EXPERIENCE.md, og `sprint-change-proposal-2026-12-11-eksport-csv.md`.
+  - `frontend/src/mrp/csv.ts`, `download.ts` og `DownloadCsvButton.tsx` (nye), med tester i `csv.test.ts` og `download.test.ts`. Knappen på `/forslag` og `/mrp/:vare`, med tester i begge sidetestene. `ROWS`, `pad` og `pastDueTotal` eksporteres.
+  - `docs/testplan.md`: 12 steg under «Eksport til CSV». README, DESIGN.md og raden for FR-19 i `epics.md`.
+  - `docs/media/2026-12-11-eksport-i-excel.png`.
+- **Verifisering**:
+  - Frontend: 378 tester består etter flettingen av main (359 før storyen, 372 før flettingen). Bygget og Biome er rene. Backend er uendret, og 1037 tester består.
+  - Vaktprøver for innholdet og formatet: forslag fra `visible`, tom «Før u1», uten BOM og uten doblede `"`. Hver mutasjon fikk minst én test til å feile.
+  - Specgjennomgang: 15 punkter, 13 rettet og 1 avgjort av Thobias. Kodegjennomgang: 14 funn, 6 rettet i `6f1f334`, 1 utsatt, 6 avvist og 1 avvik godtatt av Thobias.
+  - Thobias gikk gjennom alle 12 stegene i nettleseren og i Excel, og alle var OK. Port 8000 og 5173 var ledige etterpå.
+  - `bmad-walkthrough` på PR #40 fant fire risikopunkter. Ingen ble rettet, og ett er utsatt til story 6.3 (engelsk Excel).
+- **Brukerens styring**:
+  - Thobias valgte idé 12 framfor Claudes anbefaling (idé 10).
+  - Claude skrev først «bestillingsforslagene på /plan» i et spørsmål og rettet det selv til `/forslag`.
+  - Claude oppdaget at FR-19 bryter SM-C1 (mer funksjonalitet er ikke et mål før SM-1 til SM-3 er nådd), og la det fram som et nytt spørsmål. Thobias valgte at eksporten er et unntak som kuttes hvis 7.1 ikke er flettet før 6.1.
+  - De fem åpne valgene ble lagt fram med anbefaling, og Thobias valgte anbefalingen på alle.
+  - Gjennomgangen av specen fant at «Før u1» uten forfalte forslag var uklart. Thobias avgjorde at det skal stå `0`.
+  - Oppgavelista krevde `userEvent.tab()`, men pakken finnes ikke, og specen forbyr nye avhengigheter. Claude la det fram som avvik, og Thobias godtok det med Tab og Enter prøvd for hånd.
+  - Mens storyen pågikk, ble PR #38 og #39 flettet. Endringsforslaget for nettversjonen hadde samme filnavn som forslaget for eksporten. Claude ga sitt eget forslag nytt navn (`cc5dcc8`) i stedet for å røre den andre sesjonens fil, og flettet main inn (`9e3db5c`) før PR-en.
+  - Feil Claude gjorde: et testnavn var gjettet til «Hovedmotor» (riktig er «Hovedmotor (import)»), og testen leser nå navnet fra `input.json`. To mutasjoner ble først kjørt samtidig, så den ene skjulte den andre, og de ble kjørt på nytt hver for seg.
+  - Thobias skrev observasjonen selv, og den står ordrett som kommentar i PR #40.
+- **Commit**: `f0a37f6` (planendringen), `4e12105` (spec), `0e0fddf` (kode), `6a48937` (dokumenter), `6f1f334` (retting), `cc5dcc8` (filnavn), `9e3db5c` (fletting av main), pluss dokumentasjonscommiten som inneholder denne oppføringen.

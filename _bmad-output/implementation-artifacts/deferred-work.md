@@ -113,3 +113,15 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-5-3-markering-av-endrede-celler-i-mrp-tabellen.md`
   summary: Varelista på `/mrp` viser ikke hvilke varer som har endrede celler (vedtak 4), så for å følge forplantningen må planleggeren klikke seg gjennom varene eller gå via `/forslag`. Vurder en markering i varelista i epic 6 eller senere, med en beslutning om tastatur og skjermleser i lista.
   evidence: Thobias sin observasjon i PR #36. I B etter A har alle 11 varene endrede celler, i C etter A bare GIR-220 og i E etter A tre varer.
+
+## Deferred from: kodegjennomgangen av story 7.1 (2026-12-11)
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-7-1-eksport-av-bestillingsforslag-og-mrp-tabell-til-csv.md`
+  summary: Setningen «FR-15 og FR-16 har bare manuelle tester, fordi frontendtester er utsatt i arkitekturen» under sporbarhetstabellen i `epics.md` er utdatert, siden frontend har Vitest-tester for sidene. Rett den i story 6.1 når sporbarheten sjekkes.
+  evidence: Funn 8 i kodegjennomgangen av 7.1 (Blind Hunter). Raden for FR-19 viser nå til fire frontendtestfiler rett over setningen.
+
+## Deferred from: Thobias sin gjennomgang av story 7.1 (2026-12-11)
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-7-1-eksport-av-bestillingsforslag-og-mrp-tabell-til-csv.md`
+  summary: Med engelske innstillinger i Excel havner hele CSV-fila i kolonne A. README sier det, men ikke hvordan sensor da åpner fila. Ta med veien «Data → Fra tekst/CSV», semikolon som skilletegn og UTF-8 i README i story 6.3. En `sep=;`-linje først er ikke en løsning, fordi Excel da overser BOM-en og æøå blir feil.
+  evidence: Risikopunkt W2 i `bmad-walkthrough` på PR #40.

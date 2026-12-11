@@ -82,7 +82,7 @@ development_status:
   epic-6-retrospective: optional
 
   epic-7: in-progress
-  7-1-eksport-av-bestillingsforslag-og-mrp-tabell-til-csv: in-progress
+  7-1-eksport-av-bestillingsforslag-og-mrp-tabell-til-csv: review
   epic-7-retrospective: optional
 action_items:
   - id: "epic-1-retro-item-1-avstem-epics-md-med-python-m-formen-i-ad"
