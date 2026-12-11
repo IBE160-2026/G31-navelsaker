@@ -183,7 +183,7 @@ Planleggeren laster ned bestillingsforslagene og MRP-tabellen for en vare som CS
 - Etter pre-mortem og gjennomgang av grensetilfeller: story 3.2 er delt i to (forslag og meldinger), testplanstegene gjennomføres per PR, stier regnes ut fra pakkens plassering, og 4.6 er den eneste storyen som kan kuttes. Grensene for uke, sletting av hele hovedplanen, to byggenumre i samme uke, bytte fra FOQ til L4L og E1 ved endret ledetid er lagt til i akseptansekriteriene.
 - Byggenummeret er unikt i hovedplanen, og duplikat avvises (FR-8). Ført tilbake i PRD FR-8.
 - Sluttvalidering: NFR-4 har fått et akseptansekriterium i 3.1, `POST /api/reset` er merket som et bevisst endepunkt for en handling, og henvisningen framover fra 1.5 til testplanen er fjernet.
-- 2026-12-11 (endringsforslag, Thobias): FR-19 og epic 7 er lagt til som sidespor i egen worktree. Epic 6 er fortsatt siste epic, og 6.1 sjekker FR-19 hvis 7.1 er flettet. Se [sprint-change-proposal-2026-12-11.md](sprint-change-proposal-2026-12-11.md).
+- 2026-12-11 (endringsforslag, Thobias): FR-19 og epic 7 er lagt til som sidespor i egen worktree. Epic 6 er fortsatt siste epic, og 6.1 sjekker FR-19 hvis 7.1 er flettet. Se [sprint-change-proposal-2026-12-11-eksport-csv.md](sprint-change-proposal-2026-12-11-eksport-csv.md).
 
 ## Felles for alle stories
 

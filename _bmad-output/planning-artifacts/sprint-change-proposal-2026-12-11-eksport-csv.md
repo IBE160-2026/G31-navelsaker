@@ -118,7 +118,7 @@ Planleggeren laster ned bestillingsforslagene og MRP-tabellen for en vare som CS
 
 **Beslutninger fra nedbrytingen**, ny linje sist:
 
-`- 2026-12-11 (endringsforslag, Thobias): FR-19 og epic 7 er lagt til som sidespor i egen worktree. Epic 6 er fortsatt siste epic, og 6.1 sjekker FR-19 hvis 7.1 er flettet. Se [sprint-change-proposal-2026-12-11.md](sprint-change-proposal-2026-12-11.md).`
+`- 2026-12-11 (endringsforslag, Thobias): FR-19 og epic 7 er lagt til som sidespor i egen worktree. Epic 6 er fortsatt siste epic, og 6.1 sjekker FR-19 hvis 7.1 er flettet. Se [sprint-change-proposal-2026-12-11-eksport-csv.md](sprint-change-proposal-2026-12-11-eksport-csv.md).`
 
 **Ny seksjon etter epic 6, før «Sporbarhet fra FR til story og test»:**
 

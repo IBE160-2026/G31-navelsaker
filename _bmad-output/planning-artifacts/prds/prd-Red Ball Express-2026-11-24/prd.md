@@ -206,7 +206,7 @@ Etter en MRP-kjøring markeres det som er endret siden forrige kjøring: nye og 
 
 ### 4.8 Eksport
 
-**Beskrivelse:** Planleggeren kan ta resultatet av siste MRP-kjøring med seg ut av appen, for eksempel for å sende det til innkjøp. Lagt til 2026-12-11 som et bevisst unntak fra SM-C1 (se §8 og [endringsforslaget](../../sprint-change-proposal-2026-12-11.md)).
+**Beskrivelse:** Planleggeren kan ta resultatet av siste MRP-kjøring med seg ut av appen, for eksempel for å sende det til innkjøp. Lagt til 2026-12-11 som et bevisst unntak fra SM-C1 (se §8 og [endringsforslaget](../../sprint-change-proposal-2026-12-11-eksport-csv.md)).
 
 #### FR-19: Eksportere bestillingsforslag og MRP-tabell til CSV
 Planleggeren kan laste ned bestillingsforslagene fra siste kjøring og MRP-tabellen for varen som vises, som CSV-filer som åpnes riktig i norsk Excel.
