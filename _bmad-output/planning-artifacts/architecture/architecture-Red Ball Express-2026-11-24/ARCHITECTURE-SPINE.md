@@ -4,11 +4,11 @@ type: architecture-spine
 purpose: build-substrate
 altitude: feature
 paradigm: 'Funksjonell kjerne, imperativt skall (functional core, imperative shell)'
-scope: 'Red Ball Express v1: flernivå BOM + MRP for ett testfartøy, kjørt lokalt av én demobruker'
+scope: 'Red Ball Express v1: flernivå BOM + MRP for ett testfartøy, kjørt lokalt av én demobruker, og som demo på nett (AD-12)'
 status: final
 created: '2026-11-24'
-updated: '2026-11-24'
-binds: [FR-1, FR-2, FR-3, FR-4, FR-5, FR-6, FR-7, FR-8, FR-9, FR-10, FR-11, FR-12, FR-13, FR-14, FR-15, FR-16, FR-17, FR-18, NFR-1, NFR-2, NFR-3, NFR-4, NFR-5, NFR-6, NFR-7, SM-1, SM-2, SM-3, SM-4, SM-C2]
+updated: '2026-12-11'
+binds: [FR-1, FR-2, FR-3, FR-4, FR-5, FR-6, FR-7, FR-8, FR-9, FR-10, FR-11, FR-12, FR-13, FR-14, FR-15, FR-16, FR-17, FR-18, NFR-1, NFR-2, NFR-3, NFR-4, NFR-5, NFR-6, NFR-7, NFR-8, SM-1, SM-2, SM-3, SM-4, SM-C2]
 sources:
   - ../../prds/prd-Red Ball Express-2026-11-24/prd.md
   - ../../prds/prd-Red Ball Express-2026-11-24/addendum.md
@@ -136,12 +136,13 @@ Pilene viser lovlig importretning. Ingen pil går inn i `rbe.api` fra backend, o
   - **Ingen ruter utenfor `/api/`.** FastAPIs `/docs`, `/redoc` og `/openapi.json` er skrudd av i `create_app()`, og rutetesten feiler på alle ruter utenfor `/api/`. Valgt av Thobias etter Claudes anbefaling. Sensor bruker appen gjennom README og nettleseren, og de åpne sidene var de eneste rutene utenom unntakene som ikke krevde innlogging.
   - **Vern mot skrivende kall fra andre sider (story 3.1, tiltak 6, R6):** `SameSite=Lax` skiller ikke mellom porter på `localhost`, så en annen lokal side kunne sende en POST med cookien. Middlewaren `RejectCrossSiteWrites` (`rbe/api/cross_site.py`) gir 403 på `POST`, `PUT`, `PATCH` og `DELETE` når nettleserens `Sec-Fetch-Site` er `cross-site` eller `same-site`. `same-origin` (frontend gjennom Vite-proxyen), `none` og manglende header slippes gjennom. Valgt framfor en egen header, fordi nettleseren setter `Sec-Fetch-Site` selv, en side ikke kan forfalske den, og frontend ikke må endres. Alle metoder utenom `GET`, `HEAD` og `OPTIONS` regnes som skrivende. **Begrensning:** over http til en annen adresse enn `localhost`/`127.0.0.1`, og i eldre nettlesere uten `Sec-Fetch-Site` (f.eks. Safari før 16.4), mangler headeren, og da slipper vernet alt. En sjekk av `Origin` som reserve er vurdert og ikke tatt med. Appen kjøres bare lokalt (AD-11). Rutetesten fanger ikke endringer i middlewaren, så `tests/api/test_cross_site.py` er vernet. CHECK-begrensningene fra samme tiltak (R7) hører til 4.1.
   - **Kjent avveining:** cookien er tilstandsløs. Utlogging tømmer cookien i nettleseren, men en kopi av den er gyldig til den går ut, i opptil 8 timer. Det samme gjelder etter at passordet er endret eller databasen er tilbakestilt. Å sperre den ville kreve sesjonstilstand i databasen. Det er godtatt for en lokal demoapp med én bruker (triageloggen i story 1.4, nr. 7, og prøven i retrospektiven).
+  - **Endret 2026-12-11 (AD-12):** utenfor `/api/` finnes nå én rute, den statiske serveringen av `frontend/dist` med `index.html` som reserve. Rutetesten godtar akkurat den og ingen andre. Alt under `/api/` krever fortsatt innlogging, med de samme to unntakene, og `/docs`, `/redoc` og `/openapi.json` er fortsatt av. På nett går trafikken over HTTPS til ett opphav, så nettleseren sender `Sec-Fetch-Site`, og begrensningen i vernet mot skrivinger fra andre sider gjelder ikke der.
 
 ### AD-9 — Konfigurasjon fra miljøvariabler med trygge standardverdier [ADOPTED]
 
 - **Binds:** NFR-1, NFR-2, SM-3
 - **Prevents:** hemmeligheter i repoet, og at appen ikke starter uten manuell oppsett
-- **Rule:** All konfigurasjon leses med `pydantic-settings`, med prefikset `RBE_`: `RBE_DATABASE_URL`, `RBE_FIXTURE_PATH`, `RBE_SESSION_SECRET`, `RBE_DEMO_USERNAME` og `RBE_DEMO_PASSWORD`. `.env` er valgfri og gitignorert. `backend/.env.example` lister alle variablene uten ekte verdier. Mangler `RBE_SESSION_SECRET`, lager appen en tilfeldig nøkkel ved oppstart og logger en advarsel. Demopassordet er et kjent demopassord og står i README. Ingen annen kode leser `os.environ`.
+- **Rule:** All konfigurasjon leses med `pydantic-settings`, med prefikset `RBE_`: `RBE_DATABASE_URL`, `RBE_FIXTURE_PATH`, `RBE_SESSION_SECRET`, `RBE_DEMO_USERNAME`, `RBE_DEMO_PASSWORD` og `RBE_HTTPS_ONLY` (standard `false`, `true` gir cookien `Secure`, lagt til 2026-12-11 i AD-12). `.env` er valgfri og gitignorert. `backend/.env.example` lister alle variablene uten ekte verdier. Mangler `RBE_SESSION_SECRET`, lager appen en tilfeldig nøkkel ved oppstart og logger en advarsel. Demopassordet er et kjent demopassord og står i README. Ingen annen kode leser `os.environ`.
 
 ### AD-10 — Testene kjøres med én kommando og viser til krav og scenario [ADOPTED]
 
@@ -158,6 +159,18 @@ Pilene viser lovlig importretning. Ingen pil går inn i `rbe.api` fra backend, o
 - **Prevents:** CORS-oppsett, cookie-problemer på tvers av porter, og tunge forutsetninger for sensor
 - **Rule:** Forutsetninger: uv og Node 26 LTS. uv henter Python 3.14 fra `.python-version`. Backend startes med `uv run fastapi dev src/rbe/main.py` i `backend/`, og frontend med `npm run dev` i `frontend/`. Vite sender `/api` videre til backend, så nettleseren ser ett opphav. Ingen Docker, ingen produksjonsbygg i sensorflyten, og ingen eksterne tjenester.
 - **Presisert i story 1.7 (2026-11-26):** README bruker `uv run python -m fastapi dev src/rbe/main.py` og `uv run python -m pytest` som hovedkommandoer. Noen Windows-maskiner nekter å kjøre konsollskriptene uv lager (`fastapi.exe`, `pytest.exe`, os error 5), og `python -m`-formen virker både med og uten den sperren. Prøven fra en ny klone viste sperren på skriptene. Der den også gjelder Python i `.venv`, lages `.venv` med Pythons egen `venv` før `uv sync`, som README forklarer under Feilsøking. Kommandoene over gjelder fortsatt på maskiner uten sperren. Valgt av Thobias framfor å beholde de korte kommandoene med en egen feilsøkingsdel.
+- **Endret 2026-12-11 (AD-12):** «ingen Docker og ingen produksjonsbygg» gjelder fortsatt sensorflyten. Nettversjonen har sin egen `Dockerfile`, som bare Render bruker.
+
+### AD-12 — Nettversjon på Render, ett opphav fra FastAPI [ADOPTED]
+
+- **Binds:** NFR-8, AD-5, AD-8, AD-9, AD-11
+- **Prevents:** en egen oppsettsvei for nett som avviker fra den lokale, og CORS eller cookie på tvers av opphav
+- **Rule:** Nettversjonen er én webtjeneste på Render (gratisplan), bygd fra `Dockerfile` i repoets rot og beskrevet i `render.yaml`, med automatisk utrulling fra `main`. Dockerfila har to steg: Node 26 bygger `frontend/dist`, og et uv-image med Python 3.14 kjører `uv sync --frozen --no-dev` og `fastapi run` på porten Render oppgir. Render sjekker helsen på `GET /api/health`. Lagt til 2026-12-11 etter [endringsforslaget](../../sprint-change-proposal-2026-12-11.md), med Thobias sine valg.
+  - **Ett opphav:** FastAPI serverer `frontend/dist` utenfor `/api/`. Filer som finnes, serveres som de er, og alle andre stier gir `index.html`, så React Router tar over. Ukjente stier under `/api/` gir 404 som JSON, aldri `index.html`. Mangler `dist` (ny klone, testene), starter appen som før uten frontend.
+  - **Database:** SQLite på tjenestens eget filsystem, som tømmes ved omstart og når tjenesten har sovet. Da seedes scenario A på nytt (AD-5 uendret). Én instans.
+  - **Konfigurasjon:** `RBE_SESSION_SECRET` genereres av Render og ligger bare der. `RBE_HTTPS_ONLY=true` gir cookien `Secure`. Lokalt er den av, fordi Vite kjører over http.
+  - **Demobruker:** demo/demo, som lokalt (Thobias 2026-12-11). **Kjent avveining:** alle som finner URL-en, kan logge inn og endre dataene, også mens sensor tester. «Tilbakestill til testdata» og omstart retter det. Appen har ingen ekte data.
+  - Lokal kjøring etter AD-11 er uendret. Docker brukes bare av Render, og sensor trenger det ikke.
 
 ## Konsistenskonvensjoner
 
@@ -227,6 +240,8 @@ testdata/testfartoy-v1/ # fasit (uendret)
 docs/                   # ai-log.md, manuell testplan (SM-2)
   media/                # skjermbilder og video (CLAUDE.md), YYYY-MM-DD-<hva>.png/.mp4
 _bmad-output/           # planleggingsdokumenter
+Dockerfile              # nettversjonen (AD-12)
+render.yaml             # tjenesten på Render (AD-12)
 README.md
 ```
 
@@ -259,6 +274,14 @@ graph LR
   end
 ```
 
+```mermaid
+graph LR
+  subgraph Render
+    B2[Nettleser] -->|HTTPS| F2[FastAPI: /api + frontend/dist]
+    F2 --> S2[(SQLite, tømmes ved omstart)]
+  end
+```
+
 ## Kart fra krav til arkitektur
 
 | Krav | Ligger i | Styres av |
@@ -278,6 +301,7 @@ graph LR
 | NFR-5 Stabilitet | `rbe.api`, `rbe.db` | AD-5, AD-7 |
 | NFR-6 Tilgjengelighet | `frontend` | [EXPERIENCE.md](../../ux-designs/ux-Red%20Ball%20Express-2026-11-24/EXPERIENCE.md) → Accessibility Floor, [DESIGN.md](../../ux-designs/ux-Red%20Ball%20Express-2026-11-24/DESIGN.md) → Colors |
 | NFR-7, SM-4 Sporbarhet | tester, commits, stories | AD-10, konvensjoner |
+| NFR-8 Tilgjengelig på nett | `Dockerfile`, `render.yaml`, `main.py` (statisk servering) | AD-8, AD-9, AD-12 |
 | SM-2 Manuell testplan | `docs/` | AD-6 |
 
 ## Utsatt
@@ -289,5 +313,5 @@ graph LR
 | Omfang av frontendtester (Vitest) og ende-til-ende-tester | FR-15–FR-17 dekkes av manuell testplan (SM-2). Vurderes når skjermbildene finnes |
 | Statisk typesjekk i Python (mypy/pyright/ty) | Ruff og testene dekker v1. Kan legges til uten å endre strukturen |
 | CI (GitHub Actions) | Ikke et krav. `uv run python -m pytest` lokalt er sensorflyten. Kan legges til senere uten arkitekturendring |
-| Drift utenfor lokal maskin, produksjonsbygg, HTTPS, flere brukere | Utenfor v1 (PRD §6, NFR-1). Ingen miljøer utover lokal utvikling |
+| ~~Drift utenfor lokal maskin, produksjonsbygg, HTTPS, flere brukere~~ | Avgjort 2026-12-11 i AD-12: én demotjeneste på Render. Flere brukere er fortsatt utenfor v1 |
 | Alt i trinn 2 (strukturredigering av BOM, sikkerhetslager, meldinger for åpne ordre) | PRD §7.2. v1 designes ikke for det |
