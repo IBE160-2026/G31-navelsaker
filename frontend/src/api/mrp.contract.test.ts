@@ -9,6 +9,7 @@ import changeExamples from "../../../testdata/mrp-run-changes-examples.json";
 import changesContract from "../../../testdata/mrp-run-changes-keys.json";
 import contract from "../../../testdata/mrp-run-keys.json";
 import {
+  assertRunChanges,
   type ChangePair,
   scenarioARun,
   scenarioCRun,
@@ -27,8 +28,8 @@ import {
 
 /**
  * Alle nøklene i `ItemResult`. `satisfies` gjør at typesjekken i `npm run build` (`tsc -b`)
- * feiler hvis typen får et felt som mangler her, eller omvendt. `npm test` typesjekker ikke.
- * Testen under binder lista til fila.
+ * og `npm test` feiler hvis typen får et felt som mangler her, eller omvendt. Testen under
+ * binder lista til fila.
  */
 const ITEM_KEYS = {
   name: true,
@@ -240,5 +241,48 @@ describe("FR-9: isMrpRun (R3)", () => {
     ["exceptions som objekt", withResult({ exceptions: {} })],
   ])("avviser %s", (_, value) => {
     expect(isMrpRun(value)).toBe(false);
+  });
+});
+
+describe("FR-17, R8: typevakten for changes i testdataene", () => {
+  /** En kopi av eksemplet C-B, som har både meldingspar og celler. */
+  const example = () => structuredClone(changeExamples.examples["C-B"]);
+
+  it("godtar alle eksemplene fra compare_runs", () => {
+    for (const pair of Object.keys(changeExamples.examples) as ChangePair[]) {
+      expect(() =>
+        assertRunChanges(structuredClone(changeExamples.examples[pair])),
+      ).not.toThrow();
+    }
+  });
+
+  it.each([
+    [
+      "direction: sideways",
+      (changes: ReturnType<typeof example>) => {
+        changes.exceptions.paired[0].direction = "sideways";
+      },
+      /direction.*sideways/,
+    ],
+    [
+      "ukjent field i en celle",
+      (changes: ReturnType<typeof example>) => {
+        changes.cells[0].field = "on_hand";
+      },
+      /field.*on_hand/,
+    ],
+    [
+      "ukjent type i et meldingspar",
+      (changes: ReturnType<typeof example>) => {
+        changes.exceptions.paired[0].after.type = "UNKNOWN";
+      },
+      /meldingstype.*UNKNOWN/,
+    ],
+  ])("kaster ved %s", (_, change, message) => {
+    const changes = example();
+    expect(changes.exceptions.paired.length).toBeGreaterThan(0);
+    expect(changes.cells.length).toBeGreaterThan(0);
+    change(changes);
+    expect(() => assertRunChanges(changes)).toThrow(message);
   });
 });

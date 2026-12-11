@@ -54,6 +54,10 @@ describe("FR-19: formatet", () => {
       `${BOM}"x;y";"si ""hei""";"to\nlinjer";vanlig\r\n`,
     );
   });
+
+  it("felt med bare \\r står også i anførselstegn (tiltak 26, R4)", () => {
+    expect(csvText([["a\rb", "c"]])).toBe(`${BOM}"a\rb";c\r\n`);
+  });
 });
 
 describe("FR-19: bestillingsforslag, scenario A", () => {
@@ -83,10 +87,22 @@ describe("FR-19: bestillingsforslag, scenario A", () => {
   it("MOT-210 (-8) og VIN-920 (0) er forfalt, med vanlig bindestrek som minus", () => {
     const file = lines(proposalsCsv(proposalRows(scenarioAResult())));
     const pastDue = file.slice(1).filter((line) => line[6] === "Ja");
-    const name = input.items.find((raw) => raw.id === "MOT-210")?.name;
+    const name = (id: string) => input.items.find((raw) => raw.id === id)?.name;
+    // Tiltak 26 (R3): hele raden for VIN-920, så «0» står i kolonnen Frigivelsesuke.
+    const [vin] = A["VIN-920"].planned_orders.filter(
+      (order) => order.release_week === 0,
+    );
     expect(pastDue).toEqual([
-      ["MOT-210", name, "Innkjøp", "1", "-8", "12", "Ja"],
-      expect.arrayContaining(["VIN-920", "0", "Ja"]),
+      ["MOT-210", name("MOT-210"), "Innkjøp", "1", "-8", "12", "Ja"],
+      [
+        "VIN-920",
+        name("VIN-920"),
+        "Innkjøp",
+        String(vin.quantity),
+        "0",
+        String(vin.receipt_week),
+        "Ja",
+      ],
     ]);
     expect(
       file.slice(1).every((line) => line[6] === "Ja" || line[6] === "Nei"),
@@ -205,6 +221,14 @@ describe("FR-19: filnavn med tidspunktet for kjøringen i lokal tid (vedtak 4)",
     );
     expect(mrpTableFileName("PLT-900", createdAt)).toBe(
       "mrp-tabell-PLT-900-2026-12-11-1042.csv",
+    );
+  });
+
+  it("tiltak 26 (R2): UTC fra API-et gir norsk tid, også når maskinen står på UTC", () => {
+    // vite.config.ts låser TZ til Europe/Oslo, så `TZ=UTC npm test` gir samme svar. Bruker
+    // `runStamp` UTC, blir timen 09 og testen feiler.
+    expect(proposalsFileName("2026-12-11T09:42:00Z")).toBe(
+      "bestillingsforslag-2026-12-11-1042.csv",
     );
   });
 

@@ -6,7 +6,15 @@
 import changeExamples from "../../../testdata/mrp-run-changes-examples.json";
 import expected from "../../../testdata/testfartoy-v1/expected.json";
 import input from "../../../testdata/testfartoy-v1/input.json";
-import type { ItemResult, MrpResult, MrpRun, RunChanges } from "../api/mrp";
+import type {
+  ItemResult,
+  MrpException,
+  MrpResult,
+  MrpRun,
+  PairDirection,
+  RunChanges,
+  WeekField,
+} from "../api/mrp";
 
 type Scenario = keyof typeof expected.scenarios;
 
@@ -128,14 +136,83 @@ export function scenarioDRun(
 export type ChangePair = keyof typeof changeExamples.examples;
 
 /**
+ * Verdiene i unionene i `api/mrp.ts`. `satisfies Record<…, true>` gjør at typesjekken i
+ * `npm test` (`tsc -b`) feiler hvis en union får en verdi som mangler her, eller omvendt
+ * (vedtak 8 i story 6.1).
+ */
+const EXCEPTION_TYPES = {
+  LEAD_TIME_EXCEEDS_HORIZON: true,
+  PAST_DUE_RELEASE: true,
+} satisfies Record<MrpException["type"], true>;
+const DIRECTIONS = {
+  worsened: true,
+  improved: true,
+  changed: true,
+} satisfies Record<PairDirection, true>;
+const WEEK_FIELDS = {
+  gross_requirements: true,
+  scheduled_receipts: true,
+  projected_on_hand: true,
+  net_requirements: true,
+  planned_order_receipts: true,
+  planned_order_releases: true,
+} satisfies Record<WeekField, true>;
+
+function isOneOf(value: unknown, allowed: Record<string, true>): boolean {
+  return typeof value === "string" && Object.hasOwn(allowed, value);
+}
+
+/**
+ * Typevakten for endringene fra JSON-fila (R8, vedtak 8 i story 6.1): JSON-importen gir
+ * `string` der typen har en union, så i stedet for `as RunChanges` sjekkes `type` i hver
+ * melding, `direction` i hvert par og `field` i hver celle mot unionene. Kaster ved en ukjent
+ * verdi. Nøklene sjekkes av kontrakttestene mot `mrp-run-changes-keys.json`.
+ */
+export function assertRunChanges(value: unknown): asserts value is RunChanges {
+  const changes = value as {
+    exceptions?: {
+      added?: { type?: unknown }[];
+      resolved?: { type?: unknown }[];
+      paired?: {
+        before?: { type?: unknown };
+        after?: { type?: unknown };
+        direction?: unknown;
+      }[];
+    };
+    cells?: { field?: unknown }[];
+  };
+  const exceptions = changes?.exceptions;
+  const pairs = exceptions?.paired ?? [];
+  const types = [
+    ...(exceptions?.added ?? []),
+    ...(exceptions?.resolved ?? []),
+    ...pairs.flatMap((pair) => [pair.before, pair.after]),
+  ].map((exception) => exception?.type);
+  for (const type of types) {
+    if (!isOneOf(type, EXCEPTION_TYPES)) {
+      throw new Error(`ukjent meldingstype i changes: ${String(type)}`);
+    }
+  }
+  for (const { direction } of pairs) {
+    if (!isOneOf(direction, DIRECTIONS)) {
+      throw new Error(`ukjent direction i changes: ${String(direction)}`);
+    }
+  }
+  for (const { field } of changes?.cells ?? []) {
+    if (!isOneOf(field, WEEK_FIELDS)) {
+      throw new Error(`ukjent field i changes: ${String(field)}`);
+    }
+  }
+}
+
+/**
  * `run` med `changes` som API-et gir etter overgangen `pair`, for eksempel `"A-B"` for B etter
  * A (FR-17). Endringene er ekte svar fra `compare_runs`, lest fra
  * `testdata/mrp-run-changes-examples.json`. Backendtesten `{pair}-FR-17-eksempler` sjekker
  * fila mot `compare_runs`, så frontend regner aldri endringer selv, heller ikke i testene.
  */
 export function withChanges(run: MrpRun, pair: ChangePair): MrpRun {
-  return {
-    ...run,
-    changes: structuredClone(changeExamples.examples[pair]) as RunChanges,
-  };
+  const changes: unknown = structuredClone(changeExamples.examples[pair]);
+  assertRunChanges(changes);
+  return { ...run, changes };
 }

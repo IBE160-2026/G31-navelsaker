@@ -955,10 +955,38 @@ describe("FR-19: «Last ned som CSV» på /mrp/:vare", () => {
     expect(downloadButton()).toBeNull();
   });
 
-  it("ingen kjøring: ingen knapp", async () => {
-    stubApi({ [LATEST]: () => json(200, null) });
-    renderAt("/mrp");
-    await screen.findByText(/Ingen MRP-kjøring ennå\./);
-    expect(downloadButton()).toBeNull();
+  it("tiltak 26: ny kjøring på samme side gir fil med navn og innhold fra den nye kjøringen", async () => {
+    const next = withChanges(
+      scenarioBRun(2, new Date(2026, 11, 11, 11, 5).toISOString()),
+      "A-B",
+    );
+    stubApi({
+      [LATEST]: () => json(200, scenarioARun(1, CREATED)),
+      [RUNS]: () => json(201, next),
+    });
+    renderAt("/mrp/PLT-900");
+    await screen.findByRole("heading", { name: /^PLT-900 / });
+    fireEvent.click(screen.getByRole("button", { name: "Kjør MRP" }));
+    await screen.findByText(/^MRP er kjørt kl\. \d\d:\d\d\.$/);
+
+    fireEvent.click(downloadButton() as HTMLButtonElement);
+    expect(downloadCsv).toHaveBeenCalledTimes(1);
+    expect(downloadCsv).toHaveBeenCalledWith(
+      "mrp-tabell-PLT-900-2026-12-11-1105.csv",
+      csv.mrpTableCsv(next.result.items["PLT-900"]),
+    );
+    expect(csv.mrpTableCsv(next.result.items["PLT-900"])).not.toBe(
+      csv.mrpTableCsv(scenarioARun().result.items["PLT-900"]),
+    );
   });
+
+  it.each(["/mrp", "/mrp/PLT-900"])(
+    "ingen kjøring, %s: ingen knapp (tiltak 26, R6)",
+    async (path) => {
+      stubApi({ [LATEST]: () => json(200, null) });
+      renderAt(path);
+      await screen.findByText(/Ingen MRP-kjøring ennå\./);
+      expect(downloadButton()).toBeNull();
+    },
+  );
 });

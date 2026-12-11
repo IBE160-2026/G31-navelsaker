@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "check": "biome check",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "tsc -b && vitest run"
   },
   "dependencies": {
     "@fontsource/manrope": "5.3.0",
