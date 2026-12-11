@@ -29,6 +29,9 @@ import {
   withChanges,
 } from "../mrp/scenarios.testdata";
 
+// jsdom kan ikke laste ned filer, så testene ser hva som sendes til nedlastingen (FR-19).
+vi.mock("../mrp/download", () => ({ downloadCsv: vi.fn() }));
+
 // `navigation.ts` har tilstand på modulnivå (første lasting), så hver test importerer sidene
 // på nytt, som i `PageTitle.test.tsx`.
 let MrpPage: typeof import("./MrpPage").MrpPage;
@@ -862,5 +865,55 @@ describe("UX-DR16: statuslinjen på /mrp (story 4.6)", () => {
     });
     await waitFor(() => expect(screen.queryByText(STALE)).toBeNull());
     expect(pending.fetches).toBe(2);
+  });
+});
+
+describe("FR-19: «Last ned som CSV» på /mrp/:vare", () => {
+  const CREATED = new Date(2026, 11, 11, 10, 42).toISOString();
+  // Hentes etter `vi.resetModules()`, så det er den samme modulen som siden bruker.
+  let downloadCsv: typeof import("../mrp/download").downloadCsv;
+  let csv: typeof import("../mrp/csv");
+
+  beforeEach(async () => {
+    ({ downloadCsv } = await import("../mrp/download"));
+    csv = await import("../mrp/csv");
+  });
+
+  function downloadButton(): HTMLButtonElement | null {
+    return screen.queryByRole("button", { name: "Last ned som CSV" });
+  }
+
+  it("PLT-900: knappen står i overskriftslinja og laster ned tabellen for varen", async () => {
+    const run = scenarioARun(1, CREATED);
+    stubApi({ [LATEST]: () => json(200, run) });
+    renderAt("/mrp/PLT-900");
+    await screen.findByRole("heading", { name: /^PLT-900 / });
+
+    const button = downloadButton();
+    expect(button?.className).toBe("button-secondary");
+    expect(button?.getAttribute("tabindex")).toBeNull();
+    expect(button?.closest(".mrp-item__header")).not.toBeNull();
+    button?.focus();
+    expect(document.activeElement).toBe(button);
+
+    fireEvent.click(button as HTMLButtonElement);
+    expect(downloadCsv).toHaveBeenCalledWith(
+      "mrp-tabell-PLT-900-2026-12-11-1042.csv",
+      csv.mrpTableCsv(run.result.items["PLT-900"]),
+    );
+  });
+
+  it("ukjent vare: ingen knapp", async () => {
+    stubApi({ [LATEST]: () => json(200, scenarioARun(1, CREATED)) });
+    renderAt("/mrp/XYZ");
+    await screen.findByText("Fant ikke varen XYZ.");
+    expect(downloadButton()).toBeNull();
+  });
+
+  it("ingen kjøring: ingen knapp", async () => {
+    stubApi({ [LATEST]: () => json(200, null) });
+    renderAt("/mrp");
+    await screen.findByText(/Ingen MRP-kjøring ennå\./);
+    expect(downloadButton()).toBeNull();
   });
 });

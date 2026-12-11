@@ -3,7 +3,8 @@
  *
  * Frontend regner ikke MRP, og sammenligner aldri kjøringer selv: endrede celler slås opp i
  * `changes.cells` fra API-et. Funksjonene grupperer, filtrerer og formaterer det backend har
- * beregnet. Det eneste som summeres, er de forfalte forslagene i kolonnen «Før u1».
+ * beregnet. Det eneste som summeres, er de forfalte forslagene i kolonnen «Før u1»
+ * (`pastDueTotal`).
  */
 import type {
   ChangedCell,
@@ -45,7 +46,8 @@ export type TableRow = {
   previous: (number | null)[];
 };
 
-const ROWS: { field: WeekField; label: string }[] = [
+/** De seks radene i tabellen og i CSV-fila (FR-15, FR-19), med feltnavnene fra fasiten. */
+export const ROWS: { field: WeekField; label: string }[] = [
   { field: "gross_requirements", label: "Bruttobehov" },
   { field: "scheduled_receipts", label: "Åpne ordre" },
   { field: "projected_on_hand", label: "Beregnet lager" },
@@ -114,16 +116,28 @@ function lotSizingLabel(lotSizing: ItemResult["lot_sizing"]): string {
   return "–";
 }
 
+function pastDueOrders(item: ItemResult) {
+  return (item.planned_orders ?? []).filter((order) =>
+    isPastDue(order.release_week),
+  );
+}
+
+/**
+ * Summen av de forfalte forslagene for varen, 0 uten forfalte. Dette er det eneste frontend
+ * summerer, og både skjermen (`pastDueReleases`) og CSV-fila (FR-19) bruker det.
+ */
+export function pastDueTotal(item: ItemResult): number {
+  return pastDueOrders(item).reduce((sum, order) => sum + order.quantity, 0);
+}
+
 /**
  * «Før u1» i planlagt frigivelse: summen av de forfalte forslagene, så frigivelsesukene
  * stigende i parentes, for eksempel «2 (u−3, u0)». Tom tekst uten forfalte forslag.
  */
 export function pastDueReleases(item: ItemResult): string {
-  const pastDue = (item.planned_orders ?? []).filter((order) =>
-    isPastDue(order.release_week),
-  );
+  const pastDue = pastDueOrders(item);
   if (pastDue.length === 0) return "";
-  const total = pastDue.reduce((sum, order) => sum + order.quantity, 0);
+  const total = pastDueTotal(item);
   const releaseWeeks = [
     ...new Set(pastDue.map((order) => order.release_week)),
   ].sort((a, b) => a - b);

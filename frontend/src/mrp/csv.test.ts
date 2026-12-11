@@ -1,0 +1,190 @@
+import { describe, expect, it } from "vitest";
+import expected from "../../../testdata/testfartoy-v1/expected.json";
+import input from "../../../testdata/testfartoy-v1/input.json";
+import {
+  csvText,
+  mrpTableCsv,
+  mrpTableFileName,
+  proposalsCsv,
+  proposalsFileName,
+} from "./csv";
+import { proposalRows } from "./proposals";
+import {
+  scenarioAResult,
+  scenarioBRun,
+  withChanges,
+} from "./scenarios.testdata";
+
+const BOM = String.fromCharCode(0xfeff);
+const A = expected.scenarios.A.items;
+
+/** Radene i fila som felt, uten BOM og uten tom rest etter siste CRLF. */
+function lines(text: string): string[][] {
+  expect(text.startsWith(BOM)).toBe(true);
+  const body = text.slice(BOM.length);
+  expect(body.endsWith("\r\n")).toBe(true);
+  return body
+    .slice(0, -2)
+    .split("\r\n")
+    .map((line) => line.split(";"));
+}
+
+function local(
+  year: number,
+  month: number,
+  day: number,
+  hours: number,
+  minutes: number,
+): string {
+  return new Date(year, month - 1, day, hours, minutes).toISOString();
+}
+
+describe("FR-19: formatet", () => {
+  it("BOM først, semikolon mellom feltene og CRLF etter hver rad", () => {
+    expect(
+      csvText([
+        ["a", 1],
+        ["b", -8],
+      ]),
+    ).toBe(`${BOM}a;1\r\nb;-8\r\n`);
+  });
+
+  it('felt med ; " eller linjeskift står i anførselstegn, med "" for "', () => {
+    expect(csvText([["x;y", 'si "hei"', "to\nlinjer", "vanlig"]])).toBe(
+      `${BOM}"x;y";"si ""hei""";"to\nlinjer";vanlig\r\n`,
+    );
+  });
+});
+
+describe("FR-19: bestillingsforslag, scenario A", () => {
+  it("overskrift og 19 rader i samme rekkefølge som tabellen", () => {
+    const rows = proposalRows(scenarioAResult());
+    const fasitCount = Object.values(A).reduce(
+      (sum, item) => sum + item.planned_orders.length,
+      0,
+    );
+    const file = lines(proposalsCsv(rows));
+    expect(file[0]).toEqual([
+      "Vare",
+      "Navn",
+      "Type",
+      "Antall",
+      "Frigivelsesuke",
+      "Mottaksuke",
+      "Forfalt",
+    ]);
+    expect(file).toHaveLength(fasitCount + 1);
+    expect(fasitCount).toBe(19);
+    expect(file.slice(1).map((line) => line[0])).toEqual(
+      rows.map((row) => row.itemId),
+    );
+  });
+
+  it("MOT-210 (-8) og VIN-920 (0) er forfalt, med vanlig bindestrek som minus", () => {
+    const file = lines(proposalsCsv(proposalRows(scenarioAResult())));
+    const pastDue = file.slice(1).filter((line) => line[6] === "Ja");
+    const name = input.items.find((raw) => raw.id === "MOT-210")?.name;
+    expect(pastDue).toEqual([
+      ["MOT-210", name, "Innkjøp", "1", "-8", "12", "Ja"],
+      expect.arrayContaining(["VIN-920", "0", "Ja"]),
+    ]);
+    expect(
+      file.slice(1).every((line) => line[6] === "Ja" || line[6] === "Nei"),
+    ).toBe(true);
+    expect(file.flat().join("")).not.toContain("−");
+  });
+
+  it("B etter A: bare forslagene i B, ingen av de 11 borte (vedtak 3)", () => {
+    const run = withChanges(scenarioBRun(2), "A-B");
+    const rows = proposalRows(run.result, run.changes);
+    expect(rows.filter((row) => row.status === "removed")).toHaveLength(11);
+    const current = rows.filter((row) => row.status !== "removed");
+    const file = lines(proposalsCsv(current));
+    expect(file).toHaveLength(20);
+    expect(file.flat()).not.toContain("borte");
+    expect(file.flat()).not.toContain("ny");
+  });
+
+  it('tegn i navn: ; og " gir felt i anførselstegn, og alle rader har like mange felt', () => {
+    const result = scenarioAResult();
+    result.items["MOT-210"].name = 'Motor; "stor"';
+    const text = proposalsCsv(proposalRows(result));
+    expect(text).toContain('MOT-210;"Motor; ""stor""";Innkjøp;1;-8;12;Ja\r\n');
+    const records = text
+      .slice(BOM.length, -2)
+      .split("\r\n")
+      .map((line) => line.replace(/"(?:[^"]|"")*"/g, "x").split(";").length);
+    expect(new Set(records)).toEqual(new Set([7]));
+  });
+});
+
+describe("FR-19: MRP-tabell, scenario A", () => {
+  const FIELDS = [
+    "gross_requirements",
+    "scheduled_receipts",
+    "projected_on_hand",
+    "net_requirements",
+    "planned_order_receipts",
+    "planned_order_releases",
+  ] as const;
+
+  it("PLT-900: overskrift, seks rader med fasitens tall, 0 for null og «Før u1» som i vedtak 2", () => {
+    const item = scenarioAResult().items["PLT-900"];
+    const file = lines(mrpTableCsv(item));
+    expect(file[0]).toEqual([
+      "Rad",
+      "Før u1",
+      ...Array.from({ length: 16 }, (_, index) => `Uke ${index + 1}`),
+    ]);
+    expect(file.slice(1).map((line) => line[0])).toEqual([
+      "Bruttobehov",
+      "Åpne ordre",
+      "Beregnet lager",
+      "Nettobehov",
+      "Planlagt mottak",
+      "Planlagt frigivelse",
+    ]);
+    const onHand = input.items.find((raw) => raw.id === "PLT-900")?.on_hand;
+    FIELDS.forEach((field, index) => {
+      const line = file[index + 1];
+      expect(line.slice(2)).toEqual(A["PLT-900"][field].map(String));
+      const before =
+        field === "projected_on_hand"
+          ? String(onHand)
+          : field === "planned_order_releases"
+            ? "0"
+            : "";
+      expect(line[1]).toBe(before);
+    });
+    expect(file.slice(1).flatMap((line) => line.slice(2))).toContain("0");
+  });
+
+  it("MOT-210: «Før u1» i planlagt frigivelse er summen av de forfalte forslagene", () => {
+    const item = scenarioAResult().items["MOT-210"];
+    const sum = A["MOT-210"].planned_orders
+      .filter((order) => order.release_week <= 0)
+      .reduce((total, order) => total + order.quantity, 0);
+    const file = lines(mrpTableCsv(item));
+    expect(file[6][0]).toBe("Planlagt frigivelse");
+    expect(file[6][1]).toBe(String(sum));
+    expect(sum).toBe(1);
+  });
+});
+
+describe("FR-19: filnavn med tidspunktet for kjøringen i lokal tid (vedtak 4)", () => {
+  it("bestillingsforslag og MRP-tabell", () => {
+    const createdAt = local(2026, 12, 11, 10, 42);
+    expect(proposalsFileName(createdAt)).toBe(
+      "bestillingsforslag-2026-12-11-1042.csv",
+    );
+    expect(mrpTableFileName("PLT-900", createdAt)).toBe(
+      "mrp-tabell-PLT-900-2026-12-11-1042.csv",
+    );
+  });
+
+  it("ledende nuller i måned, dag, time og minutt", () => {
+    expect(proposalsFileName(local(2027, 1, 2, 3, 4))).toBe(
+      "bestillingsforslag-2027-01-02-0304.csv",
+    );
+  });
+});
