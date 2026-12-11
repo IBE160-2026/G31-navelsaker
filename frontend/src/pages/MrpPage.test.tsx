@@ -768,25 +768,24 @@ describe("FR-17, UX-DR11: endrede celler på /mrp/:vare", () => {
     expect(showPreviousBox()?.checked).toBe(false);
   });
 
-  it("tiltak 23 R4: cellene følger en ny kjøring med andre endringer (C etter A, så B etter C)", async () => {
+  it("tiltak 23 R4: cellene følger en ny kjøring med andre endringer (B etter C, så A etter B)", async () => {
     stubApi({
-      [LATEST]: () => json(200, withChanges(scenarioCRun(2), "A-C")),
-      [RUNS]: () => json(201, withChanges(scenarioBRun(3), "C-B")),
+      [LATEST]: () => json(200, withChanges(scenarioBRun(2), "C-B")),
+      [RUNS]: () => json(201, withChanges(scenarioARun(3), "B-A")),
     });
     renderAt("/mrp/GIR-220");
     await screen.findByRole("region", { name: "MRP-tabell for GIR-220" });
-    expect(changedCells("GIR-220")).toHaveLength(11);
+    expect(changedCells("GIR-220")).toHaveLength(19);
     expect(cell("GIR-220", 2, 0).getAttribute("title")).toBe(
-      "Forrige kjøring: 1",
+      "Forrige kjøring: 0",
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Kjør MRP" }));
     await screen.findByText(/^MRP er kjørt kl\. \d\d:\d\d\.$/);
 
-    expect(changedCells("GIR-220")).toHaveLength(19);
-    expect(cell("GIR-220", 2, 0).getAttribute("title")).toBe(
-      "Forrige kjøring: 0",
-    );
+    // B-A har 8 celler for GIR-220, så en celle fra C-B som står igjen, gir flere (funn 3).
+    expect(changedCells("GIR-220")).toHaveLength(8);
+    expect(cell("GIR-220", 2, 0).hasAttribute("title")).toBe(false);
   });
 
   it("tiltak 23 R4: kjøring startet på /forslag og besvart på /mrp markerer cellene der", async () => {
@@ -807,6 +806,9 @@ describe("FR-17, UX-DR11: endrede celler på /mrp/:vare", () => {
     );
 
     await waitFor(() => expect(changedCells("RBE-000")).toHaveLength(8));
+    expect(cell("RBE-000", 0, 16).getAttribute("title")).toBe(
+      "Forrige kjøring: 1",
+    );
     expect(screen.getByText(/^MRP er kjørt kl\. \d\d:\d\d\.$/)).toBeTruthy();
   });
 });

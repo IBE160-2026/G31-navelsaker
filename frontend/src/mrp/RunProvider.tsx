@@ -68,7 +68,7 @@ export function RunProvider({ children }: { children: ReactNode }) {
 }
 
 function withoutTrailingSlash(pathname: string): string {
-  return pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  return pathname.replace(/\/+$/, "") || "/";
 }
 
 /** Kjørestatusen fra `RunProvider`. Kaster utenfor provideren. */

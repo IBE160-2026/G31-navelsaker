@@ -220,8 +220,8 @@ export function resolvedMessages(
   return resolved;
 }
 
-// Bare «ny» bøyes etter antallet (tiltak 23, vedtak 3). De andre ordene er de samme som
-// merkelappene på kortene, og står likt i entall og flertall.
+// Bare «ny» bøyes etter antallet (tiltak 23, vedtak 3). De andre ordene, og «løst» under, er
+// de samme som merkelappene på kortene og «Løst: …», og står likt i entall og flertall.
 const SUMMARY: [MessageChange["kind"], (count: number) => string][] = [
   ["added", (count) => (count === 1 ? "ny" : "nye")],
   ["worsened", () => "forverret"],

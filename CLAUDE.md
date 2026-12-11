@@ -57,7 +57,7 @@ Innført som tiltak 18 (epic 3) og 22 (epic 4), og gjort til fast regel etter re
 
 ## Gjennomgang rundt diffen
 
-Innført som tiltak 24 etter retrospektiven av epic 5, der det Thobias fant lå rundt diffen. `bmad-code-review` og `bmad-walkthrough` har tre faste spørsmål i [_bmad/custom/bmad-code-review.toml](_bmad/custom/bmad-code-review.toml) og [_bmad/custom/bmad-walkthrough.toml](_bmad/custom/bmad-walkthrough.toml): om testdataene kan lages på nytt fra repoet, om README, PRD, testplan og UX-dokumentene stemmer, og om instruksene til Thobias er til å følge. Kodegjennomgangen fører svarene i triageloggen under «Rundt diffen». Spørsmålene endres i de filene, ikke i `.claude/skills/`.
+Innført som tiltak 24 etter retrospektiven av epic 5, der det Thobias fant lå rundt diffen. `bmad-code-review` og `bmad-walkthrough` stiller tre faste spørsmål fra [_bmad/custom/rundt-diffen.md](_bmad/custom/rundt-diffen.md): om testdataene kan lages på nytt fra repoet, om README, PRD, testplan og UX-dokumentene stemmer, og om instruksene til Thobias er til å følge. Overstyringene i [_bmad/custom/bmad-code-review.toml](_bmad/custom/bmad-code-review.toml) og [_bmad/custom/bmad-walkthrough.toml](_bmad/custom/bmad-walkthrough.toml) viser til fila. Kodegjennomgangen fører svarene i triageloggen under «Rundt diffen». Spørsmålene endres i `rundt-diffen.md`, ikke i `.claude/skills/`.
 
 ## Sporbarhet fra krav til kode
 

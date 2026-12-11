@@ -1,12 +1,10 @@
 # Prosjektets overstyring av bmad-code-review (tiltak 24 fra retrospektiven av epic 5, P1).
-# Det Thobias fant i epic 5, lå rundt diffen, og ingen gjennomgang spurte etter det.
-# Faktaene under legges til standardverdiene i skillen. Endre dem her, ikke i .claude/skills/.
+# Faktaene legges til standardverdiene i skillen. Endre dem her, ikke i .claude/skills/.
+# Spørsmålene står i rundt-diffen.md, som deles med bmad-walkthrough.
 
 [workflow]
 
 persistent_facts = [
-  "Tiltak 24 (vedtak 4 i spec-tiltak-epic-5-23-24): Etter triagen, og før funnene legges fram, svarer gjennomgangen selv på tre faste spørsmål om det som ligger rundt diffen. Svarene føres i triageloggen i specen under overskriften «Rundt diffen», og hvert problem blir en egen rad i triagetabellen med lag «rundt».",
-  "Spørsmål 1: Kan testdata og eksempelfiler som endres eller brukes i diffen, lages på nytt fra repoet, med en generator eller et skript som er sjekket inn? Sjekk at generatoren finnes og at en test holder fila lik den.",
-  "Spørsmål 2: Stemmer README, PRD-en (brukerreisene UJ-n og FR-tekstene), docs/testplan.md og UX-dokumentene (DESIGN.md og EXPERIENCE.md) fortsatt med det diffen leverer? Les de delene som omtaler det som er endret.",
-  "Spørsmål 3: Er instruksene til Thobias til å følge: nettlesersteg i testplanen og chatten, manus til video og skjermbilder? Hvert steg skal si side, plassering på siden og hva som skal skje, også når ingenting skal skje.",
+  "Tiltak 24 (vedtak 4 i spec-tiltak-epic-5-23-24): Etter triagen (step-03-triage.md) og før funnene legges fram, svarer gjennomgangen selv på de tre spørsmålene i rundt-diffen.md, også når gjennomgangen ellers er ren. Med spec føres svarene i triageloggen i specen under overskriften «Rundt diffen», og hvert problem blir en egen rad i triagetabellen med «rundt» som lag. Uten spec står svarene i chatten sammen med funnene.",
+  "file:{project-root}/_bmad/custom/rundt-diffen.md",
 ]

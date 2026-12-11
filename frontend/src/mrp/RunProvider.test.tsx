@@ -9,7 +9,7 @@ import {
 import { Link, Route, Routes } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SERVER_ERROR_TEXT } from "./proposals";
-import { scenarioARun } from "./scenarios.testdata";
+import { scenarioARun, scenarioBRun, withChanges } from "./scenarios.testdata";
 
 // `navigation.ts` har tilstand på modulnivå (første lasting), så sidene og provideren
 // importeres på nytt for hver test, som i `MrpPage.test.tsx`.
@@ -184,10 +184,12 @@ describe("Tiltak 23 R1: ingen gammel kjøring når hentingen ved sidebesøk feil
     let fails = false;
     stubApi({
       [LATEST]: () =>
-        fails ? new Response("", { status: 502 }) : json(200, scenarioARun(1)),
+        fails
+          ? new Response("", { status: 502 })
+          : json(200, withChanges(scenarioBRun(2), "A-B")),
     });
     renderApp("/forslag");
-    await screen.findByRole("heading", { name: /^Meldinger/ });
+    await screen.findByRole("heading", { name: "Meldinger (3: 1 forverret)" });
     expect(screen.getByText(/^Siste kjøring:/)).toBeTruthy();
 
     fails = true;
@@ -196,6 +198,8 @@ describe("Tiltak 23 R1: ingen gammel kjøring når hentingen ved sidebesøk feil
     expect(screen.queryByRole("region", { name: /^MRP-tabell/ })).toBeNull();
     expect(screen.queryByText(/^Siste kjøring:/)).toBeNull();
     expect(screen.queryByText("Henter …")).toBeNull();
+    expect(document.querySelector(".changed-cell")).toBeNull();
+    expect(screen.queryByText("ny")).toBeNull();
 
     fails = false;
     fireEvent.click(screen.getByRole("button", { name: "Prøv igjen" }));
@@ -241,16 +245,19 @@ describe("Vedtak 1: bekreftelsen og feillinja fjernes ved ny adresse", () => {
   });
 
   it("tiltak 23 R6: står etter videresendingen fra /mrp/ med skråstrek til første vare", async () => {
+    const created = deferred<Response>();
     stubApi({
       [LATEST]: () => json(200, null),
-      [RUNS]: () => json(201, scenarioARun(1)),
+      [RUNS]: () => created.promise,
     });
     renderApp("/mrp/");
     await screen.findByText(/Ingen MRP-kjøring ennå\./);
     fireEvent.click(runButton());
+    // Bekreftelsen settes i samme oppdatering som kjøringen, før videresendingen (funn 1).
+    await act(async () => created.resolve(json(201, scenarioARun(1))));
 
     await screen.findByRole("region", { name: "MRP-tabell for RBE-000" });
-    expect(await screen.findByText(CONFIRMATION)).toBeTruthy();
+    expect(screen.getByText(CONFIRMATION)).toBeTruthy();
   });
 
   it("feillinja fjernes ved bytte til en annen side", async () => {
