@@ -30,8 +30,9 @@ const RunContext = createContext<RunState | null>(null);
  * Når kjøringen lykkes, vises den nye kjøringen med en gang, og antallet settes til 0 før det
  * hentes på nytt, så statuslinjen ikke blinker (tiltak 21).
  *
- * Bekreftelsen og feillinjen fjernes ved hver ny adresse, også en annen vare på `/mrp`, men
- * ikke ved videresendingen fra `/mrp` til første vare (vedtak 1).
+ * Bekreftelsen og feillinjen fjernes når stien endres, også til en annen vare på `/mrp`, men
+ * ikke ved videresendingen fra `/mrp` til første vare (vedtak 1). En lenke til siden brukeren
+ * står på, endrer ikke stien, og `/mrp/` regnes som `/mrp` (tiltak 23, R6).
  */
 export function RunProvider({ children }: { children: ReactNode }) {
   const latest = useLatestRun();
@@ -48,23 +49,26 @@ export function RunProvider({ children }: { children: ReactNode }) {
   const feedback = useRunFeedback(onRun);
   const { clear } = feedback;
 
-  const location = useLocation();
+  const path = withoutTrailingSlash(useLocation().pathname);
   const navigationType = useNavigationType();
-  const previous = useRef({ key: location.key, pathname: location.pathname });
+  const previous = useRef(path);
   useEffect(() => {
     const from = previous.current;
-    if (from.key === location.key) return;
-    previous.current = { key: location.key, pathname: location.pathname };
-    const redirectFromMrp =
-      from.pathname === "/mrp" && navigationType === "REPLACE";
+    if (from === path) return;
+    previous.current = path;
+    const redirectFromMrp = from === "/mrp" && navigationType === "REPLACE";
     if (!redirectFromMrp) clear();
-  }, [location.key, location.pathname, navigationType, clear]);
+  }, [path, navigationType, clear]);
 
   const value = useMemo(
     () => ({ latest, pending, feedback }),
     [latest, pending, feedback],
   );
   return <RunContext.Provider value={value}>{children}</RunContext.Provider>;
+}
+
+function withoutTrailingSlash(pathname: string): string {
+  return pathname.replace(/\/+$/, "") || "/";
 }
 
 /** Kjørestatusen fra `RunProvider`. Kaster utenfor provideren. */

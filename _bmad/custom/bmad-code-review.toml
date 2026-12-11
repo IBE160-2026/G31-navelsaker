@@ -1,0 +1,10 @@
+# Prosjektets overstyring av bmad-code-review (tiltak 24 fra retrospektiven av epic 5, P1).
+# Faktaene legges til standardverdiene i skillen. Endre dem her, ikke i .claude/skills/.
+# Spørsmålene står i rundt-diffen.md, som deles med bmad-walkthrough.
+
+[workflow]
+
+persistent_facts = [
+  "Tiltak 24 (vedtak 4 i spec-tiltak-epic-5-23-24): Etter triagen (step-03-triage.md) og før funnene legges fram, svarer gjennomgangen selv på de tre spørsmålene i rundt-diffen.md, også når gjennomgangen ellers er ren. Med spec føres svarene i triageloggen i specen under overskriften «Rundt diffen», og hvert problem blir en egen rad i triagetabellen med «rundt» som lag. Uten spec står svarene i chatten sammen med funnene.",
+  "file:{project-root}/_bmad/custom/rundt-diffen.md",
+]

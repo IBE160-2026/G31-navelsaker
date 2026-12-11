@@ -1,0 +1,10 @@
+# Prosjektets overstyring av bmad-walkthrough (tiltak 24 fra retrospektiven av epic 5, P1).
+# Faktaene legges til standardverdiene i skillen. Endre dem her, ikke i .claude/skills/.
+# Spørsmålene står i rundt-diffen.md, som deles med bmad-code-review.
+
+[workflow]
+
+persistent_facts = [
+  "Tiltak 24 (vedtak 4 i spec-tiltak-epic-5-23-24): I teststeget (step-04-testing.md) og i oppsummeringen (step-05-wrapup.md) stilles de tre spørsmålene i rundt-diffen.md til Thobias. Ta med det kodegjennomgangen svarte under «Rundt diffen» i triageloggen, hvis det finnes.",
+  "file:{project-root}/_bmad/custom/rundt-diffen.md",
+]

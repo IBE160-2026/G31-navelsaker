@@ -50,7 +50,7 @@ Vaktprøvene gjøres midlertidig og tilbakestilles. R3-radene testes i `Proposal
 | Felt lagt til i typen | `ItemResult` får et valgfritt felt som ikke er i fila | `npm run build` feiler (`satisfies`) |
 | `past_due_requirements` borte i D | `scenarioDRun` setter ikke feltet | Frontendtesten feiler |
 | `latest` gir 200 uten kjøring, før en kjøring er vist | HTML-body, `{}` eller `[]` | Feillinje med `SERVER_ERROR_TEXT` og «Prøv igjen», ingen «Henter …» |
-| `latest` gir 200 uten kjøring etter en gyldig kjøring («Prøv igjen») | HTML-body | Feillinje med «Prøv igjen», og den viste kjøringen står uendret |
+| `latest` gir 200 uten kjøring etter en gyldig kjøring («Prøv igjen») | HTML-body | Feillinje med «Prøv igjen», og den viste kjøringen står uendret. **Endret 2026-12-11 av tiltak 23 (R1, vedtak 1, avgjort av Thobias):** kjøringen fjernes, så bare feillinja vises. Se [spec-tiltak-epic-5-23-24-grenser-og-gjennomgang.md](spec-tiltak-epic-5-23-24-grenser-og-gjennomgang.md). |
 | `POST` gir 201 uten kjøring | HTML-body | Feillinje med `SERVER_ERROR_TEXT`, ingen bekreftelse, og den viste kjøringen står uendret |
 | `latest` gir 200 med `null` | – | Uendret: ingen kjøring, ingen feillinje |
 | Statuslinja på forsiden ved feil form | HTML-body fra `latest` | Uendret: viser ingenting (`HomePage.tsx:67-72`) |

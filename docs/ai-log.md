@@ -1283,6 +1283,44 @@ Legg til én ny oppføring under **Logg** etter en KI-sesjon som endrer kode, te
   - Thobias gikk gjennom PR #37 med `bmad-walkthrough` og godkjente uten rettinger. Observasjonen og refleksjonsnotatet skrev han selv. Observasjonen står ordrett i PR-en.
 - **Commit**: `27d2daf` (flettehashen for PR #36), `8cb6d91` (retrospektiven og sprintstatus), `2668bc0` (CLAUDE.md), pluss dokumentasjonscommiten som inneholder denne oppføringen.
 
+## 2026-12-11 — Tiltak 23 og 24 fra retrospektiven av epic 5
+
+- **Hvorfor**: Retrospektiven av epic 5 fant fem funn på grensene mellom storiene (R1–R4, R6, tiltak 23), og at det Thobias fant, lå rundt diffen der ingen gjennomgang spurte (P1, tiltak 24). Thobias valgte å ta dem i en egen PR før story 6.1, som tiltak 19 og 20 før epic 5.
+- **Prompt(er)**:
+  - en bestilling i seks punkter: lese kildene, lage branchen fra `main` med flettehashen for PR #37, legge fram hvordan tiltakene skulle tas som spørsmål med anbefaling, og hva specen for 6.1 skal ta inn senere
+  - «A på begge, egen PR og persistent_facts»
+  - «A på alle fire» (S1–S4)
+  - svar på det nye spørsmålet om tiltak 15: «Vedtak 1 gjelder»
+  - «Ja, start gjennomgangen», «Hva anbefaler du» og «Ja» om raden for R6
+  - stegene i nettleseren, «stopp backend» og «start backend»
+  - «Ja, push og opprett PR-en», `bmad-walkthrough` med «neste» to ganger og godkjenning
+  - ba om grunnlag til observasjonen og refleksjonsnotatet, og skrev begge selv
+- **Verktøy/modell**: Claude Code (Opus 5.5) med `bmad-code-review`, `bmad-walkthrough` og `sesjonslogg`. Fire underagenter gikk gjennom diffen (Blind Hunter, Edge Case Hunter, Verification Gap og Acceptance Auditor). Koden ble skrevet av Claude selv, uten underagent. `sprint_status.py` oppdaterte tiltakene.
+- **Endringer**:
+  - `frontend/src/mrp/useLatestRun.ts` (R1), `pages/ProposalsPage.tsx` (R2), `mrp/messages.ts` (R3) og `mrp/RunProvider.tsx` (R6), med tester. R4 er nye tester i `MrpPage.test.tsx`.
+  - `_bmad/custom/rundt-diffen.md`, `bmad-code-review.toml` og `bmad-walkthrough.toml` (nye), og seksjonen «Gjennomgang rundt diffen» i `CLAUDE.md` (tiltak 24).
+  - `docs/testplan.md`: 6 steg under «Tiltak 23».
+  - DESIGN.md: vedtak 2 i `removed-row`.
+  - Specen for tiltakene med vedtak, triagelogg og Implementation Notes. Merknad i specen for tiltak 15. Tiltak 23 og 24 satt til `done`.
+- **Verifisering**:
+  - Frontend: 359 tester består (353 før). Bygget og Biome er rene. Backend er uendret, og 1037 tester består.
+  - Vaktprøve for hver retting. Testen for `/mrp/` i R6 feilet bare 2 av 5 ganger uten normaliseringen, før funn 1 ga den fast tidsrekkefølge. Etter det feilet den 6 av 6.
+  - Kodegjennomgang i fire lag med de faste spørsmålene rundt diffen for første gang: 9 funn, 8 rettet i `8b8e426`, 1 avgjort av Thobias og 10 avvist.
+  - Thobias gjennomførte de 6 stegene i nettleseren på en ny database, og alle var OK. Port 8000 og 5173 var ledige etterpå.
+- **Brukerens styring**:
+  - Thobias valgte anbefalingen på alle spørsmålene: egen PR, `persistent_facts` og S1–S4.
+  - Da R1 traff vedtaket fra tiltak 15 (epic 3), stoppet Claude og stilte et nytt spørsmål i stedet for å løse det «etter vedtaket». Thobias svarte at vedtak 1 gjelder.
+  - Om raden for R6 spurte Thobias «Hva anbefaler du» før han svarte, og valgte så å rette ordlyden.
+  - Første utkast av observasjonen sa at walkthroughen fant tingene. Claude pekte på at det var kodegjennomgangen, og Thobias endret teksten selv.
+  - Feil Claude gjorde, som ble fanget av gjennomgangen:
+    - spørsmålene sto ulikt i de to filene, selv om specen sa likt
+    - vaktprøven for R6 ble rapportert som god, men besto ved et tilfelle
+  - Første R6-test fulgte den tvetydige ordlyden i matrisen og prøvde feil oppførsel. Claude skrev om testen, ikke koden, og sa fra om det før gjennomgangen.
+  - Valg Claude tok uten å spørre:
+    - vaktprøven for R4 tok bort `showRun` i stedet for å fjerne `changes` fra svaret
+    - backend ble startet med fast `RBE_SESSION_SECRET`, så steg 6 ikke logget ut
+- **Commit**: `4a66a0a` (spec), `35844b9`, `e274b57`, `e934abe`, `46d5e48`, `271f212` (R1–R6), `758cf3f` (tiltak 24), `8b8e426` (retting), pluss dokumentasjonscommiten som inneholder denne oppføringen.
+
 ## 2026-12-11 — Endringsforslag: appen på nett via Render (NFR-8, AD-12)
 
 - **Hvorfor**: Thobias vil at appen skal være tilgjengelig på nett med en egen URL. PRD-en og arkitekturen sa at appen bare kjøres lokalt (NFR-1, AD-8, AD-11, og «Drift utenfor lokal maskin» under Utsatt).

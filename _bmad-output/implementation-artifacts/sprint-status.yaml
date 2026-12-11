@@ -246,7 +246,7 @@ action_items:
       forslag, «nye» i flertall, behold bekreftelsen ved lenke til samme side og /mrp/,
       og tester for at cellene på /mrp følger en ny kjøring (R1–R4, R6)"
     owner: "Claude"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-5-retro-2026-12-10.md"
   - id: "epic-5-retro-item-24-gi-kodegjennomgangen-og-walkthroughen-fa"
     epic: 5
@@ -254,7 +254,7 @@ action_items:
       rundt diffen: kan testdata lages på nytt fra repoet, stemmer README, PRD og
       brukerreisene, og er instruksene til Thobias til å følge (P1)"
     owner: "Claude"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-5-retro-2026-12-10.md"
   - id: "epic-5-retro-item-25-ta-skjermbildet-endrede-celler-png-på-ny"
     epic: 5
