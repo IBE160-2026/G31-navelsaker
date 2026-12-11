@@ -213,3 +213,9 @@ Spørsmålene med anbefaling gjorde det lett å styre, men jeg må passe på at 
 Det hjalp å starte med et åpent spørsmål og få en oversikt og en sammenligning av arbeid og kostnad før jeg bestemte noe, og jeg tok valgene selv, også da jeg gikk imot anbefalingen og valgte demo/demo etter å ha fått risikoen lagt fram. KI-en spurte meg når den oppdaget noe som endret planen, som nummerbyttet og ruteregelen, i stedet for å avgjøre det selv. Å endre PRD, arkitektur og epics før noen kode ble skrevet føltes som mye prosess for en liten endring, men det viste hvor mange steder i planene som forutsatte lokal kjøring, og gjør at koden i 6.2 kan spores tilbake til planene.
 
 *(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*
+
+## 2026-12-11 — Story 7.1: eksport av bestillingsforslag og MRP-tabell til CSV ([sesjonslogg](../.logs/thobias-navelsaker/955-2026-12-11-11-53-30-story-7-1-eksport-csv.md))
+
+KI-en gjorde det mulig å gå fra idé til levert funksjon på én dag, og gjennomgangen av specen fant et uklart punkt som ble et spørsmål til meg før koden ble skrevet, noe som sparte retting etterpå. Jeg valgte eksporten framfor anbefalingen og tok de viktige avgjørelsene selv, men KI-en gjorde også småfeil, som å gjette et varenavn og kjøre to vaktprøver samtidig, så jeg må fortsatt sjekke det den leverer. Jeg lærte hvordan git worktree lar flere spor gå parallelt, men også at sporene kan kollidere når de endrer de samme planleggingsdokumentene.
+
+*(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*
