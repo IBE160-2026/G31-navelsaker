@@ -220,16 +220,18 @@ export function resolvedMessages(
   return resolved;
 }
 
-const SUMMARY: [MessageChange["kind"], string][] = [
-  ["added", "ny"],
-  ["worsened", "forverret"],
-  ["improved", "forbedret"],
-  ["changed", "endret"],
+// Bare «ny» bøyes etter antallet (tiltak 23, vedtak 3). De andre ordene er de samme som
+// merkelappene på kortene, og står likt i entall og flertall.
+const SUMMARY: [MessageChange["kind"], (count: number) => string][] = [
+  ["added", (count) => (count === 1 ? "ny" : "nye")],
+  ["worsened", () => "forverret"],
+  ["improved", () => "forbedret"],
+  ["changed", () => "endret"],
 ];
 
 /**
  * Overskriften for meldingene (vedtak 2): «Meldinger (3)», eller «Meldinger (3: 1 forverret,
- * 1 løst)» med bare typene som finnes, i rekkefølgen ny, forverret, forbedret, endret, løst.
+ * 1 løst)» med bare typene som finnes, i rekkefølgen ny/nye, forverret, forbedret, endret, løst.
  * Tallet er meldingene i siste kjøring. Løste telles bare i parentesen.
  */
 export function messagesHeading(
@@ -239,7 +241,7 @@ export function messagesHeading(
   const parts: string[] = [];
   for (const [kind, word] of SUMMARY) {
     const count = cards.filter((card) => card.change?.kind === kind).length;
-    if (count > 0) parts.push(`${count} ${word}`);
+    if (count > 0) parts.push(`${count} ${word(count)}`);
   }
   if (resolvedCount > 0) parts.push(`${resolvedCount} løst`);
   const detail = parts.length > 0 ? `: ${parts.join(", ")}` : "";
