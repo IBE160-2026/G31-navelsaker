@@ -203,3 +203,9 @@ Jeg lærte at jeg må si fra når instruksene fra KI-en er uklare, fordi den ikk
 Jeg lærte at det jeg skriver i refleksjonsnotatene, kan bli til faste regler for hvordan KI-en skal jobbe, og at det gjør notatene til mer enn en oppsummering. Retrospektiven viste at de viktigste lærdommene handlet om prosessen og ikke om koden, og at gjennomgangene ikke ser det som ligger rundt diffen.
 
 *(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*
+
+## 2026-12-11 — Tiltak 23 og 24 fra retrospektiven av epic 5 ([sesjonslogg](../.logs/thobias-navelsaker/957-2026-12-11-09-23-41-tiltak-23-24-grenser-og-gjennomgang.md))
+
+Spørsmålene med anbefaling gjorde det lett å styre, men jeg må passe på at jeg ikke velger anbefalingen av vane, og jeg vil heller spørre «Hva anbefaler du?» og vurdere svaret. KI-en gjorde feil som den selv rapporterte som gode, blant annet en vaktprøve som bare besto ved et tilfelle, så jeg stoler mindre på dens egne kontroller enn før. Det var andre KI-lag som fanget feilene, ikke jeg, og det er nyttig, men jeg må fortsatt sjekke selv, for eksempel ved å teste i nettleseren og lese det jeg skal godkjenne.
+
+*(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*

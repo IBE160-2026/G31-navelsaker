@@ -314,7 +314,7 @@ Flatt. Dybde lages med `{colors.surface}` mot `{colors.background}` og tynne `{c
 - **Meldingskort (`message-card-*`).** Hvitt kort med 4 px kant til venstre og en merkelapp i fargen til meldingens betydning: rød (forfalt, forverret), rav (obs) eller grønn (forbedret). Varenavnet er en lenke.
 - **Merkelapper.** `tag-past-due`: rød pille med «u−10 forfalt». `change-label`: «ny» i tekstfarge med tynn kant og uten fyll.
 - **Endret celle (`changed-cell`).** Tallet i vekt 800 med prikket understrek. Verdien fra forrige kjøring vises som verktøytips. Tallet vises alltid, også «0» der null ellers er en tom celle (story 5.3, vedtak 1).
-- **Fjernet rad (`removed-row`).** Dempet tekst, gjennomstreket, med merkelappen «borte».
+- **Fjernet rad (`removed-row`).** Dempet tekst, gjennomstreket, med merkelappen «borte». En forfalt frigivelsesuke står som tekst («u−8 forfalt») uten `tag-past-due`. Rødt betyr E2 eller feil (UX-DR19), ikke et forslag som er borte (tiltak 23, vedtak 2).
 - **Datatabell (`data-table`).** Hvit, med tynne radlinjer, dempede kolonneoverskrifter og tabulære tall. Kolonnen «Før u1» har `{colors.surface-muted}`.
 - **Valgt rad eller node (`list-item-selected`).** `{colors.accent-subtle}` og 3 px strek til venstre i `{colors.accent}`.
 - **Felt (`input`, `input-error`).** Etikett over feltet. Ved feil: 2 px kant i `{colors.danger}` og meldingen rett under i rødt.

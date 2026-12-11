@@ -927,6 +927,22 @@ describe("FR-17, UX-DR8, UX-DR19: markeringer på /forslag (story 5.2)", () => {
     expect(proposalTableRows().filter((row) => row.removed)).toEqual([
       { change: "borte", item: "MOT-210", removed: true },
     ]);
+
+    // Tiltak 23 R2 (vedtak 2): rødt bare på forslaget som finnes, ikke på det som er borte.
+    const releaseCells = Array.from(
+      document.querySelectorAll("#proposals-table tbody tr"),
+    )
+      .filter((row) => row.querySelector("a strong")?.textContent === "MOT-210")
+      .map((row) => ({
+        removed: row.classList.contains("proposals__removed"),
+        text: row.querySelectorAll("td")[4].textContent,
+        danger:
+          row.querySelectorAll("td")[4].querySelector(".tag--danger") !== null,
+      }));
+    expect(releaseCells).toEqual([
+      { removed: false, text: "u−10 forfalt", danger: true },
+      { removed: true, text: "u−8 forfalt", danger: false },
+    ]);
   });
 
   it("skjult seksjon: står skjult gjennom en ny kjøring, og overskriften viser endringene", async () => {

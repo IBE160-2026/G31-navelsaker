@@ -228,6 +228,9 @@ describe("FR-17: endringer på meldingene (story 5.2)", () => {
         [card("changed"), card("added"), card("improved"), card("added")],
         2,
       ),
-    ).toBe("Meldinger (4: 2 ny, 1 forbedret, 1 endret, 2 løst)");
+    ).toBe("Meldinger (4: 2 nye, 1 forbedret, 1 endret, 2 løst)");
+    expect(messagesHeading([card("added"), card()], 0)).toBe(
+      "Meldinger (2: 1 ny)",
+    );
   });
 });
