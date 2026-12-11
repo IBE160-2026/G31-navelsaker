@@ -308,7 +308,7 @@ Flatt. Dybde lages med `{colors.surface}` mot `{colors.background}` og tynne `{c
 
 - **Menylinje (`top-nav`).** Menypunkter i `{colors.text-muted}`. Valgt punkt i `{colors.text}`, med 2 px strek under i `{colors.accent}`.
 - **Primærknapp (`button-primary`).** Fylt `{colors.accent}`, hvit tekst, pilleform. Brukes til «Kjør MRP», «Lagre» og «Logg inn». Høyst én per synlig område. Mens den arbeider: teksten «Kjører …» og deaktivert.
-- **Sekundærknapp (`button-secondary`).** Gjennomsiktig med `{colors.border-strong}`-kant. Brukes til «Avbryt» og «Tilbakestill til testdata …».
+- **Sekundærknapp (`button-secondary`).** Gjennomsiktig med `{colors.border-strong}`-kant. Brukes til «Avbryt», «Tilbakestill til testdata …» og «Last ned som CSV» (story 7.1).
 - **Fareknapp (`button-danger`).** Fylt `{colors.danger}`. Bare i bekreftelsesdialogen for tilbakestilling.
 - **Dør-kort (`door-card`).** Hvitt kort med tittel, én setning og «Åpne →» nederst til høyre. Hele kortet er klikkbart. Ved fokus eller hover: kant i `{colors.accent}` og en myk ring.
 - **Meldingskort (`message-card-*`).** Hvitt kort med 4 px kant til venstre og en merkelapp i fargen til meldingens betydning: rød (forfalt, forverret), rav (obs) eller grønn (forbedret). Varenavnet er en lenke.

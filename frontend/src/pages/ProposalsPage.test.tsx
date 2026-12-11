@@ -10,8 +10,10 @@ import { Route, Routes } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { MrpRun } from "../api/mrp";
 import { AuthProvider, RequireAuth } from "../auth/AuthProvider";
+import { proposalsCsv, proposalsFileName } from "../mrp/csv";
+import { downloadCsv } from "../mrp/download";
 import { pendingStub, servePending } from "../mrp/pending.testutil";
-import { SERVER_ERROR_TEXT } from "../mrp/proposals";
+import { proposalRows, SERVER_ERROR_TEXT } from "../mrp/proposals";
 import { renderWithRun } from "../mrp/run.testutil";
 import {
   emptyChanges,
@@ -23,6 +25,9 @@ import {
 } from "../mrp/scenarios.testdata";
 import { LoginPage } from "./LoginPage";
 import { ProposalsPage } from "./ProposalsPage";
+
+// jsdom kan ikke laste ned filer, så testene ser hva som sendes til nedlastingen (FR-19).
+vi.mock("../mrp/download", () => ({ downloadCsv: vi.fn() }));
 
 type Handler = (method: string) => Response | Promise<Response>;
 
@@ -1057,5 +1062,88 @@ describe("FR-17, UX-DR8, UX-DR19: markeringer på /forslag (story 5.2)", () => {
     expect(proposalTableRows()).toEqual([
       { change: "borte", item: "PLT-900", removed: true },
     ]);
+  });
+});
+
+describe("FR-19: «Last ned som CSV» på /forslag", () => {
+  const CREATED = new Date(2026, 11, 11, 10, 42).toISOString();
+
+  function downloadButton(): HTMLButtonElement | null {
+    return screen.queryByRole("button", { name: "Last ned som CSV" });
+  }
+
+  afterEach(() => {
+    vi.mocked(downloadCsv).mockClear();
+  });
+
+  it("A: knappen står ved overskriften, nås med tastatur og laster ned de 19 forslagene", async () => {
+    const run = scenarioARun(1, CREATED);
+    stubApi({ [LATEST]: () => json(200, run) });
+    renderPage();
+    await screen.findByRole("heading", { name: "Bestillingsforslag (19)" });
+
+    const button = downloadButton();
+    expect(button?.tagName).toBe("BUTTON");
+    expect(button?.className).toBe("button-secondary");
+    expect(button?.getAttribute("tabindex")).toBeNull();
+    expect(button?.closest(".proposals__header")).not.toBeNull();
+    expect(button?.getAttribute("aria-describedby")).toBe("proposals-heading");
+    button?.focus();
+    expect(document.activeElement).toBe(button);
+
+    fireEvent.click(button as HTMLButtonElement);
+    expect(downloadCsv).toHaveBeenCalledTimes(1);
+    expect(downloadCsv).toHaveBeenCalledWith(
+      proposalsFileName(CREATED),
+      proposalsCsv(proposalRows(run.result)),
+    );
+    expect(proposalsFileName(CREATED)).toBe(
+      "bestillingsforslag-2026-12-11-1042.csv",
+    );
+  });
+
+  it("B etter A, borte forslag vist: fila har bare forslagene i B (vedtak 3)", async () => {
+    const run = withChanges(scenarioBRun(2, CREATED), "A-B");
+    stubApi({ [LATEST]: () => json(200, run) });
+    renderPage();
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "Vis 11 forslag som er borte siden forrige kjøring",
+      }),
+    );
+
+    fireEvent.click(downloadButton() as HTMLButtonElement);
+    const current = proposalRows(run.result, run.changes).filter(
+      (row) => row.status !== "removed",
+    );
+    expect(current).toHaveLength(19);
+    expect(downloadCsv).toHaveBeenCalledTimes(1);
+    expect(downloadCsv).toHaveBeenCalledWith(
+      proposalsFileName(CREATED),
+      proposalsCsv(current),
+    );
+  });
+
+  it("kjøring uten forslag, men med borte forslag: ingen knapp", async () => {
+    const run = withChanges(scenarioARun(2, CREATED), "A-B");
+    for (const item of Object.values(run.result.items)) {
+      item.planned_orders = [];
+    }
+    stubApi({ [LATEST]: () => json(200, run) });
+    renderPage();
+    await screen.findByText("Ingen bestillingsforslag fra siste kjøring.");
+    expect(
+      screen.getByRole("button", {
+        name: /forslag som er borte siden forrige kjøring$/,
+      }),
+    ).toBeTruthy();
+    expect(downloadButton()).toBeNull();
+  });
+
+  it("ingen kjøring: ingen knapp", async () => {
+    stubApi({ [LATEST]: () => json(200, null) });
+    renderPage();
+    await screen.findByText(/Ingen MRP-kjøring ennå\./);
+    expect(downloadButton()).toBeNull();
   });
 });

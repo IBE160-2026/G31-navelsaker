@@ -63,6 +63,7 @@ export function MrpPage() {
                     key={vare}
                     id={vare}
                     item={item}
+                    createdAt={run.created_at}
                     changedCells={itemChangedCells(run.changes.cells, vare)}
                     showPrevious={showPrevious}
                     onShowPreviousChange={setShowPrevious}

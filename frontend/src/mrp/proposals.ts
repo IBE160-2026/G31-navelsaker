@@ -149,7 +149,8 @@ export function errorText(error: unknown): string | null {
   return SERVER_ERROR_TEXT;
 }
 
-function pad(value: number, length = 2): string {
+/** Tallet med ledende nuller: `pad(5)` gir «05». */
+export function pad(value: number, length = 2): string {
   return String(value).padStart(length, "0");
 }
 

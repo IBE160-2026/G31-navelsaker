@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { ChangeTag } from "../mrp/ChangeTag";
+import { proposalsCsv, proposalsFileName } from "../mrp/csv";
+import { DownloadCsvButton } from "../mrp/DownloadCsvButton";
 import { MessagesSection } from "../mrp/MessagesSection";
 import { itemPath } from "../mrp/mrpTable";
 import {
@@ -37,7 +39,10 @@ export function ProposalsPage() {
         {(run) => (
           <>
             <MessagesSection result={run.result} changes={run.changes} />
-            <ProposalsSection rows={proposalRows(run.result, run.changes)} />
+            <ProposalsSection
+              rows={proposalRows(run.result, run.changes)}
+              createdAt={run.created_at}
+            />
           </>
         )}
       </RunContent>
@@ -48,8 +53,16 @@ export function ProposalsPage() {
 /**
  * Forslagene i siste kjøring, med de fjernede bak «Vis N forslag som er borte siden forrige
  * kjøring» (vedtak 4). Valget nullstilles ved sidebesøk og står gjennom en ny kjøring.
+ * «Last ned som CSV» står ved overskriften når det finnes forslag, og fila har bare forslagene
+ * i siste kjøring, ikke de borte (FR-19, vedtak 3 og 5 i story 7.1).
  */
-function ProposalsSection({ rows }: { rows: ProposalRow[] }) {
+function ProposalsSection({
+  rows,
+  createdAt,
+}: {
+  rows: ProposalRow[];
+  createdAt: string;
+}) {
   const [showRemoved, setShowRemoved] = useState(false);
   const current = rows.filter((row) => row.status !== "removed");
   const removedCount = rows.length - current.length;
@@ -72,9 +85,18 @@ function ProposalsSection({ rows }: { rows: ProposalRow[] }) {
   );
   return (
     <section aria-labelledby="proposals-heading">
-      <h2 id="proposals-heading" className="section-title">
-        Bestillingsforslag ({current.length})
-      </h2>
+      <div className="proposals__header">
+        <h2 id="proposals-heading" className="section-title">
+          Bestillingsforslag ({current.length})
+        </h2>
+        {current.length > 0 && (
+          <DownloadCsvButton
+            fileName={proposalsFileName(createdAt)}
+            csv={() => proposalsCsv(current)}
+            describedBy="proposals-heading"
+          />
+        )}
+      </div>
       {current.length === 0 ? (
         <>
           <div className="empty-state">

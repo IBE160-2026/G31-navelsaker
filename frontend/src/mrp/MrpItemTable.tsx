@@ -1,6 +1,8 @@
 import { Fragment, useId } from "react";
 import { Link } from "react-router";
 import type { ChangedCell, ItemResult } from "../api/mrp";
+import { mrpTableCsv, mrpTableFileName } from "./csv";
+import { DownloadCsvButton } from "./DownloadCsvButton";
 import {
   itemPath,
   itemSummary,
@@ -49,17 +51,21 @@ function previousTitle(previous: number | null): string | undefined {
  * først, og merknaden om behov i uke 1 fra forfalte forslag hos foreldrene (R11). Cellene i
  * `changedCells` markeres (FR-17, UX-DR11), og avkrysningsboksen «Vis verdier fra forrige
  * kjøring» vises bare når varen har endrede celler (vedtak 3 i story 5.3). Tilstanden til
- * boksen eies av siden, så den står ved varebytte (vedtak 2).
+ * boksen eies av siden, så den står ved varebytte (vedtak 2). «Last ned som CSV» står i
+ * overskriftslinja (FR-19, vedtak 5 i story 7.1).
  */
 export function MrpItemTable({
   id,
   item,
+  createdAt,
   changedCells = [],
   showPrevious,
   onShowPreviousChange,
 }: {
   id: string;
   item: ItemResult;
+  /** Tidspunktet for kjøringen, til filnavnet i «Last ned som CSV» (FR-19, vedtak 4). */
+  createdAt: string;
   changedCells?: ChangedCell[];
   showPrevious: boolean;
   onShowPreviousChange: (show: boolean) => void;
@@ -73,10 +79,17 @@ export function MrpItemTable({
   return (
     <section className="mrp-item" aria-labelledby={headingId}>
       <div className="mrp-item__header">
-        <h2 id={headingId} className="section-title mrp-item__title">
-          {id} {item.name}
-        </h2>
-        <p className="mrp-item__summary">{itemSummary(item)}</p>
+        <div>
+          <h2 id={headingId} className="section-title mrp-item__title">
+            {id} {item.name}
+          </h2>
+          <p className="mrp-item__summary">{itemSummary(item)}</p>
+        </div>
+        <DownloadCsvButton
+          fileName={mrpTableFileName(id, createdAt)}
+          csv={() => mrpTableCsv(item)}
+          describedBy={headingId}
+        />
       </div>
 
       {hasChanges && (

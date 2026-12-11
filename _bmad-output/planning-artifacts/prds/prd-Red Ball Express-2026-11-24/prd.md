@@ -204,6 +204,19 @@ Etter en MRP-kjøring markeres det som er endret siden forrige kjøring: nye og 
 - Når mengde per for SKR-100 → SEK-110 settes til 5 og MRP kjøres fra scenario A (scenario E), er de endrede bestillingsforslagene for SEK-110, PLT-900 og PRF-910 markert som nye og de gamle som fjernet (blant annet en tredje plateordre med mottak i uke 12). Plateordren med mottak i uke 9 er uendret og ikke markert. Ingen andre varer har endringer.
 - Første kjøring etter tilbakestilling har ingen forrige kjøring å sammenligne med, og viser ingen markeringer.
 
+### 4.8 Eksport
+
+**Beskrivelse:** Planleggeren kan ta resultatet av siste MRP-kjøring med seg ut av appen, for eksempel for å sende det til innkjøp. Lagt til 2026-12-11 som et bevisst unntak fra SM-C1 (se §8 og [endringsforslaget](../../sprint-change-proposal-2026-12-11-eksport-csv.md)).
+
+#### FR-19: Eksportere bestillingsforslag og MRP-tabell til CSV
+Planleggeren kan laste ned bestillingsforslagene fra siste kjøring og MRP-tabellen for varen som vises, som CSV-filer som åpnes riktig i norsk Excel.
+
+**Konsekvenser (testbare):**
+- Fila har semikolon som skilletegn og er UTF-8 med BOM, slik at æøå og kolonnene blir riktige når den åpnes i Excel.
+- Tallene er de samme som i visningen av siste kjøring. Etter tilbakestilling og kjøring (scenario A) stemmer de med fasiten.
+- Uten kjøring finnes ingen eksport.
+- Eksporten endrer ingenting og krever innlogging.
+
 ## 5. Tverrgående krav (NFR)
 
 - **NFR-1 Kjørbar lokalt:** appen kan installeres og startes etter README på en ren maskin, uten kontoer, nøkler eller nettilgang til eksterne tjenester (utover å laste ned avhengigheter). Forutsetninger og versjoner står i README.
@@ -222,7 +235,7 @@ Etter en MRP-kjøring markeres det som er endret siden forrige kjøring: nye og 
 - Ingen endring av BOM-strukturen (legge til eller fjerne varer og BOM-linjer), ingen alternative komponenter og ingen versjonering av BOM.
 - Ingen meldinger om å framskynde, utsette eller kansellere åpne ordre. MRP flytter aldri ordre selv.
 - Ingen pegging (sporing av behov tilbake til byggenummer) og ingen leverandørvalg.
-- Ingen innkjøpsmodul: bestillingsforslag blir ikke til faktiske ordre i appen.
+- Ingen innkjøpsmodul: bestillingsforslag blir ikke til faktiske ordre i appen. Eksporten i FR-19 er en fil, ikke en ordre.
 - Ingen flere brukere, roller eller samtidig bruk utover demoformål.
 
 ## 7. MVP-omfang
@@ -236,6 +249,7 @@ Etter en MRP-kjøring markeres det som er endret siden forrige kjøring: nye og 
 - MRP-kjøring med BOM-eksplosjon, netting, partiregler, ledetidsoffset og forfalte produksjonsordrer (FR-9 til FR-12).
 - Exception-meldingene E1 og E2 (FR-13, FR-14).
 - MRP-tabell, liste over forslag og meldinger, og markering av endringer (FR-15 til FR-17).
+- Eksport av bestillingsforslag og MRP-tabell til CSV (FR-19). Lagt til 2026-12-11 og kuttes hvis story 7.1 ikke er flettet før story 6.1 starter.
 
 ### 7.2 Ute av v1
 
@@ -246,14 +260,14 @@ Etter en MRP-kjøring markeres det som er endret siden forrige kjøring: nye og 
 
 **Primære**
 - **SM-1 Riktig beregning:** alle automatiske beregningstester mot scenario A–E i fasiten består. Mål: 100 %. Validerer FR-10 til FR-14.
-- **SM-2 Synlig forplantning:** den manuelle testplanen for scenario A, B, C og E og brukerreisene UJ-1 og UJ-2 gjennomføres uten avvik og dokumenteres i repoet. Validerer FR-15 til FR-18, og i grensesnittet også FR-1, FR-4 og FR-8.
+- **SM-2 Synlig forplantning:** den manuelle testplanen for scenario A, B, C og E og brukerreisene UJ-1 og UJ-2 gjennomføres uten avvik og dokumenteres i repoet. Validerer FR-15 til FR-19, og i grensesnittet også FR-1, FR-4 og FR-8.
 - **SM-3 Kjørbar for sensor:** en person som ikke kjenner prosjektet, får appen og testene til å kjøre bare ved å følge README, på under 15 minutter. Validerer NFR-1, NFR-3.
 
 **Sekundære**
 - **SM-4 Sporbarhet:** hver FR er dekket av minst én story og minst én test (automatisk eller manuell). Validerer NFR-7.
 
 **Mot-mål (skal ikke optimeres)**
-- **SM-C1 Antall funksjoner og skjermbilder** — mer funksjonalitet er ikke et mål før SM-1 til SM-3 er nådd. Motvekt til fristelsen å begynne på trinn 2.
+- **SM-C1 Antall funksjoner og skjermbilder** — mer funksjonalitet er ikke et mål før SM-1 til SM-3 er nådd. Motvekt til fristelsen å begynne på trinn 2. Unntak vedtatt av Thobias 2026-12-11: FR-19 bygges parallelt med epic 6 og kuttes hvis story 7.1 ikke er flettet før story 6.1 starter.
 - **SM-C2 Tilpasning til fasiten** — testene skal ikke kunne bestås av kode som er skreddersydd for testfartøyet (hardkodede varer eller uker). Motvekt til SM-1. Scenario D, skalatesten i NFR-3 og egenskapssjekker (som massebalanse) brukes for å avsløre dette.
 
 ## 9. Åpne spørsmål

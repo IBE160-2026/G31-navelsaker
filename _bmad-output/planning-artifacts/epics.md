@@ -40,6 +40,7 @@ Dette dokumentet bryter kravene i PRD-en, arkitekturen og UX-spinene ned i epics
 - **FR-16** Liste over bestillingsforslag (vare, type, antall, frigivelsesuke, mottaksuke) sortert på frigivelsesuke, og alle exception-meldinger. Forfalte forslag er tydelig merket.
 - **FR-17** Markere endringer siden forrige kjøring: nye og fjernede forslag, nye, forverrede, forbedrede og løste meldinger (paret på type og vare), og endrede celler, også i «Før u1». Akseptansekriterier for A, B, C og E. Første kjøring har ingen markeringer.
 - **FR-18** Justere BOM-linjer og varedata: mengde per på eksisterende BOM-linjer, og ledetid og partiregel (L4L eller FOQ med kvantum) på eksisterende varer.
+- **FR-19** Eksportere bestillingsforslag og MRP-tabell for valgt vare fra siste kjøring til CSV for norsk Excel (semikolon, UTF-8 med BOM). Lagt til 2026-12-11.
 
 ### Ikke-funksjonelle krav
 
@@ -132,6 +133,7 @@ Dette dokumentet bryter kravene i PRD-en, arkitekturen og UX-spinene ned i epics
 | FR-16 | 3 | Bestillingsforslag og meldinger |
 | FR-17 | 5 | Endringer siden forrige kjøring |
 | FR-18 | 4 | Justere mengde per, ledetid og partiregel |
+| FR-19 | 7 | Eksport til CSV |
 
 NFR-1 og SM-3: epic 1 (README v1) og 6 (prøvd på ren maskin). NFR-2: epic 1. NFR-3, SM-1 og SM-C2: epic 2. NFR-4: epic 3. NFR-5: epic 3 og 4. NFR-6: alle stories med skjermbilder. NFR-7 og SM-4: alle stories, sjekket i epic 6. NFR-8: epic 6 (story 6.2). SM-2: testplanen opprettes i epic 3, utvides i 4 og 5 og gjennomføres i 6.
 
@@ -167,6 +169,11 @@ Etter en ny kjøring ser planleggeren nye og fjernede bestillingsforslag, forver
 Den manuelle testplanen er gjennomført og dokumentert, sporbarheten fra FR til story til test er sjekket, README er prøvd på en ren maskin, appen er tilgjengelig på nett, og skjermbilder og demovideo er oppdatert.
 **FR:** ingen nye. **Også:** SM-2, SM-3, SM-4, NFR-1, NFR-7, NFR-8, AD-12.
 
+### Epic 7: Ta resultatet med ut av appen
+
+Planleggeren laster ned bestillingsforslagene og MRP-tabellen for en vare som CSV og åpner dem i Excel. Lagt til 2026-12-11 som et unntak fra SM-C1. Nummereres etter epic 6, men bygges før 6.1 starter, og kuttes hvis den ikke er flettet da.
+**FR:** FR-19. **Også:** AD-6 (leser lagret kjøring), AD-8, NFR-1, NFR-6.
+
 ### Beslutninger fra nedbrytingen (2026-11-24, Thobias)
 
 - Skjelettet først, så kjernen. Oppsettsfeil og README kommer tidlig, og branch og PR brukes fra første story.
@@ -178,6 +185,7 @@ Den manuelle testplanen er gjennomført og dokumentert, sporbarheten fra FR til 
 - Etter pre-mortem og gjennomgang av grensetilfeller: story 3.2 er delt i to (forslag og meldinger), testplanstegene gjennomføres per PR, stier regnes ut fra pakkens plassering, og 4.6 er den eneste storyen som kan kuttes. Grensene for uke, sletting av hele hovedplanen, to byggenumre i samme uke, bytte fra FOQ til L4L og E1 ved endret ledetid er lagt til i akseptansekriteriene.
 - Byggenummeret er unikt i hovedplanen, og duplikat avvises (FR-8). Ført tilbake i PRD FR-8.
 - Sluttvalidering: NFR-4 har fått et akseptansekriterium i 3.1, `POST /api/reset` er merket som et bevisst endepunkt for en handling, og henvisningen framover fra 1.5 til testplanen er fjernet.
+- 2026-12-11 (endringsforslag, Thobias): FR-19 og epic 7 er lagt til som sidespor i egen worktree. Epic 6 er fortsatt siste epic, og 6.1 sjekker FR-19 hvis 7.1 er flettet. Se [sprint-change-proposal-2026-12-11-eksport-csv.md](sprint-change-proposal-2026-12-11-eksport-csv.md).
 
 ## Felles for alle stories
 
@@ -901,7 +909,7 @@ slik at jeg kan etterprøve kvaliteten.
 
 **Gitt** tabellen fra FR til story og test (sist i dette dokumentet)
 **Når** den sjekkes mot repoet
-**Så** finnes hver testfil og hvert steg i testplanen som tabellen viser til, og hver FR-1–FR-18 har minst én story og én test (SM-4)
+**Så** finnes hver testfil og hvert steg i testplanen som tabellen viser til, og hver FR-1–FR-19 har minst én story og én test (SM-4). FR-19 tas bare med hvis story 7.1 er flettet
 **Og** den oppdaterte tabellen ligger i `docs/sporbarhet.md`, med lenke fra README
 
 ### Story 6.2: Appen på nett
@@ -958,6 +966,38 @@ slik at jeg kan vurdere appen selv om jeg ikke kjenner prosjektet.
 **Så** finnes oppdaterte skjermbilder av innlogging, startside og de fire skjermbildene, beskåret og komprimert, uten hemmeligheter
 **Og** demovideoen er lagt inn, eller lenket til hvis den er for stor
 
+## Epic 7: Ta resultatet med ut av appen
+
+Planleggeren laster ned resultatet av siste kjøring som CSV for Excel.
+
+### Story 7.1: Eksport av bestillingsforslag og MRP-tabell til CSV
+
+Som planlegger
+vil jeg laste ned bestillingsforslagene og MRP-tabellen for en vare som en fil Excel åpner riktig,
+slik at jeg kan sende dem videre til innkjøp eller regne videre på dem.
+
+**Krav:** FR-19, AD-6, AD-8, NFR-6, UX-DR21. **Tester:** automatiske tester av filinnholdet mot scenario A, og testplanen. **Media:** skjermbilde `docs/media/YYYY-MM-DD-eksport-i-excel.png` (fila fra `/forslag` åpnet i Excel).
+
+**Akseptansekriterier:**
+
+**Gitt** en kjøring på scenario A
+**Når** jeg laster ned bestillingsforslagene på `/forslag`
+**Så** inneholder fila de 19 forslagene i samme rekkefølge og med de samme tallene som tabellen på siden
+**Og** åpnes den i Excel med æøå og én verdi per kolonne
+
+**Gitt** en kjøring på scenario A
+**Når** jeg laster ned MRP-tabellen på `/mrp/PLT-900`
+**Så** har fila de seks radene og kolonnene «Før u1» og uke 1–16, med de samme tallene som tabellen for PLT-900 i fasiten
+
+**Gitt** at det ikke finnes noen kjøring
+**Når** jeg åpner `/forslag` eller `/mrp`
+**Så** finnes ingen nedlasting, og den tomme tilstanden er uendret
+
+**Gitt** nedlastingen
+**Når** jeg bruker tastatur
+**Så** kan den nås med Tab og startes med Enter, og den har synlig tekst
+**Og** stegene for eksporten er lagt til i testplanen
+
 ## Sporbarhet fra FR til story og test
 
 | FR | Story | Automatisk test | Manuell test (`docs/testplan.md`) |
@@ -980,6 +1020,7 @@ slik at jeg kan vurdere appen selv om jeg ikke kjenner prosjektet.
 | FR-16 | 3.2, 3.3, 5.2 | – | Scenario A, B |
 | FR-17 | 5.1, 5.2, 5.3 | `tests/mrp/test_compare.py` (A→B, A→C, A→E), `tests/api/test_mrp_run.py` | Scenario B, C, E |
 | FR-18 | 4.5 | `tests/api/test_bom_edit.py` (scenario E) | Scenario E |
+| FR-19 | 7.1 | `frontend/src/mrp/csv.test.ts` (A, B etter A), `download.test.ts`, `ProposalsPage.test.tsx`, `MrpPage.test.tsx` | Eksport til CSV |
 
 Alle FR har minst én story og minst én test. FR-15 og FR-16 har bare manuelle tester, fordi frontendtester er utsatt i arkitekturen. SM-4 godtar det.
 
@@ -1000,3 +1041,4 @@ Alle FR har minst én story og minst én test. FR-15 og FR-16 har bare manuelle 
 | 5.3 | Endrede celler i MRP-tabellen | UJ-1 fra start til slutt |
 | 6.2 | Innloggingsside på nett-URL-en | – |
 | 6.3 | Oppdaterte skjermbilder av alt | Demovideo av hele kjerneflyten |
+| 7.1 | Eksportert fil åpnet i Excel | – |

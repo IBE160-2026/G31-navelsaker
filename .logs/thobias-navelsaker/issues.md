@@ -112,3 +112,5 @@
 - [ ] 2026-12-11 [nettversjon-render](956-2026-12-11-09-43-15-nettversjon-render.md) — Thobias lager Render-konto og kobler den til GitHub-repoet når 6.2 er klar for utrulling
 - [ ] 2026-12-11 [nettversjon-render](956-2026-12-11-09-43-15-nettversjon-render.md) — specen for 6.3 (README) tar med nettversjonen og URL-en fra 6.2
 - [ ] 2026-12-11 [nettversjon-render](956-2026-12-11-09-43-15-nettversjon-render.md) — specen for 6.2: test at den statiske ruten ikke fanger /api/…, og at render.yaml setter RBE_HTTPS_ONLY=true (funn 1 og 5 fra gjennomgangen av PR #39)
+- [ ] 2026-12-11 [story-7-1-eksport-csv](955-2026-12-11-11-53-30-story-7-1-eksport-csv.md) — specen for 6.3 (README): hvordan sensor åpner CSV-fila med engelske innstillinger i Excel («Data → Fra tekst/CSV», semikolon, UTF-8), deferred-work.md
+- [ ] 2026-12-11 [story-7-1-eksport-csv](955-2026-12-11-11-53-30-story-7-1-eksport-csv.md) — kjør bmad-retrospective for epic 7 etter flettingen av PR #40, før story 6.1 starter
