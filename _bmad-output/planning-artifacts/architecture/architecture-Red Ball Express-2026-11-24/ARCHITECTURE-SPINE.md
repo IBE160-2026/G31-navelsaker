@@ -271,6 +271,7 @@ graph LR
 | FR-10–FR-14 Beregning og meldinger | `rbe.mrp` | AD-1, AD-2, AD-10 |
 | FR-15, FR-16 Visninger | `frontend/pages` | AD-2 |
 | FR-17 Endringsmarkering | `rbe.mrp` (sammenligning), `frontend` (visning) | AD-6 |
+| FR-19 Eksport til CSV | avgjøres i specen for 7.1 (`rbe.api` eller `frontend`) | AD-6, AD-8 |
 | NFR-1, SM-3 Kjørbar lokalt | README, `backend/`, `frontend/` | AD-9, AD-11 |
 | NFR-2 Ingen hemmeligheter | `config.py`, `.env.example` | AD-9 |
 | NFR-3, SM-1, SM-C2 Testbar kjerne | `rbe.mrp`, `tests/mrp` | AD-1, AD-4, AD-10 |

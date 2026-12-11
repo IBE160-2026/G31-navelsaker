@@ -25,8 +25,8 @@ Begrepene følger PRD §3 (vare, bestillingsforslag, exception-melding, byggenum
 | --- | --- | --- | --- | --- |
 | Innlogging | `/logg-inn` | Alle sider uten innlogging | Logge inn | FR-1 |
 | Startside | `/` | Etter innlogging, klikk på logoen | Rolig mellomledd: fire dører og én nøytral statuslinje. Ingen meldinger | — |
-| Bestillingsforslag og meldinger | `/forslag` | Meny, dør | Meldinger og alle bestillingsforslag fra siste kjøring, med endringer | FR-13, FR-14, FR-16, FR-17 |
-| MRP-tabell | `/mrp/:vare` (f.eks. `/mrp/PLT-900`) | Meny, dør, lenke på varenavn | MRP-tabellen for én vare, valgt i en vareliste | FR-15, FR-17 |
+| Bestillingsforslag og meldinger | `/forslag` | Meny, dør | Meldinger og alle bestillingsforslag fra siste kjøring, med endringer | FR-13, FR-14, FR-16, FR-17, FR-19 |
+| MRP-tabell | `/mrp/:vare` (f.eks. `/mrp/PLT-900`) | Meny, dør, lenke på varenavn | MRP-tabellen for én vare, valgt i en vareliste | FR-15, FR-17, FR-19 |
 | BOM-tre | `/bom` | Meny, dør, lenke på varenavn | Produktstrukturen, med redigering av mengde per, ledetid og partiregel | FR-4, FR-18 |
 | MPS og lager | `/plan` | Meny, dør | Hovedplan, åpne ordre og lagerbeholdning. Tilbakestilling | FR-3, FR-5–FR-8 |
 
