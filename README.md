@@ -90,6 +90,8 @@ npx biome check
 npm run build
 ```
 
+`npm run test` typesjekker med `tsc -b` før Vitest kjører, så en typefeil i en test stopper testkjøringen. Tidssonen i testene er låst til `Europe/Oslo` i `vite.config.ts`.
+
 Beregningstestene og testene for fasitparseren og seed leser den håndregnede fasiten i [testdata/testfartoy-v1/](testdata/testfartoy-v1/README.md) direkte.
 
 Stegene som prøves for hånd i nettleseren, står i [den manuelle testplanen](docs/testplan.md).

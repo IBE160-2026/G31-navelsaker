@@ -89,9 +89,11 @@ describe("FR-19: bestillingsforslag, scenario A", () => {
     const pastDue = file.slice(1).filter((line) => line[6] === "Ja");
     const name = (id: string) => input.items.find((raw) => raw.id === id)?.name;
     // Tiltak 26 (R3): hele raden for VIN-920, så «0» står i kolonnen Frigivelsesuke.
-    const [vin] = A["VIN-920"].planned_orders.filter(
+    const released = A["VIN-920"].planned_orders.filter(
       (order) => order.release_week === 0,
     );
+    expect(released).toHaveLength(1);
+    const [vin] = released;
     expect(pastDue).toEqual([
       ["MOT-210", name("MOT-210"), "Innkjøp", "1", "-8", "12", "Ja"],
       [
@@ -224,7 +226,7 @@ describe("FR-19: filnavn med tidspunktet for kjøringen i lokal tid (vedtak 4)",
     );
   });
 
-  it("tiltak 26 (R2): UTC fra API-et gir norsk tid, også når maskinen står på UTC", () => {
+  it("tiltak 26 (R2): UTC fra API-et gir norsk tid, også med TZ=UTC (låst i vite.config.ts)", () => {
     // vite.config.ts låser TZ til Europe/Oslo, så `TZ=UTC npm test` gir samme svar. Bruker
     // `runStamp` UTC, blir timen 09 og testen feiler.
     expect(proposalsFileName("2026-12-11T09:42:00Z")).toBe(

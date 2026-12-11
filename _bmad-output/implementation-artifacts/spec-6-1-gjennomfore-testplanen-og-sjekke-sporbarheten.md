@@ -2,7 +2,8 @@
 title: 'Story 6.1: Gjennomføre testplanen og sjekke sporbarheten'
 type: 'chore'
 created: '2026-12-11'
-status: 'ready-for-dev'
+status: 'in-review'
+baseline_commit: '379893110d3327b2c61d86f5f675b46663588b3a'
 route: 'dispatch'
 review_loop_iteration: 0
 context:
@@ -69,10 +70,10 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `App.tsx`, `MrpPage.tsx`, rutekopiene, ny `App.test.tsx` -- vedtak 6, rutetest for alle sidene og en ukjent sti, og matriseradene for `/mrp` -- R5.
-- [ ] `frontend/package.json`, `scenarios.testdata.ts` -- vedtak 7 og 8 med matriseradene for R8 -- R8.
-- [ ] `vite.config.ts`, `csv.test.ts`, `download.test.ts`, `MrpPage.test.tsx`, `ProposalsPage.test.tsx` -- tiltak 26 med matriseradene. Vaktprøve: `getUTCHours` i `runStamp` feiler med `TZ=UTC` -- FR-19.
-- [ ] `docs/testplan.md` -- vedtak 3 og 4, steg for menyklikket under «Endrede celler» etter steg 10, seksjon «Automatiske tester» med pytest-sammendraget (fasittestene A–E og `test_scale.py` nevnt) og npm-sammendraget, og beskjed om å committe resultatene før `git switch --detach`.
+- [x] `App.tsx`, `MrpPage.tsx`, rutekopiene, ny `App.test.tsx` -- vedtak 6, rutetest for alle sidene og en ukjent sti, og matriseradene for `/mrp` -- R5.
+- [x] `frontend/package.json`, `scenarios.testdata.ts` -- vedtak 7 og 8 med matriseradene for R8 -- R8.
+- [x] `vite.config.ts`, `csv.test.ts`, `download.test.ts`, `MrpPage.test.tsx`, `ProposalsPage.test.tsx` -- tiltak 26 med matriseradene. Vaktprøve: `getUTCHours` i `runStamp` feiler med `TZ=UTC` -- FR-19.
+- [x] `docs/testplan.md` -- vedtak 3 og 4, steg for menyklikket under «Endrede celler» etter steg 10, seksjon «Automatiske tester» med pytest-sammendraget (fasittestene A–E og `test_scale.py` nevnt) og npm-sammendraget, og beskjed om å committe resultatene før `git switch --detach`.
 - [ ] Gjennomføring etter vedtak 2. Per seksjon: ny `rbe.db` der planen sier det, fast `RBE_SESSION_SECRET` i `backend/.env` eller ingen nøkkel, som seksjonen krever, og stegene i chatten. Resultatene committes per økt, og portene sjekkes etter hver økt.
 - [ ] Tiltak 25 i én commit: `docs/media/<dato>-endrede-celler.png` med boksen på (Thobias), teksten om bildet tilbake til steg 4, og `2026-12-10-endrede-celler.png` slettet.
 - [ ] `docs/sporbarhet.md` (ny), `epics.md`, `README.md` -- FR-1–FR-19 med story, testfiler med full sti og testplanseksjoner, NFR- og SM-dekning, og «Kjente begrensninger og mulig videreutvikling». Lenke fra `epics.md` og fra dokumentlista i README -- SM-4, NFR-7.
@@ -84,11 +85,39 @@ context:
 
 ## Implementation Notes
 
+- Commits: `4869173` (R5), `1dc34d7` (R8, tiltak 26), `10ba59c` (testplanen). Frontend: 402 tester (31 filer), også med `TZ=UTC`. Backend: 1037. Vaktprøvene i oppgave 2 og 3 feilet som de skulle.
+- **R5 var ikke en feil (Thobias, 2026-12-11):** med de to gamle rutene består alle 15 testene i `App.test.tsx`, også menyklikket med boksen på. React gjenbruker `MrpPage` når begge rutene har samme element på samme plass. Funnet i retroen av epic 5 kom fra en linse som leste koden, og ble aldri prøvd. Thobias valgte å beholde én rute (vedtak 6) og testene som tester av atferden. Steg 11 under «Endrede celler» viser atferden i nettleseren. Kommentarene i `App.tsx` og `MrpPage.tsx` er rettet, så de ikke sier at ruten hindrer en ny montering.
+
 ## Spec Change Log
 
 ## Review Triage Log
 
 **Gjennomgang av specen (2026-12-11, underagent, før godkjenningen):** 14 funn. 4 avgjort av Thobias (vedtak 8–10 og grønt og skjermleser i vedtak 4). 10 rettet: vaktprøven for tidssonen, plasseringen av steget for menyklikket, tiltak 25 i én commit, `git switch --detach`, oppstarten per seksjon, D-numrene, oppgavene for `.toml` og sprintstatus, Code Map, tre nye matriserader, og gjentakelser.
+
+**Kodegjennomgangen (2026-12-11, tre linser i underagenter, diffen `3798931..10ba59c` for `frontend/` og `docs/`):** 15 funn, Blind Hunter 10, Edge Case Hunter 5, Verification Gap 0. Alle sjekket mot koden. 12 rettet, i commiten «Rett funn fra gjennomgangen av story 6.1»:
+
+| Funn | Vurdering | Retting |
+| --- | --- | --- |
+| `assertRunChanges` godtar `null`, et tall, `{}` og lister som ikke er lister (Blind 6, Edge 2 og 3) | patch | Vakten krever at de fire listene finnes og er lister. Nye tester for `null`, tall, `{}` og `cells: {}`, og for ukjent type i `added`, `resolved` og `before`. |
+| VIN-920-filteret i `csv.test.ts` tar første treff uten å sjekke antallet (Edge 1) | patch | `expect(released).toHaveLength(1)` før raden brukes. |
+| App-testen sjekker bare to av kallene (Edge 5) | patch | `expect(calls).toEqual(before)`. |
+| Kommandoene i «Automatiske tester» er ikke de samme som i README, og README sier ikke at testene typesjekker (Blind 2) | patch | Testplanen bruker README sine kommandoer. README har en setning om `tsc -b` og den låste tidssonen. |
+| «Ingen hoppet over» står ikke i resultatet (Blind 3) | patch | «0 skipped». |
+| Kommentaren i `MrpPage.tsx` peker på `App.test.tsx`, mens testfila sier at testene ikke viser rutetabellen (Blind 4) | patch | Begge kommentarene viser til vedtak 6 og sier at atferden er testet. |
+| Navnet på TZ-testen lover «uansett maskin» (Blind 5) | patch | «også med TZ=UTC (låst i vite.config.ts)». |
+| Steg 11 i «Endrede celler» sier «ingen boks» på RBE-000, men testen ser boksen der (Blind 7) | patch, ikke en motsigelse | Den manuelle flyten står i scenario E, der RBE-000 er uendret. Testen bruker B etter A. Steget sier det nå. |
+| NFR-6-stegene 2, 4, 9, 10 og 11 mangler side, plassering eller forventet resultat (Blind 8) | patch | Side og plassering lagt til, og forventet resultat for Tilbake, Enter i varelista og de 16 cellene. |
+| Steg 12 forutsier hva skjermleseren sier (Blind 9) | patch | Ordrett i resultatet, godkjent når retning og begge tallene kommer fram, ellers R7. |
+| Resultatene er logget mot `1dc34d7`, ikke koden som leveres (Blind 1) | avvist | Vedtak 9: «Automatiske tester» kjøres på nytt på siste commit før PR-en. |
+| Steg 3 i «Tastatur og farger» venter fokus på en låst knapp (Blind 10) | feil funn | Knappen låses med `aria-disabled`, ikke `disabled`, så fokus blir stående (`RunMrpButton.tsx`). |
+| Et par med ulik type i `before` og `after` slipper gjennom (Edge 4) | avvist, lav | Parene er ekte svar fra `compare_runs`, og backendtesten for eksemplene sjekker dem. |
+
+Etter rettingen: `npm run test` 409 tester i 31 filer, også med `TZ=UTC`. `npx biome check` og `npm run build` uten feil. Backend 1037 passed, ruff uten feil.
+
+**Rundt diffen** (`_bmad/custom/rundt-diffen.md`, andre gang):
+1. **Testdata:** Ingen testdata er endret. Typevakten leser `testdata/mrp-run-changes-examples.json`, som backendtesten `{pair}-FR-17-eksempler` holder lik `compare_runs`.
+2. **Dokumentasjon:** README manglet at `npm run test` typesjekker, og kommandoene i testplanen var ikke de samme som i README. Begge er rettet. PRD og UX-dokumentene er ikke berørt, fordi én rute for `/mrp` gir samme atferd som to. Setningen om FR-15/16 i `epics.md` rettes i oppgave 7.
+3. **Instrukser til Thobias:** Fem av de nye NFR-6-stegene manglet side, plassering eller forventet resultat (Blind 8), og steg 12 forutsa skjermleseren (Blind 9). Begge er rettet. Stegene gis i chatten med side og plassering i hver økt.
 
 ## Design Notes
 
@@ -103,5 +132,5 @@ Gjennomgangen av åpne punkter (Claudes valg):
 ## Verification
 
 **Commands:**
-- `npm test`, `TZ=UTC npm test` (Git Bash), `npm run build`, `npm run check` (i `frontend/`) -- alt består
-- `uv run python -m pytest`, `uv run ruff check`, `uv run ruff format --check` (i `backend/`) -- alt består
+- `npm run test`, `TZ=UTC npm run test` (Git Bash), `npx biome check`, `npm run build` (i `frontend/`) -- alt består
+- `uv run python -m pytest`, `uv run python -m ruff check`, `uv run python -m ruff format --check` (i `backend/`) -- alt består

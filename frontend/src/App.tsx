@@ -20,7 +20,7 @@ export function App() {
         <Route element={<AppLayout />}>
           <Route index element={<HomePage />} />
           <Route path="forslag" element={<ProposalsPage />} />
-          {/* Én rute, så et menyklikk fra en vare ikke monterer siden på nytt (vedtak 6, story 6.1). */}
+          {/* Én rute for /mrp og /mrp/:vare (vedtak 6 i story 6.1). */}
           <Route path="mrp/:vare?" element={<MrpPage />} />
           <Route path="bom" element={<BomPage />} />
           <Route path="plan" element={<PlanPage />} />

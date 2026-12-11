@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 /**
- * Rutene i `App` (R5 fra retrospektiven av epic 5, vedtak 6 i story 6.1): hver side på sin
- * adresse, en ukjent sti, og at `/mrp` og `/mrp/:vare` er én rute, så et klikk på
- * «MRP-tabell» i menyen fra en vare ikke monterer siden på nytt (FR-15, FR-17, UX-DR21).
+ * Rutene i `App` (vedtak 6 i story 6.1): hver side på sin adresse, en ukjent sti, og at et
+ * klikk på «MRP-tabell» i menyen fra en vare ikke er å forlate `/mrp` (FR-15, FR-17, UX-DR21).
+ * R5 fra retrospektiven av epic 5 var ikke en feil: testene består også med to ruter, så de
+ * tester atferden, ikke rutetabellen.
  */
 import {
   cleanup,
@@ -174,8 +175,7 @@ describe("FR-15, FR-17: én rute for /mrp (vedtak 6)", () => {
       ),
     );
     expect(screen.queryByText(/^MRP er kjørt kl\./)).toBeNull();
-    expect(calls[`GET ${LATEST}`]).toBe(before[`GET ${LATEST}`]);
-    expect(calls[`GET ${PENDING}`]).toBe(before[`GET ${PENDING}`]);
+    expect(calls).toEqual(before);
   });
 
   it("Tilbake etter menyklikket: PLT-900 med boksen på", async () => {

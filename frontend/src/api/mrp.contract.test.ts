@@ -285,4 +285,51 @@ describe("FR-17, R8: typevakten for changes i testdataene", () => {
     change(changes);
     expect(() => assertRunChanges(changes)).toThrow(message);
   });
+
+  it.each([
+    [
+      "ukjent type i en ny melding",
+      (changes: ReturnType<typeof example>) => {
+        (changes.exceptions.added as unknown[]).push({
+          ...changes.exceptions.paired[0].after,
+          type: "UNKNOWN",
+        });
+      },
+      /meldingstype.*UNKNOWN/,
+    ],
+    [
+      "ukjent type i en løst melding",
+      (changes: ReturnType<typeof example>) => {
+        (changes.exceptions.resolved as unknown[]).push({
+          ...changes.exceptions.paired[0].before,
+          type: "UNKNOWN",
+        });
+      },
+      /meldingstype.*UNKNOWN/,
+    ],
+    [
+      "ukjent type i before i et par",
+      (changes: ReturnType<typeof example>) => {
+        changes.exceptions.paired[0].before.type = "UNKNOWN";
+      },
+      /meldingstype.*UNKNOWN/,
+    ],
+  ])("kaster ved %s", (_, change, message) => {
+    const changes = example();
+    change(changes);
+    expect(() => assertRunChanges(changes)).toThrow(message);
+  });
+
+  it.each([
+    ["null", null, /exceptions\.added.*ikke en liste/],
+    ["et tall", 3, /exceptions\.added.*ikke en liste/],
+    ["et tomt objekt", {}, /exceptions\.added.*ikke en liste/],
+    [
+      "cells som ikke er en liste",
+      { ...example(), cells: {} },
+      /cells.*ikke en liste/,
+    ],
+  ])("kaster når changes er %s", (_, changes, message) => {
+    expect(() => assertRunChanges(changes)).toThrow(message);
+  });
 });

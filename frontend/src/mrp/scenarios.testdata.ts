@@ -166,7 +166,8 @@ function isOneOf(value: unknown, allowed: Record<string, true>): boolean {
  * Typevakten for endringene fra JSON-fila (R8, vedtak 8 i story 6.1): JSON-importen gir
  * `string` der typen har en union, så i stedet for `as RunChanges` sjekkes `type` i hver
  * melding, `direction` i hvert par og `field` i hver celle mot unionene. Kaster ved en ukjent
- * verdi. Nøklene sjekkes av kontrakttestene mot `mrp-run-changes-keys.json`.
+ * verdi, og når `changes` eller en av de fire listene mangler eller ikke er en liste. De
+ * andre nøklene sjekkes av kontrakttestene mot `mrp-run-changes-keys.json`.
  */
 export function assertRunChanges(value: unknown): asserts value is RunChanges {
   const changes = value as {
@@ -182,6 +183,17 @@ export function assertRunChanges(value: unknown): asserts value is RunChanges {
     cells?: { field?: unknown }[];
   };
   const exceptions = changes?.exceptions;
+  const lists = {
+    "exceptions.added": exceptions?.added,
+    "exceptions.resolved": exceptions?.resolved,
+    "exceptions.paired": exceptions?.paired,
+    cells: changes?.cells,
+  };
+  for (const [name, list] of Object.entries(lists)) {
+    if (!Array.isArray(list)) {
+      throw new Error(`${name} i changes er ikke en liste`);
+    }
+  }
   const pairs = exceptions?.paired ?? [];
   const types = [
     ...(exceptions?.added ?? []),
