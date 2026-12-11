@@ -24,7 +24,7 @@ context:
 - **Krav:** SM-1, SM-2, SM-4, NFR-6, NFR-7, FR-1–FR-19.
 - **Vedtak 1–10 (Thobias, 2026-12-11):**
   1. Alt i én spec og én PR.
-  2. Hele testplanen på nytt fra tilbakestilt app, i tre økter: (a) Forslag, Meldinger, Endringer, MRP-tabell, Endrede celler; (b) Eksport, UJ-1, MPS og lager, Tilbakestill, BOM-tre, Redigeringspanel; (c) Ikke-kjørte endringer, Tiltak 19, Tiltak 23, Innlogging, Startside, Tastatur og farger.
+  2. Testplanen kjøres på nytt etter alder (endret 2026-12-11, se Spec Change Log): seksjonene som er prøvd 1.–8. desember, «Tastatur og farger», UJ-1, og stegene som berøres av ruten `/mrp` (MRP-tabell 1, 5, 7, 8, Endrede celler 9–12, Startside 3). Endringer, resten av Endrede celler, Eksport og Tiltak 23 (prøvd 10.–11. desember) beholder resultatene. Tre økter: (a) Forslag, Meldinger, MRP-tabell, Endrede celler 9–12; (b) UJ-1, MPS og lager, Tilbakestill, BOM-tre, Redigeringspanel; (c) Ikke-kjørte endringer, Tiltak 19, Innlogging, Startside, Tastatur og farger.
   3. Resultat i Resultat-kolonnen: «OK 2026-12-12 `abc1234`». Rader med `||` rettes til fire kolonner.
   4. Ny seksjon «Tastatur og farger (NFR-6)»: ett steg per side (Tab, synlig fokus, Enter/Space), ett per farge (rødt E2/feil, gult E1, grønt «▼ Forbedret»/«Løst»/«✓ Lagret», endringsmerkelapper, markerte celler), og ett der «Forverret: 9 → 11 uker» leses med Windows Skjermleser og det som leses, føres (R7, epic 5).
   5. Sporbarheten flyttes til `docs/sporbarhet.md`. `epics.md` får en lenke.
@@ -81,7 +81,7 @@ context:
 
 **Acceptance Criteria:**
 - Gitt `docs/sporbarhet.md`, når hver sti og hvert seksjonsnavn sjekkes mot repoet, så finnes de, og hver FR-1–FR-19 har minst én story og én test.
-- Gitt testplanen etter gjennomføringen, så har hvert steg OK med dato og commit, eller et avvik som er rettet og prøvd på nytt.
+- Gitt testplanen etter gjennomføringen, så har hvert steg som kjøres etter vedtak 2, OK med dato og commit, eller et avvik som er rettet og prøvd på nytt. De andre stegene har sitt tidligere resultat.
 
 ## Implementation Notes
 
@@ -89,6 +89,8 @@ context:
 - **R5 var ikke en feil (Thobias, 2026-12-11):** med de to gamle rutene består alle 15 testene i `App.test.tsx`, også menyklikket med boksen på. React gjenbruker `MrpPage` når begge rutene har samme element på samme plass. Funnet i retroen av epic 5 kom fra en linse som leste koden, og ble aldri prøvd. Thobias valgte å beholde én rute (vedtak 6) og testene som tester av atferden. Steg 11 under «Endrede celler» viser atferden i nettleseren. Kommentarene i `App.tsx` og `MrpPage.tsx` er rettet, så de ikke sier at ruten hindrer en ny montering.
 
 ## Spec Change Log
+
+- **2026-12-11, vedtak 2 endret (Thobias):** etter seksjonene «Bestillingsforslag» og «Meldinger» i økt (a) spurte Thobias om alle stegene var nødvendige, fordi mye prøves flere ganger (scenario B i sju seksjoner). Appkoden i 6.1 er bare `App.tsx` og `MrpPage.tsx` (ruten `/mrp`). Seksjonene fra 10.–11. desember er prøvd på kode som bare skiller seg der, mens seksjonene fra 1.–8. desember er prøvd på kode som er endret med 2 000–6 600 linjer siden. Valgene var hele planen, bare det som er berørt, eller etter alder. Thobias valgte etter alder (Claudes anbefaling). Akseptansekriteriet for testplanen er endret tilsvarende.
 
 ## Review Triage Log
 
