@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-24-2026 15:36
-last_updated: 13-12-2026 10:00
+last_updated: 12-13-2026 14:03
 project: Red Ball Express
 project_key: NOKEY
 tracking_system: file-system
@@ -275,4 +275,12 @@ action_items:
       uten kjøring (R1–R6)"
     owner: "Claude"
     status: open
+    ref: "_bmad-output/implementation-artifacts/epic-7-retro-2026-12-11.md"
+  - id: "epic-7-retro-item-27-nettlesertest-etter-siste-fletting"
+    epic: 7
+    action: "Ta nettlesertesten etter siste fletting av main inn i story-branchen
+      når flettingen endrer frontend, eller prøv de berørte stegene på nytt. Regelen
+      føres i CLAUDE.md under «Testing i nettleseren»"
+    owner: "Claude"
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-7-retro-2026-12-11.md"

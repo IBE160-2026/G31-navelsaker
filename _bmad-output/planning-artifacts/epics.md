@@ -171,7 +171,7 @@ Den manuelle testplanen er gjennomført og dokumentert, sporbarheten fra FR til 
 
 ### Epic 7: Ta resultatet med ut av appen
 
-Planleggeren laster ned bestillingsforslagene og MRP-tabellen for en vare som CSV og åpner dem i Excel. Lagt til 2026-12-11 som et unntak fra SM-C1. Nummereres etter epic 6, men bygges før 6.1 starter, og kuttes hvis den ikke er flettet da.
+Planleggeren laster ned bestillingsforslagene og MRP-tabellen for en vare som CSV og åpner dem i Excel. Lagt til 2026-12-11 som et unntak fra SM-C1. Nummereres etter epic 6, men bygges før 6.1 starter, og kuttes hvis den ikke er flettet da. Story 7.1 ble flettet 2026-12-11 (PR #40) før 6.1 startet, så epicen er med.
 **FR:** FR-19. **Også:** AD-6 (leser lagret kjøring), AD-8, NFR-1, NFR-6.
 
 ### Beslutninger fra nedbrytingen (2026-11-24, Thobias)
