@@ -1,4 +1,5 @@
-"""Felles testoppsett: hver test starter uten RBE_-variabler og med tom innstillingscache.
+"""Felles testoppsett: hver test starter uten RBE_-variabler, uten frontend/dist og med tom
+innstillingscache.
 
 Fixturene ``client`` og ``logged_in_client`` gir appen mot en midlertidig database (AD-8).
 Fasitstien har én kilde her (``FIXTURE_DIR``, AD-4), og ``scenario_a`` gir inndataene for
@@ -61,15 +62,18 @@ def pytest_collectreport(report: pytest.CollectReport) -> None:
 
 
 @pytest.fixture(autouse=True)
-def clean_env(monkeypatch: pytest.MonkeyPatch):
+def clean_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
     for name in (
         "DATABASE_URL",
         "FIXTURE_PATH",
         "SESSION_SECRET",
         "DEMO_USERNAME",
         "DEMO_PASSWORD",
+        "HTTPS_ONLY",
     ):
         monkeypatch.delenv(f"RBE_{name}", raising=False)
+    # Uten frontend, som i en ny klone, også der frontend/dist er bygd (AD-12, story 6.2).
+    monkeypatch.setattr("rbe.main.FRONTEND_DIST", tmp_path / "ingen-dist")
     get_settings.cache_clear()
     yield
     get_settings.cache_clear()
