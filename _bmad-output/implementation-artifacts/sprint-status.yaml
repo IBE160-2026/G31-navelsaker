@@ -282,5 +282,5 @@ action_items:
       når flettingen endrer frontend, eller prøv de berørte stegene på nytt. Regelen
       føres i CLAUDE.md under «Testing i nettleseren»"
     owner: "Claude"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-7-retro-2026-12-11.md"
