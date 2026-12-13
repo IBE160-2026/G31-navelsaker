@@ -225,3 +225,9 @@ KI-en gjorde det mulig å gå fra idé til levert funksjon på én dag, og gjenn
 KI-en fungerer best når den sjekker hvordan ting faktisk står før den handler, og legger fram spørsmål i stedet for å avgjøre selv når noe berører vedtakene mine. Den gjør likevel feil den ikke ser selv, også når oppgaven er å gå gjennom arbeid, så jeg må fortsatt lese og sjekke det den leverer.
 
 *(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*
+
+## 2026-12-13 — Tillegg til retrospektiven av epic 7 ([sesjonslogg](../.logs/thobias-navelsaker/952-2026-12-13-14-03-57-retro-epic-7-tillegg.md))
+
+Når flere ting skjer parallelt, endrer virkeligheten seg fort, så jeg må sjekke hvordan ting faktisk står før jeg ber om arbeid. Jeg ser at det lønner seg å stoppe og spørre når noe ikke stemmer, i stedet for å gjøre det samme arbeidet en gang til. Regler og godkjenninger virker bare hvis jeg sjekker at de gjelder det som faktisk blir levert.
+
+*(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*
