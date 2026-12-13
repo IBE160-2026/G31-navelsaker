@@ -297,7 +297,7 @@ Story 1.6 og 3.2. FR-1, FR-16, NFR-6. Punktet fra 1.6 i [utsatt arbeid](../_bmad
 
 ## Nettversjon på Render (6.2)
 
-Story 6.2. NFR-8, FR-1, FR-2, AD-8, AD-12. Nettversjonen bygges fra `Dockerfile` og [render.yaml](../render.yaml) i repoets rot. Oppsettet gjøres én gang av Thobias. Stegene prøves i en ekte nettleser på <https://redballexpress.no>, og først fra story-branchen, før gjennomgangen. Etter flettingen kobles tjenesten til `main`, og steg 1 og 2 prøves på nytt (vedtak 3 i specen).
+Story 6.2. NFR-8, FR-1, FR-2, AD-8, AD-12. Nettversjonen bygges fra `Dockerfile` og [render.yaml](../render.yaml) i repoets rot. Oppsettet gjøres én gang av Thobias. Tjenesten opprettes fra `main` (vedtak 3 i specen, endret 2026-12-13), og stegene prøves i en ekte nettleser på <https://redballexpress.no>.
 
 ### Oppsett
 
@@ -305,7 +305,7 @@ Story 6.2. NFR-8, FR-1, FR-2, AD-8, AD-12. Nettversjonen bygges fra `Dockerfile`
 | --- | --- | --- | --- |
 | A. Konto | render.com, **Get Started** øverst til høyre | Logg inn med **GitHub** og godta tilgangen. Fyll ut skjemaet. Det trengs ikke kort. | Gjort 2026-12-13 |
 | B. GitHub | Dashboard, **New → Blueprint**, så **Configure account** under lista over repoer | På GitHub: velg **IBE160-2026**, **Only select repositories** og **G31-navelsaker**. Knappen heter **Request**, fordi bare eieren av organisasjonen kan installere. Eieren godkjenner under **Organization → Settings → GitHub Apps**. Etterpå står G31-navelsaker i lista i Render. | Forespurt 2026-12-13, venter på godkjenning |
-| C. Tjenesten | Dashboard, **New → Blueprint**, **Connect** ved G31-navelsaker | Navn `redballexpress`. Under branch: story-branchen `story/6-2-appen-pa-nett` (etter flettingen: `main`). **Blueprint Path** `render.yaml`. Lista over endringer viser én webtjeneste, Free, Frankfurt, og domenet `redballexpress.no`. Trykk **Deploy Blueprint** og vent til tjenesten står som **Live**. Les av adressen øverst på tjenestens side (`https://redballexpress.onrender.com`, eller med et suffiks hvis navnet var tatt). | |
+| C. Tjenesten | Dashboard, **New → Blueprint**, **Connect** ved G31-navelsaker | Navn `redballexpress`. Under branch: `main`. **Blueprint Path** `render.yaml`. Lista over endringer viser én webtjeneste, Free, Frankfurt, og domenet `redballexpress.no`. Trykk **Deploy Blueprint** og vent til tjenesten står som **Live**. Les av adressen øverst på tjenestens side (`https://redballexpress.onrender.com`, eller med et suffiks hvis navnet var tatt). | |
 | D. Miljøvariabler | Tjenesten, **Environment** i venstremenyen | `RBE_SESSION_SECRET` har en verdi som Render har laget (ikke kopier den noe sted). `RBE_HTTPS_ONLY` er `true`. `RBE_FIXTURE_PATH` er `/app/testdata/testfartoy-v1/input.json`. `RBE_DATABASE_URL` er `sqlite:////app/backend/data/rbe.db`. Det finnes ingen andre `RBE_`-variabler. | |
 | E. Domenet | domene.no (der domenet er kjøpt), innlogget, DNS-innstillingene for `redballexpress.no`. Menynavnene føres her når steget gjøres | Slett alle `A`- og `AAAA`-poster for `redballexpress.no` og `www`. Legg til `A` for `redballexpress.no` med verdien `216.24.57.1`, og `CNAME` for `www` med verdien fra C (`redballexpress.onrender.com`). Gå så til tjenesten i Render, **Settings → Custom Domains**, og trykk **Verify** ved begge domenene. Det kan ta en stund før DNS er oppdatert. Når de står som verifisert, har Render laget sertifikatene. | |
 
