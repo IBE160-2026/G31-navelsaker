@@ -10,7 +10,16 @@ Video: [innlogging, startside og meny](docs/media/2026-11-26-innlogging-og-meny.
 
 ## Status
 
-Dette virker nå, etter epic 1–5 og story 7.1: innlogging og utlogging, menylinjen og startsiden med tidspunktet for siste MRP-kjøring. Startsiden har også en linje når inndata er endret etter kjøringen. Under **MPS og lager** kan MPS-linjer, åpne ordre og lagerbeholdning endres, og alt kan tilbakestilles til testdataene. **BOM-tre** viser testfartøyets fire nivåer, og der kan mengde per, ledetid og partiregel justeres. «Kjør MRP» regner ut planen og lagrer kjøringen. **Bestillingsforslag og meldinger** viser forslagene og meldingene om forfalte bestillinger og for lang ledetid. Siden markerer også hva som er nytt, borte, forverret, forbedret eller løst siden forrige kjøring. **MRP-tabell** viser tabellen uke for uke for hver vare, med cellene som er endret siden forrige kjøring uthevet. Bestillingsforslagene og MRP-tabellen for en vare kan lastes ned som CSV og åpnes i Excel med norske innstillinger (semikolon som skilletegn; med engelske innstillinger havner alt i kolonne A). Det som gjenstår, står i [sprintstatus](_bmad-output/implementation-artifacts/sprint-status.yaml).
+Dette virker nå, etter epic 1–5 og story 7.1: innlogging og utlogging, menylinjen og startsiden med tidspunktet for siste MRP-kjøring. Startsiden har også en linje når inndata er endret etter kjøringen. Under **MPS og lager** kan MPS-linjer, åpne ordre og lagerbeholdning endres, og alt kan tilbakestilles til testdataene. **BOM-tre** viser testfartøyets fire nivåer, og der kan mengde per, ledetid og partiregel justeres. «Kjør MRP» regner ut planen og lagrer kjøringen. **Bestillingsforslag og meldinger** viser forslagene og meldingene om forfalte bestillinger og for lang ledetid. Siden markerer også hva som er nytt, borte, forverret, forbedret eller løst siden forrige kjøring. **MRP-tabell** viser tabellen uke for uke for hver vare, med cellene som er endret siden forrige kjøring uthevet. Bestillingsforslagene og MRP-tabellen for en vare kan lastes ned som CSV og åpnes i Excel med norske innstillinger (semikolon som skilletegn; med engelske innstillinger havner alt i kolonne A). Appen kan også prøves på nett, se under. Det som gjenstår, står i [sprintstatus](_bmad-output/implementation-artifacts/sprint-status.yaml).
+
+## Prøv på nett
+
+Appen ligger på **<https://redballexpress.no>**, uten installasjon. Logg inn med brukernavn `demo` og passord `demo`.
+
+- **Første besøk kan ta opptil et minutt.** Tjenesten sover etter 15 minutter uten trafikk og startes når noen åpner siden.
+- **Dataene nullstilles** til testdataene (scenario A) hver gang tjenesten starter på nytt, også etter at den har sovet. Kjøringer og endringer blir ikke tatt vare på.
+- **Alle som har adressen, kan logge inn og endre dataene**, også mens du prøver appen. Ser noe rart ut, trykker du «Tilbakestill til testdata …» nederst på **MPS og lager**.
+- Nettversjonen bygges fra `main` (`Dockerfile` og `render.yaml`). Testene og [testplanen](docs/testplan.md) kjøres lokalt, som beskrevet under.
 
 ## Forutsetninger
 

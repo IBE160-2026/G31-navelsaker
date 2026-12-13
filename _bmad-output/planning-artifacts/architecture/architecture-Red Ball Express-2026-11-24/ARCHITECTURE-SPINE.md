@@ -171,6 +171,7 @@ Pilene viser lovlig importretning. Ingen pil går inn i `rbe.api` fra backend, o
   - **Konfigurasjon:** `RBE_SESSION_SECRET` genereres av Render og ligger bare der. `RBE_HTTPS_ONLY=true` gir cookien `Secure`. Lokalt er den av, fordi Vite kjører over http.
   - **Demobruker:** demo/demo, som lokalt (Thobias 2026-12-11). **Kjent avveining:** alle som finner URL-en, kan logge inn og endre dataene, også mens sensor tester. «Tilbakestill til testdata» og omstart retter det. Mange innloggingsforsøk kan også gjøre den lille maskinen treg, fordi argon2 krever mye regnekraft, og det er ikke vernet mot. Appen har ingen ekte data.
   - Lokal kjøring etter AD-11 er uendret. Docker brukes bare av Render, og sensor trenger det ikke.
+  - **Presisert i story 6.2 (Thobias, 2026-12-13):** tjenesten heter `redballexpress` og ligger i Frankfurt. Den har det egne domenet `redballexpress.no` under `domains` i `render.yaml`, med `www` som videresending, og `redballexpress.onrender.com` virker fortsatt. Tjenesten opprettes først fra story-branchen, så nettstegene prøves før gjennomgangen, og kobles til `main` etter flettingen. `render.yaml` har derfor ikke `branch`. Den statiske ruten er `/{path:frontend}`, der stikonverteringen aldri passer med `api` eller `api/…`, så ukjente stier under `/api/` gir 404 som JSON for alle metoder. `create_app()` tar mappa med den bygde frontend som parameter, og testene peker den bort, så de ikke avhenger av et lokalt bygg.
 
 ## Konsistenskonvensjoner
 

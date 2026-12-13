@@ -68,25 +68,34 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `config.py`, `main.py`, `.env.example` -- `https_only` og den statiske ruten etter matrisen -- NFR-8, AD-8, AD-9.
-- [ ] `backend/tests/api/test_frontend_static.py` (ny) -- matriseradene for rot, dyp lenke, fil, ukjent fil, ut av mappa, ukjent API og uten `dist`. Vaktprøve: uten sjekken for `api/` feiler testen for funn 1 -- NFR-8, AD-8.
-- [ ] `test_routes_require_login.py`, `test_auth.py` -- rutetesten med og uten `dist`, og `Secure` med og uten `RBE_HTTPS_ONLY` -- FR-1, AD-8.
-- [ ] `Dockerfile`, `.dockerignore`, `render.yaml` i repoets rot -- to steg etter AD-12: `node:26` med `npm ci` og `npm run build`, så `ghcr.io/astral-sh/uv` med Python 3.14, `uv sync --frozen --no-dev` og `fastapi run src/rbe/main.py --host 0.0.0.0 --port ${PORT:-10000}`. `render.yaml` etter vedtak 1 og 2 med `autoDeployTrigger: commit` og uten `branch` (følger Blueprinten, vedtak 3) -- NFR-8.
-- [ ] `backend/pyproject.toml`, `backend/tests/test_render_yaml.py` (ny) -- `pyyaml` i `dev`, og raden for `render.yaml` i matrisen -- AD-9, AD-12.
-- [ ] `docs/testplan.md` -- ny seksjon «Nettversjon på Render (6.2)». Oppsett: A konto og B GitHub (gjort 2026-12-13, venter på godkjenning fra eieren av IBE160-2026), C Blueprint fra story-branchen, D miljøvariablene, E DNS hos Domeneshop (`A` for `redballexpress.no` til `216.24.57.1`, `CNAME` for `www` til `redballexpress.onrender.com`, ingen `AAAA`) og **Verify** under Custom Domains. Steg: `/api/health`, innlogging med demo/demo, `Secure` på `rbe_session` i utviklerverktøyene, «Kjør MRP», F5 på `/mrp/MOT-210`, `/api/finnes-ikke`, «Tilbakestill til testdata», `www.redballexpress.no` videresendes, og http gir https. Hvert steg har side og plassering.
-- [ ] `README.md` -- «Prøv på nett» med `https://redballexpress.no`, demo/demo, at dataene nullstilles ved omstart, at første besøk kan ta opptil et minutt, at alle kan endre dataene, og at lokal kjøring er veien for testene. Statuslinjen nevner nettversjonen.
-- [ ] `ARCHITECTURE-SPINE.md` -- AD-12: domenet fra vedtak 2 og planen for branchen fra vedtak 3. `epics.md` -- raden for NFR-8 i sporbarhetstabellen får testfilene.
+- [x] `config.py`, `main.py`, `.env.example` -- `https_only` og den statiske ruten etter matrisen -- NFR-8, AD-8, AD-9.
+- [x] `backend/tests/api/test_frontend_static.py` (ny) -- matriseradene for rot, dyp lenke, fil, ukjent fil, ut av mappa, ukjent API og uten `dist`. Vaktprøve: uten sjekken for `api/` feiler testen for funn 1 -- NFR-8, AD-8.
+- [x] `test_routes_require_login.py`, `test_auth.py` -- rutetesten med og uten `dist`, og `Secure` med og uten `RBE_HTTPS_ONLY` -- FR-1, AD-8.
+- [x] `Dockerfile`, `.dockerignore`, `render.yaml` i repoets rot -- to steg etter AD-12: `node:26` med `npm ci` og `npm run build`, så `ghcr.io/astral-sh/uv` med Python 3.14, `uv sync --frozen --no-dev` og `fastapi run src/rbe/main.py --host 0.0.0.0 --port ${PORT:-10000}`. `render.yaml` etter vedtak 1 og 2 med `autoDeployTrigger: commit` og uten `branch` (følger Blueprinten, vedtak 3) -- NFR-8.
+- [x] `backend/pyproject.toml`, `backend/tests/test_render_yaml.py` (ny) -- `pyyaml` i `dev`, og raden for `render.yaml` i matrisen -- AD-9, AD-12.
+- [x] `docs/testplan.md` -- ny seksjon «Nettversjon på Render (6.2)». Oppsett: A konto og B GitHub (gjort 2026-12-13, venter på godkjenning fra eieren av IBE160-2026), C Blueprint fra story-branchen, D miljøvariablene, E DNS hos Domeneshop (`A` for `redballexpress.no` til `216.24.57.1`, `CNAME` for `www` til `redballexpress.onrender.com`, ingen `AAAA`) og **Verify** under Custom Domains. Steg: `/api/health`, innlogging med demo/demo, `Secure` på `rbe_session` i utviklerverktøyene, «Kjør MRP», F5 på `/mrp/MOT-210`, `/api/finnes-ikke`, «Tilbakestill til testdata», `www.redballexpress.no` videresendes, og http gir https. Hvert steg har side og plassering.
+- [x] `README.md` -- «Prøv på nett» med `https://redballexpress.no`, demo/demo, at dataene nullstilles ved omstart, at første besøk kan ta opptil et minutt, at alle kan endre dataene, og at lokal kjøring er veien for testene. Statuslinjen nevner nettversjonen.
+- [x] `ARCHITECTURE-SPINE.md` -- AD-12: domenet fra vedtak 2 og planen for branchen fra vedtak 3. `epics.md` -- «Tester»-linja for story 6.2 får testfilene (sporbarhetstabellen har bare rader for FR).
 - [ ] Media -- `docs/media/<dato>-innlogging-pa-nett.png` fra Thobias sitt opptak, med adressefeltet beskåret bort og URL-en nevnt i teksten.
 
 **Acceptance Criteria:**
 - Gitt tjenesten fra story-branchen, når nettstegene gjennomføres på `https://redballexpress.no`, så har hvert steg OK med dato og commit i testplanen.
 - Gitt at Render ikke bygger imaget, så rettes `Dockerfile` på branchen og bygges på nytt. Specen skrives ikke om etter det Render godtar.
 
+## Implementation Notes
+
+- Commits: spec `2f3d3a7`, backend `a5c5374`, Dockerfile og `render.yaml` `d8200c5`.
+- **Stikonvertering i stedet for en sjekk i ruten:** en `GET`-rute på `/{path:path}` gir 405, ikke 404, på `POST /api/finnes-ikke`, fordi stien passer og bare metoden ikke gjør det. Ruten bruker derfor stikonverteringen `frontend` med `(?!api(?:/|$)).*`, så stier under `/api/` aldri passer, og FastAPIs vanlige 404 gjelder for alle metoder.
+- **Testene peker `FRONTEND_DIST` bort** (autouse i `conftest.py`). Uten det ville rutetesten gitt ulikt svar på en maskin med `frontend/dist` bygd. `create_app()` leser derfor standarden når den kalles. Prøven med ekte `dist` er gjort med `TestClient` (Verification), ikke som test, fordi en test som bare kan kjøres etter et bygg ville vært en skip (SM-1).
+- **Vaktprøver:** uten unntaket for `api` i stikonverteringen feiler 7 tester for funn 1. Uten `is_relative_to` feiler 4 tester for stier ut av `dist`. Med `value: true` uten anførselstegn i `render.yaml` feiler testen for funn 5.
+- `tsc -b` i bygget typesjekker også testene, som leser JSON i `testdata/`, så Dockerfila kopierer `testdata/` også inn i byggesteget for frontend.
+- Backend: 1072 tester består (1037 før), ruff uten funn. Docker er ikke installert her, så imaget bygges første gang på Render.
+
 ## Verification
 
 **Commands:**
 - `uv run python -m pytest`, `uv run python -m ruff check`, `uv run python -m ruff format --check` (i `backend/`) -- alt består, også uten `frontend/dist`
-- `npm run build` (i `frontend/`), så `uv run python -m pytest tests/api/test_frontend_static.py` -- består med ekte `dist`
+- `npm run build` (i `frontend/`), så `create_app()` med ekte `dist` gjennom `TestClient` -- `/`, `/mrp/MOT-210` og en fil i `assets/` gir 200, og `GET` og `POST /api/finnes-ikke` gir 404 som JSON
 - Byggeloggen på Render -- begge stegene i Dockerfila fullfører, og helsesjekken går grønt
 
 **Manual checks:**
