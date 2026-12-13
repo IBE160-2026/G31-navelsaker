@@ -918,7 +918,7 @@ Som sensor
 vil jeg kunne åpne appen på en URL uten å installere noe,
 slik at jeg kan prøve den før eller i stedet for å kjøre den lokalt.
 
-**Krav:** NFR-8, FR-1, FR-2, AD-8, AD-12. **Tester:** `tests/api/test_routes_require_login.py` og `tests/api/test_auth.py` (utvidet), `tests/api/test_frontend_static.py` og `tests/test_render_yaml.py` (nye), seksjonen «Nettversjon på Render (6.2)» i `docs/testplan.md`. **Media:** skjermbilde av innloggingssiden på nett-URL-en.
+**Krav:** NFR-8, FR-1, FR-2, AD-8, AD-9, AD-12. **Tester:** `tests/api/test_routes_require_login.py` og `tests/api/test_auth.py` (utvidet), `tests/api/test_frontend_static.py` og `tests/test_render_yaml.py` (nye), seksjonen «Nettversjon på Render (6.2)» i `docs/testplan.md`. **Media:** skjermbilde av innloggingssiden på nett-URL-en.
 
 *(Lagt til 2026-12-11 etter [endringsforslaget](sprint-change-proposal-2026-12-11.md). README-storyen ble flyttet fra 6.2 til 6.3, så README skrives etter at URL-en finnes.)*
 

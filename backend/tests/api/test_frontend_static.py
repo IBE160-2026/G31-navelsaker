@@ -1,7 +1,8 @@
 """NFR-8, AD-8, AD-12: den bygde frontend serveres fra samme opphav som API-et (story 6.2).
 
 Appen lages med en midlertidig ``dist`` fra ``make_dist``. Filer som finnes, serveres som de er,
-og alle andre stier utenfor ``/api/`` gir ``index.html``. Ukjente stier under ``/api/`` gir
+en fil som mangler under ``/assets/``, gir 404 (R1 i gjennomgangen), og alle andre stier utenfor
+``/api/`` gir ``index.html`` uten mellomlagring (R2). Ukjente stier under ``/api/`` gir
 FastAPIs 404 som JSON for alle metoder, også med ``dist`` (funn 1 fra gjennomgangen av PR #39).
 Uten ``dist`` starter appen som før.
 """
@@ -32,17 +33,31 @@ def static_client(tmp_path: Path, db_env: None) -> Iterator[TestClient]:
     """Uinnlogget klient mot en app med ``dist``, og en hemmelig fil ved siden av ``dist``."""
     dist = make_dist(tmp_path)
     (tmp_path / ".env").write_text(SECRET, encoding="utf-8")
+    (tmp_path / "backend").mkdir()
+    (tmp_path / "backend" / ".env").write_text(SECRET, encoding="utf-8")
     with TestClient(create_app(frontend_dist=dist)) as client:
         yield client
 
 
-@pytest.mark.parametrize("path", ["/", "/mrp/MOT-210", "/forslag?x=1", "/assets/finnes-ikke.js"])
+@pytest.mark.parametrize(
+    "path", ["/", "/mrp/MOT-210", "/forslag?x=1", "/finnes-ikke.js", "/assets"]
+)
 def test_nfr8_paths_outside_api_give_index_html(static_client: TestClient, path: str) -> None:
-    """Rot, dype lenker og ukjente filer gir ``index.html`` uten innlogging (AD-12)."""
+    """Rot, dype lenker og andre stier utenfor ``/assets/`` gir ``index.html`` uten innlogging
+    (AD-12), og nettleseren skal spørre etter den på nytt hver gang (R2)."""
     response = static_client.get(path)
     assert response.status_code == 200
     assert response.text == INDEX_HTML
     assert response.headers["content-type"].startswith("text/html")
+    assert response.headers["cache-control"] == "no-cache"
+
+
+@pytest.mark.parametrize("path", ["/assets/finnes-ikke.js", "/assets/", "/assets/a/b.css"])
+def test_nfr8_missing_assets_give_404(static_client: TestClient, path: str) -> None:
+    """R1: en fil som mangler under ``/assets/``, gir 404, ikke HTML som JavaScript."""
+    response = static_client.get(path)
+    assert response.status_code == 404
+    assert response.json() == NOT_FOUND
 
 
 def test_nfr8_head_on_root(static_client: TestClient) -> None:
@@ -68,7 +83,15 @@ def test_nfr8_files_are_served_as_they_are(
 
 
 @pytest.mark.parametrize(
-    "path", ["/..%2f.env", "/%2e%2e/.env", "/assets/..%2f..%2f.env", "/..%5c.env"]
+    "path",
+    [
+        "/..%2fbackend%2f.env",
+        "/..%2f.env",
+        "/%2e%2e/.env",
+        "/%2e%2e/backend/.env",
+        "/assets/..%2f..%2f.env",
+        "/..%5c.env",
+    ],
 )
 def test_nfr8_no_files_outside_dist(static_client: TestClient, path: str) -> None:
     """``..`` i stien gir aldri en fil utenfor ``dist``, bare ``index.html`` eller 404."""

@@ -12,8 +12,29 @@ from typing import Any
 import pytest
 import yaml
 
+from rbe.config import FRONTEND_DIST
+
 REPO_DIR = Path(__file__).resolve().parents[2]
 IMAGE_ROOT = "/app/"
+
+
+def _dockerfile_lines() -> list[str]:
+    """Linjene i Dockerfila med mellomrom slått sammen, uten kommentarer."""
+    text = (REPO_DIR / "Dockerfile").read_text(encoding="utf-8")
+    return [" ".join(line.split()) for line in text.splitlines() if not line.startswith("#")]
+
+
+def _copy_targets() -> dict[str, str]:
+    """Kilde → mål for hver ``COPY`` i Dockerfila, uten flagg som ``--chown``."""
+    targets: dict[str, str] = {}
+    for line in _dockerfile_lines():
+        words = line.split()
+        if words[:1] == ["COPY"]:
+            args = [w for w in words[1:] if not w.startswith("--") or w.startswith("--from=")]
+            *sources, target = [w for w in args if not w.startswith("--from=")]
+            for source in sources:
+                targets[source] = target
+    return targets
 
 
 @pytest.fixture(scope="module")
@@ -69,13 +90,31 @@ def test_ad12_fixed_paths_exist_in_image(env: dict[str, dict[str, Any]]) -> None
     database = env["RBE_DATABASE_URL"]["value"]
     assert database.startswith(f"sqlite:///{IMAGE_ROOT}backend/data/")
 
-    dockerfile = (REPO_DIR / "Dockerfile").read_text(encoding="utf-8")
-    assert "COPY testdata /app/testdata" in dockerfile
-    assert "WORKDIR /app/backend" in dockerfile
-    assert "COPY --from=frontend /app/frontend/dist /app/frontend/dist" in dockerfile
+    copies = _copy_targets()
+    assert copies["testdata"] == f"{IMAGE_ROOT}testdata"
+    assert f"WORKDIR {IMAGE_ROOT}backend" in _dockerfile_lines()
+
+
+def test_ad12_frontend_dist_where_the_app_looks() -> None:
+    """R3: Dockerfila legger det bygde frontend der ``rbe.config.FRONTEND_DIST`` peker i imaget.
+
+    ``conftest.py`` peker ``rbe.main.FRONTEND_DIST`` bort, men ikke ``rbe.config``.
+    """
+    assert FRONTEND_DIST.relative_to(REPO_DIR).as_posix() == "frontend/dist"
+    expected = f"{IMAGE_ROOT}{FRONTEND_DIST.relative_to(REPO_DIR).as_posix()}"
+    assert _copy_targets()[expected] == expected
+
+
+def test_ad12_app_trusts_render_proxy() -> None:
+    """R4: ``fastapi run`` leser ``X-Forwarded-Proto`` fra Render, og lytter på ``PORT``."""
+    (cmd,) = [line for line in _dockerfile_lines() if line.startswith("CMD")]
+    assert "fastapi run src/rbe/main.py" in cmd
+    assert "--port ${PORT:-10000}" in cmd
+    assert "--proxy-headers" in cmd
+    assert "--forwarded-allow-ips='*'" in cmd
 
 
 def test_ad9_secrets_and_local_data_stay_out_of_image() -> None:
     """``backend/.env`` og den lokale databasen kommer ikke med i imaget (NFR-2)."""
     ignored = (REPO_DIR / ".dockerignore").read_text(encoding="utf-8").splitlines()
-    assert {"**/.env", "backend/data", "**/node_modules", "**/.venv"} <= set(ignored)
+    assert {"**/.env", "**/.env.*", "backend/data", "**/node_modules", "**/.venv"} <= set(ignored)
