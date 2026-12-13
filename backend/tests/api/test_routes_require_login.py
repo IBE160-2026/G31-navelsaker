@@ -6,17 +6,25 @@ For hver rute under ``/api`` som ikke er unntatt, sjekkes at ``require_user`` fi
 avhengighetstreet, og at et kall uten innlogging gir 401. En ny rute som glemmer innloggingen,
 får dermed testen til å feile og nevne ruten. Ingen ruter får ligge utenfor ``/api/``, så
 FastAPIs ``/docs``, ``/redoc`` og ``/openapi.json`` er skrudd av, og en ny rute utenfor
-``/api/`` blir fanget.
+``/api/`` blir fanget. Med en bygd frontend finnes akkurat én rute utenfor ``/api/``, den
+statiske ruten fra ``rbe.api.frontend`` (AD-12, story 6.2).
 """
 
 import re
+from collections.abc import Iterator
+from pathlib import Path
 
+import pytest
 from fastapi import FastAPI
 from fastapi.dependencies.models import Dependant
 from fastapi.routing import APIRoute, RouteContext, iter_route_contexts
 from fastapi.testclient import TestClient
 
 from rbe.api.deps import CurrentUser, require_user
+from rbe.api.frontend import FRONTEND_ROUTE
+from rbe.config import Settings, get_settings
+from rbe.main import create_app
+from tests.api.support import make_dist
 
 PUBLIC_ROUTES = {("GET", "/api/health"), ("POST", "/api/auth/login")}
 
@@ -117,3 +125,33 @@ def test_ad8_route_check_finds_route_outside_api(client: TestClient) -> None:
         return {"status": "ok"}
 
     assert routes_outside_api(client) == ["/status"]
+
+
+@pytest.fixture
+def client_with_dist(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
+    """Som ``client``, men med en bygd frontend (AD-12)."""
+    monkeypatch.setitem(Settings.model_config, "env_file", None)
+    monkeypatch.setenv("RBE_DATABASE_URL", f"sqlite:///{(tmp_path / 'rbe.db').as_posix()}")
+    get_settings.cache_clear()
+    with TestClient(create_app(frontend_dist=make_dist(tmp_path))) as test_client:
+        yield test_client
+
+
+def test_ad8_only_frontend_route_outside_api_with_dist(client_with_dist: TestClient) -> None:
+    """Med ``dist`` godtas akkurat den statiske ruten utenfor ``/api/`` (AD-8, endret i AD-12)."""
+    assert routes_outside_api(client_with_dist) == [FRONTEND_ROUTE]
+
+
+def test_ad8_all_api_routes_require_login_with_dist(client_with_dist: TestClient) -> None:
+    """Den statiske ruten åpner ingen ruter under ``/api/`` (funn 1 fra PR #39)."""
+    assert find_open_routes(client_with_dist) == []
+
+
+def test_ad8_route_check_finds_extra_route_with_dist(client_with_dist: TestClient) -> None:
+    """En ny rute utenfor ``/api/`` blir fanget også når den statiske ruten finnes."""
+
+    @client_with_dist.app.get("/status")
+    def status_route() -> dict[str, str]:
+        return {"status": "ok"}
+
+    assert routes_outside_api(client_with_dist) == sorted([FRONTEND_ROUTE, "/status"])

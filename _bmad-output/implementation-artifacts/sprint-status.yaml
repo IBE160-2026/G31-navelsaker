@@ -75,9 +75,9 @@ development_status:
   5-3-markering-av-endrede-celler-i-mrp-tabellen: done
   epic-5-retrospective: done
 
-  epic-6: backlog
+  epic-6: in-progress
   6-1-gjennomføre-testplanen-og-sjekke-sporbarheten: backlog
-  6-2-appen-på-nett: backlog
+  6-2-appen-på-nett: in-progress
   6-3-readme-for-sensor-prøvd-på-ren-maskin: backlog
   epic-6-retrospective: optional
 

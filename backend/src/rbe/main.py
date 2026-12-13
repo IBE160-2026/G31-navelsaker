@@ -1,6 +1,7 @@
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import Depends, FastAPI
 from fastapi.exceptions import RequestValidationError
@@ -20,8 +21,9 @@ from rbe.api import (
 )
 from rbe.api.cross_site import RejectCrossSiteWrites
 from rbe.api.deps import require_user
+from rbe.api.frontend import add_frontend
 from rbe.api.validation import validation_error_handler
-from rbe.config import get_settings
+from rbe.config import FRONTEND_DIST, get_settings
 from rbe.db.seed import startup
 from rbe.db.session import make_engine, make_sessionmaker
 
@@ -43,12 +45,15 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         engine.dispose()
 
 
-def create_app() -> FastAPI:
+def create_app(frontend_dist: Path | None = None) -> FastAPI:
+    """Lag appen. ``frontend_dist`` (standard ``FRONTEND_DIST``) serveres utenfor ``/api/`` hvis
+    den har ``index.html`` (AD-12). Standarden leses ved kallet, så testene kan peke den bort.
+    """
     logging.basicConfig(level=logging.INFO)
     # Hentes her, så advarselen om manglende sesjonsnøkkel kommer ved oppstart (AD-9).
     settings = get_settings()
     # Ingen /docs, /redoc eller /openapi.json: AD-8 tillater bare /api/health og innloggingen
-    # uten innlogging, og rutetesten krever at alle ruter ligger under /api/.
+    # uten innlogging, og rutetesten krever at alle ruter utenom frontend ligger under /api/.
     app = FastAPI(
         title="Red Ball Express",
         lifespan=lifespan,
@@ -56,14 +61,15 @@ def create_app() -> FastAPI:
         redoc_url=None,
         openapi_url=None,
     )
-    # Signert cookie, alltid httpOnly. https_only=False fordi appen kjøres lokalt over http (AD-11).
+    # Signert cookie, alltid httpOnly. Secure bare med RBE_HTTPS_ONLY=true, fordi appen kjøres
+    # lokalt over http (AD-11) og på nett over HTTPS (AD-12).
     app.add_middleware(
         SessionMiddleware,
         secret_key=settings.session_secret,
         session_cookie=SESSION_COOKIE,
         max_age=SESSION_MAX_AGE,
         same_site="lax",
-        https_only=False,
+        https_only=settings.https_only,
     )
     # Lagt til sist, så den ligger ytterst og avviser før sesjonen leses (AD-8, tiltak 6).
     app.add_middleware(RejectCrossSiteWrites)
@@ -85,6 +91,10 @@ def create_app() -> FastAPI:
         pending_changes.router,
     ):
         app.include_router(protected, dependencies=[Depends(require_user)])
+    # Sist, så rutene under /api/ går foran. Mangler dist (ny klone, testene), starter appen uten.
+    dist = FRONTEND_DIST if frontend_dist is None else frontend_dist
+    if (dist / "index.html").is_file():
+        add_frontend(app, dist)
     return app
 
 

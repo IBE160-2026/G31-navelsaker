@@ -294,3 +294,34 @@ Story 1.6 og 3.2. FR-1, FR-16, NFR-6. Punktet fra 1.6 i [utsatt arbeid](../_bmad
 | 5. Logg ut fra menyen. | FR-1 | Sendt til `/logg-inn`, uten melding. | OK 2026-12-01 |
 | 6. Logg inn igjen. | FR-1 | Til startsiden `/`, ikke til siden du logget ut fra. (`RequireAuth.test.tsx`: «etter egen utlogging») | OK 2026-12-01 |
 | 7. Logg inn, stopp backend og trykk «Logg ut». | FR-1 | Feillinjen «Fikk ikke kontakt med serveren …», og du er fortsatt innlogget. Start backend og logg ut: det virker. (`AuthProvider.test.tsx` dekker 401 på utlogging, ikke nettverksfeil) | OK 2026-12-01 |
+
+## Nettversjon på Render (6.2)
+
+Story 6.2. NFR-8, FR-1, FR-2, AD-8, AD-12. Nettversjonen bygges fra `Dockerfile` og [render.yaml](../render.yaml) i repoets rot. Oppsettet gjøres én gang av Thobias. Stegene prøves i en ekte nettleser på <https://redballexpress.no>, og først fra story-branchen, før gjennomgangen. Etter flettingen kobles tjenesten til `main`, og steg 1 og 2 prøves på nytt (vedtak 3 i specen).
+
+### Oppsett
+
+| Steg | Hvor | Handling | Resultat |
+| --- | --- | --- | --- |
+| A. Konto | render.com, **Get Started** øverst til høyre | Logg inn med **GitHub** og godta tilgangen. Fyll ut skjemaet. Det trengs ikke kort. | Gjort 2026-12-13 |
+| B. GitHub | Dashboard, **New → Blueprint**, så **Configure account** under lista over repoer | På GitHub: velg **IBE160-2026**, **Only select repositories** og **G31-navelsaker**. Knappen heter **Request**, fordi bare eieren av organisasjonen kan installere. Eieren godkjenner under **Organization → Settings → GitHub Apps**. Etterpå står G31-navelsaker i lista i Render. | Forespurt 2026-12-13, venter på godkjenning |
+| C. Tjenesten | Dashboard, **New → Blueprint**, **Connect** ved G31-navelsaker | Navn `redballexpress`. Under branch: story-branchen `story/6-2-appen-pa-nett` (etter flettingen: `main`). **Blueprint Path** `render.yaml`. Lista over endringer viser én webtjeneste, Free, Frankfurt, og domenet `redballexpress.no`. Trykk **Deploy Blueprint** og vent til tjenesten står som **Live**. Les av adressen øverst på tjenestens side (`https://redballexpress.onrender.com`, eller med et suffiks hvis navnet var tatt). | |
+| D. Miljøvariabler | Tjenesten, **Environment** i venstremenyen | `RBE_SESSION_SECRET` har en verdi som Render har laget (ikke kopier den noe sted). `RBE_HTTPS_ONLY` er `true`. `RBE_FIXTURE_PATH` er `/app/testdata/testfartoy-v1/input.json`. `RBE_DATABASE_URL` er `sqlite:////app/backend/data/rbe.db`. Det finnes ingen andre `RBE_`-variabler. | |
+| E. Domenet | domene.no (der domenet er kjøpt), innlogget, DNS-innstillingene for `redballexpress.no`. Menynavnene føres her når steget gjøres | Slett alle `A`- og `AAAA`-poster for `redballexpress.no` og `www`. Legg til `A` for `redballexpress.no` med verdien `216.24.57.1`, og `CNAME` for `www` med verdien fra C (`redballexpress.onrender.com`). Gå så til tjenesten i Render, **Settings → Custom Domains**, og trykk **Verify** ved begge domenene. Det kan ta en stund før DNS er oppdatert. Når de står som verifisert, har Render laget sertifikatene. | |
+
+### Steg
+
+| Steg | FR | Forventet | Resultat |
+| --- | --- | --- | --- |
+| 1. Åpne `https://redballexpress.no/api/health` i adressefeltet. Har tjenesten sovet, kan det ta opptil et minutt. | NFR-8 | `{"status":"ok"}`. Hengelåsen i adressefeltet viser et gyldig sertifikat. | |
+| 2. Åpne `https://redballexpress.no` og logg inn med `demo`/`demo`. | FR-1 | Innloggingssiden, så startsiden med menylinjen. (`test_frontend_static.py`) | |
+| 3. Trykk F12, fanen **Application** (Edge: **Program**), **Cookies** i venstremenyen og `https://redballexpress.no`. Se på raden `rbe_session`. | FR-1 | Kryss i kolonnene **HttpOnly** og **Secure**, og **SameSite** er `Lax`. (`test_auth.py`: `test_ad12_https_only_gives_secure_cookie`) | |
+| 4. Velg **Bestillingsforslag og meldinger** i menyen og trykk «Kjør MRP» ved overskriften. | FR-9 | «Bestillingsforslag (19)», med MOT-210 øverst, som lokalt i steg 3–4 under «Bestillingsforslag og meldinger». | |
+| 5. Skriv `https://redballexpress.no/mrp/MOT-210` i adressefeltet og trykk F5. | FR-15 | MRP-tabellen for MOT-210, ikke en feilside. Ingen ny innlogging. (`test_frontend_static.py`: dyp lenke) | |
+| 6. Åpne `https://redballexpress.no/api/finnes-ikke`. | NFR-8 | `{"detail":"Not Found"}`, ikke appen. (`test_frontend_static.py`: funn 1 fra PR #39) | |
+| 7. Velg **MPS og lager** i menyen, trykk «Tilbakestill til testdata …» nederst på siden, og «Tilbakestill» i dialogen. | FR-3 | Grønn «✓ Testdata er lastet inn på nytt.» under boksen, og «Siste kjøring» er borte. | |
+| 8. Skriv `http://redballexpress.no` (med http, uten www) i adressefeltet. | NFR-8 | Adressen blir `https://redballexpress.no`. | |
+| 9. Skriv `http://www.redballexpress.no` (med http og www) i adressefeltet. | NFR-8 | Adressen blir `https://redballexpress.no`. | |
+| 10. Åpne `https://redballexpress.onrender.com` (adressen fra C). | NFR-8 | Samme app. | |
+| 11. Velg **MPS og lager** i menyen. Trykk «Endre» på GIR-220 i tabellen «Lagerbeholdning», skriv 0 og trykk Enter. Lukk fanen, og ikke åpne appen på 20 minutter. | NFR-8 | GIR-220 viser 0 før fanen lukkes. | |
+| 12. Etter 20 minutter: åpne `https://redballexpress.no/plan` og ta tiden til siden vises. Logg inn hvis du blir bedt om det. | NFR-8 | Første lasting tar under ett minutt. GIR-220 har 1 i «Lagerbeholdning» igjen, fordi tjenesten sov og dataene ble nullstilt til scenario A. Skriv tiden i resultatet. | |
