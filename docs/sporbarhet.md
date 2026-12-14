@@ -10,8 +10,8 @@ Alle FR-1–FR-19 har minst én story og minst én test.
 
 | FR | Story | Automatiske tester | Testplan (seksjon) |
 | --- | --- | --- | --- |
-| FR-1 Logge inn og ut | 1.3, 1.4, 1.5 | `backend/tests/api/test_auth.py`, `backend/tests/api/test_routes_require_login.py`, `backend/tests/api/test_seed.py` (passordhash), `backend/tests/api/test_cross_site.py`, `backend/tests/api/test_config_paths.py`, `frontend/src/auth/AuthProvider.test.tsx`, `frontend/src/auth/RequireAuth.test.tsx`, `frontend/src/api/client.test.ts` | Innlogging, Startside og meny |
-| FR-2 Testdata ved oppstart | 1.2, 1.3 | `backend/tests/test_fixture.py`, `backend/tests/api/test_seed.py`, `backend/tests/api/test_config_paths.py` | – (hver seksjon starter med ny databasefil, se «Før du starter») |
+| FR-1 Logge inn og ut | 1.3, 1.4, 1.5, 6.2 | `backend/tests/api/test_auth.py`, `backend/tests/api/test_routes_require_login.py`, `backend/tests/api/test_seed.py` (passordhash), `backend/tests/api/test_cross_site.py`, `backend/tests/api/test_config_paths.py`, `frontend/src/auth/AuthProvider.test.tsx`, `frontend/src/auth/RequireAuth.test.tsx`, `frontend/src/api/client.test.ts`, `backend/tests/api/test_frontend_static.py` (innlogging med den bygde frontend) | Innlogging, Startside og meny, Nettversjon på Render |
+| FR-2 Testdata ved oppstart | 1.2, 1.3, 6.2 | `backend/tests/test_fixture.py`, `backend/tests/api/test_seed.py`, `backend/tests/api/test_config_paths.py` | – (hver seksjon starter med ny databasefil, se «Før du starter») |
 | FR-3 Tilbakestille til testdata | 4.3 | `backend/tests/api/test_reset.py`, `frontend/src/plan/ResetPanel.test.tsx`, `frontend/src/pages/PlanPage.test.tsx` | Tilbakestill til testdata, Ikke-kjørte endringer, Tiltak 19 |
 | FR-4 Vise BOM-treet | 4.4 | `backend/tests/api/test_bom.py`, `frontend/src/pages/BomPage.test.tsx`, `frontend/src/bom/tree.test.ts`, `frontend/src/api/bom.contract.test.ts` | BOM-tre |
 | FR-5 Redigere MPS | 4.1, 4.2 | `backend/tests/api/test_mps.py`, `frontend/src/pages/PlanPage.test.tsx`, `frontend/src/api/plan.contract.test.ts` | MPS og lager, UJ-1 |
@@ -37,13 +37,13 @@ FR-2, FR-10 og FR-11 har ingen egen seksjon i testplanen. De er beregnings- og o
 | NFR | Story | Automatiske tester | Testplan og annet |
 | --- | --- | --- | --- |
 | NFR-1 Kjørbar lokalt | 1.1, 1.7, 6.3 | `backend/tests/test_config.py`, `backend/tests/api/test_health.py` | Oppstart i [README](../README.md). Prøven på en ren maskin hører til story 6.3. |
-| NFR-2 Ingen hemmeligheter i repoet | 1.1, 1.7 | `backend/tests/test_config.py` | [`backend/.env.example`](../backend/.env.example) uten ekte verdier. Demopassordet står i README. |
+| NFR-2 Ingen hemmeligheter i repoet | 1.1, 1.7, 6.2 | `backend/tests/test_config.py`, `backend/tests/test_render_yaml.py` (ingen `.env` eller database i imaget) | [`backend/.env.example`](../backend/.env.example) uten ekte verdier. Demopassordet står i README. |
 | NFR-3 Testbar beregningskjerne | 1.2, 2.5 | `backend/tests/mrp/test_core_is_pure.py`, `backend/tests/mrp/test_fixture_scenarios.py`, `backend/tests/mrp/test_scale.py` | Automatiske tester |
 | NFR-4 Respons | 3.1 | Ingen test med tidskrav. | Kjøringen tar om lag 0,25 s lokalt (målt i økt (c) av testplanen i 6.1). |
 | NFR-5 Stabilitet | 3.1, 4.1, 4.3 | `backend/tests/api/test_mrp_run.py`, `backend/tests/api/test_validation.py`, `backend/tests/api/test_reset.py`, `backend/tests/api/test_pending_changes.py` | Tilbakestill til testdata |
 | NFR-6 Tilgjengelighet | 1.5, 7.1, 6.1 | `frontend/src/components/PageTitle.test.tsx`, `frontend/src/components/navigation.test.ts`, `frontend/src/auth/RequireAuth.test.tsx` | Tastatur og farger, og et NFR-6-steg i hver seksjon for et skjermbilde |
 | NFR-7 Sporbarhet | 6.1 | Kravnummeret i testnavnene og test-id-ene | Dette dokumentet |
-| NFR-8 Tilgjengelig på nett | 6.2 | Føres inn når story 6.2 er flettet. | – |
+| NFR-8 Tilgjengelig på nett | 6.2 | `backend/tests/api/test_frontend_static.py`, `backend/tests/test_render_yaml.py`, `backend/tests/api/test_routes_require_login.py` | Nettversjon på Render. Nettadressen står i README under «Prøv på nett». |
 
 ## Suksesskriterier (SM)
 
