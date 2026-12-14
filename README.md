@@ -79,6 +79,8 @@ Første gang laster uv ned Python og pakkene, så det kan ta et minutt. Første 
 
 **Terminal 2 — frontend** (port 5173), fra repoets rotmappe:
 
+I PowerShell på Windows: skriv `npm.cmd` i stedet for `npm` (for eksempel `npm.cmd install`). Ellers stopper Windows kommandoen med «running scripts is disabled on this system» (se [Feilsøking](#feilsøking)).
+
 ```sh
 cd frontend
 npm install
@@ -86,8 +88,6 @@ npm run dev
 ```
 
 Åpne <http://localhost:5173> i nettleseren.
-
-Stopper `npm` i PowerShell med «running scripts is disabled on this system», se [Feilsøking](#feilsøking).
 
 ## Innlogging
 
@@ -135,7 +135,7 @@ uv run python -m ruff format --check
 
 På en maskin uten sperren som er beskrevet under [Feilsøking](#feilsøking), gir `uv run pytest` det samme.
 
-Frontend, i `frontend/` (etter `npm install`):
+Frontend, i `frontend/` (etter `npm install`). I PowerShell på Windows: `npm.cmd` og `npx.cmd`, som i Oppstart.
 
 ```sh
 npm run test
