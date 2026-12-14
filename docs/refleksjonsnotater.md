@@ -265,3 +265,9 @@ Jeg lærte at det som virker lokalt og i testene, ikke alltid virker på samme m
 Jeg lærte at en prøve på en helt tom maskin finner ting som ingen gjennomgang av tekst eller kode finner, og at planer må sjekkes mot de faktiske forholdene før de settes i gang. Jeg så også at instrukser må være enkle og tydelige og må kunne følges uten mer forklaring, særlig når jeg sitter et annet sted enn vanlig. Til slutt merket jeg at det lønner seg å si fra og stille spørsmål, både når noe er uklart og når jeg mistenker at arbeid allerede er gjort.
 
 *(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*
+
+## 2026-12-14 — Retrospektiv av epic 6 ([sesjonslogg](../.logs/thobias-navelsaker/949-2026-12-14-22-27-10-retro-epic-6.md))
+
+Jeg lærte at en retrospektiv blir bedre når jeg peker på konkrete ting jeg vil ha sett på, og når vurderingen bygger på hvordan ting står nå og ikke bare på det som er skrevet i loggene. Jeg så også verdien av at funn blir lagt fram som spørsmål i stedet for å bli rettet i stillhet, men da må spørsmålene være forklart godt nok til at jeg forstår dem uten å spørre på nytt. Til slutt merket jeg at det å gjøre lærdommer om til regler er et godt steg, men først i neste økt får jeg se om de faktisk virker.
+
+*(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*
