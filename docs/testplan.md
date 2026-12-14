@@ -385,11 +385,11 @@ Start stoppeklokka rett før steg 1. Skriv tiden på klokka i kolonnen «Tid» n
 | --- | --- | --- | --- |
 | 1. PowerShell fra F5: kjør de to kommandoene under «Oppstart» i README, men med `-b story/6-3-readme-for-sensor` etter `git clone` (vedtak 4). Etter flettingen klones `main` uten `-b`, som i README. | `cd G31-navelsaker` virker, uten feil fra git. | 2:08 | OK. |
 | 2. Samme PowerShell (terminal 1): kjør kommandoene under «Terminal 1 — backend». | `Application startup complete` i terminal 1. Ingen feil utenom advarselen om tilfeldig sesjonsnøkkel. | ca. 4:25 | OK. |
-| 3. Åpne en ny PowerShell (terminal 2), `cd G31-navelsaker` og `cd frontend`, og kjør `npm install`. | `added … packages` og ledeteksten tilbake. | 8:40 | Hindring 1: `npm install` stoppet med «running scripts is disabled». `npm.cmd install` virket. |
-| 4. Terminal 2: `npm run dev`. | `Local: http://localhost:5173/` | 9:15 | OK med `npm.cmd run dev`. |
+| 3. Åpne en ny PowerShell (terminal 2), `cd G31-navelsaker` og `cd frontend`, og kjør `npm.cmd install`. | `added … packages` og ledeteksten tilbake. | 8:40 | Hindring 1: `npm install` stoppet med «running scripts is disabled». `npm.cmd install` virket. |
+| 4. Terminal 2: `npm.cmd run dev`. | `Local: http://localhost:5173/` | 9:15 | OK med `npm.cmd run dev`. |
 | 5. Nettleseren: åpne <http://localhost:5173> og logg inn med `demo`/`demo`. | Startsiden med menylinjen. | 10:25 | OK. |
 | 6. Åpne en ny PowerShell (terminal 3), `cd G31-navelsaker\backend`, og kjør `uv run python -m pytest`. | Siste linje sier `passed`, uten `failed`. Skriv antallet i resultatet. | 13:10 | 1080 passed. |
-| 7. Terminal 3: `cd ..\frontend` og `npm run test`. | `Tests … passed`, uten `failed`. Skriv antallet i resultatet. | 14:30 | 31 testfiler, 409 tester passed (med `npm.cmd run test`). |
+| 7. Terminal 3: `cd ..\frontend` og `npm.cmd run test`. | `Tests … passed`, uten `failed`. Skriv antallet i resultatet. | 14:30 | 31 testfiler, 409 tester passed (med `npm.cmd run test`). |
 | 8. Se på tiden etter steg 7. | Under 15 minutter. | – | 14:30, under 15 minutter. Mest tid i steg 3 (ca. 4 min med hindringen) og steg 6 (pytest 60 s). |
 
 ### Hindringer
