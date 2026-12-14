@@ -253,3 +253,9 @@ Jeg lærte at det jeg tror jeg har gjort, ikke alltid stemmer med det som faktis
 Jeg lærte at en feil som bare dukker opp av og til, ikke er tilfeldig støy, og at den kan finnes hvis jeg tar meg tid til å gjenta og lagre resultatene. Jeg så også at planer og bestillinger kan bli utdatert når forutsetningene endrer seg, så det er bedre å stoppe og avklare enn å følge dem blindt. Til slutt merket jeg at det ikke er nok å anta at en instruks er fulgt, og at det lønner seg å sjekke selve resultatet, også det som ligger utenfor det jeg egentlig skulle se på.
 
 *(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*
+
+## 2026-12-14 — Story 6.2: appen på nett ([sesjonslogg](../.logs/thobias-navelsaker/951-2026-12-14-14-48-58-story-6-2-appen-pa-nett.md))
+
+Jeg lærte at det som virker lokalt og i testene, ikke alltid virker på samme måte på nett, og at noen feil bare oppdages når jeg prøver ting i den virkelige tjenesten. Jeg så også at planer kan avhenge like mye av andre folk som av koden, så jeg må være klar til å legge om når en forutsetning ikke holder. Til slutt merket jeg at det er viktig at jeg selv tar de store valgene og stopper når noe føles feil, selv når jeg får god hjelp underveis.
+
+*(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*
