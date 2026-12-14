@@ -13,7 +13,7 @@ Planleggeren logger inn og ser på startsiden når MRP sist ble kjørt, og om in
 - **MPS og lager:** hovedplanen (byggenumre og leveringsuker), åpne ordre og lagerbeholdning kan endres. Alt kan tilbakestilles til testdataene.
 - **BOM-tre:** testfartøyets fire nivåer. Mengde per, ledetid og partiregel kan justeres for hver vare.
 - **Kjør MRP:** regner ut planen og lagrer kjøringen.
-- **Bestillingsforslag og meldinger:** forslagene, og meldinger om forfalte bestillinger (E1) og for lang ledetid (E2). Siden markerer hva som er nytt, borte, forverret, forbedret eller løst siden forrige kjøring.
+- **Bestillingsforslag og meldinger:** forslagene, og meldinger om for lang ledetid (E1) og forfalte bestillinger (E2). Siden markerer hva som er nytt, borte, forverret, forbedret eller løst siden forrige kjøring.
 - **MRP-tabell:** tabellen uke for uke for hver vare. Celler som er endret siden forrige kjøring, er uthevet.
 - **Eksport:** bestillingsforslagene og MRP-tabellen for en vare kan lastes ned som CSV for Excel (se [Åpne CSV i Excel](#åpne-csv-i-excel)).
 
@@ -45,11 +45,13 @@ Appen ligger på **<https://redballexpress.no>**, uten installasjon. Logg inn me
 
 ## Forutsetninger
 
-| Verktøy | Prøvd med | Merknad |
+| Verktøy | Utviklet med | Merknad |
 | --- | --- | --- |
 | [Git](https://git-scm.com/downloads) | 2.55 | For å klone repoet |
 | [uv](https://docs.astral.sh/uv/getting-started/installation/) | 0.12.15 | Henter selv Python 3.14 første gang |
 | [Node.js 26 LTS](https://nodejs.org/en/download) | 26.7.0 (npm 11.19) | npm følger med |
+
+Versjonene er fra maskinen appen er utviklet på. Prøven på en ren maskin står i [testplanen](docs/testplan.md#ren-maskin-sm-3), med versjonene som ble brukt der.
 
 Pakkene er låst i `backend/uv.lock` og `frontend/package-lock.json`, blant annet FastAPI 0.165, SQLAlchemy 2.1, React 19.3, Vite 8.3 og TypeScript 7.0. uv og npm henter de samme versjonene på alle maskiner.
 
@@ -82,6 +84,8 @@ npm run dev
 ```
 
 Åpne <http://localhost:5173> i nettleseren.
+
+Stopper `npm` i PowerShell med «running scripts is disabled on this system», se [Feilsøking](#feilsøking).
 
 ## Innlogging
 
@@ -152,6 +156,13 @@ Stegene som prøves for hånd i nettleseren, står i [den manuelle testplanen](d
 - **«Forespørselen kom fra en annen side.» (403)** ved innlogging, utlogging eller «Kjør MRP» betyr at kallet ikke kom fra appens egen side. Backend avviser skrivende kall fra andre sider, også fra en annen port på `localhost` (AD-8). Åpne appen på adressen `npm run dev` skriver (vanligvis http://localhost:5173), så kallene til `/api` går gjennom Vite-proxyen. `vite preview` på en annen port, som kaller port 8000 direkte, vil bli avvist.
 - **http://localhost:8000 viser en eldre versjon av appen:** etter `npm run build` serverer backend også det bygde frontend fra `frontend/dist` på port 8000, slik nettversjonen gjør. Det er bygget fra da kommandoen ble kjørt, ikke koden du endrer. Bruk adressen `npm run dev` skriver (vanligvis http://localhost:5173), eller slett `frontend/dist`.
 - **Port 5173 er opptatt:** Vite velger da en annen port og skriver adressen i terminalen. Bruk den adressen. Backend må likevel kjøre på port 8000, fordi frontend sender `/api` dit.
+- **«running scripts is disabled on this system» fra `npm` i PowerShell:** Windows har kjørepolicyen `Restricted` som standard, og PowerShell velger da skriptet `npm.ps1`. Kjør denne kommandoen én gang, så virker `npm` i alle nye PowerShell-vinduer:
+
+  ```powershell
+  Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+  ```
+
+  Vil du ikke endre policyen, skriver du `npm.cmd` i stedet for `npm`, for eksempel `npm.cmd install` og `npm.cmd run dev`.
 - **Port 8000 er opptatt:** stopp prosessen som bruker porten, fordi frontend alltid sender `/api` til port 8000.
 - **Tilbake til testdataene:** trykk «Tilbakestill til testdata …» nederst på «MPS og lager». Alle inndata settes tilbake til testfartøyet, og kjøringene slettes. Brukerne beholdes.
 - **Ny databasefil:** trengs bare etter en oppdatering som endrer tabellene (punktet under), eller for å fjerne en gammel demobruker etter at `RBE_DEMO_USERNAME` er endret. Stopp backend, slett `backend/data/rbe.db` (eller fila `RBE_DATABASE_URL` peker på) og start backend igjen. Testfartøyet og demobrukeren legges da inn på nytt.
@@ -184,14 +195,17 @@ testdata/
 docs/                 testplan, sporbarhet, AI-logg, refleksjonsnotater og media
 _bmad-output/         planleggingen: brief, PRD, arkitektur, UX, epics og specer
 .logs/                sesjonslogger fra arbeidet med KI
+_bmad/                BMAD-oppsettet, med prosjektets overstyringer i _bmad/custom/
+.claude/skills/       skills for Claude Code, blant annet sesjonslogg og gjennomgang
 Dockerfile, render.yaml   nettversjonen på Render
 ```
 
 ## Avgrensning av v1
 
-v1 dekker ett testfartøy med én demobruker. Dette er bevisst utenfor (PRD [§6 og §7.2](_bmad-output/planning-artifacts/prds/prd-Red%20Ball%20Express-2026-11-24/prd.md#6-ikke-mål)):
+v1 dekker ett testfartøy med én demobruker. Dette er bevisst utenfor (PRD [§6](_bmad-output/planning-artifacts/prds/prd-Red%20Ball%20Express-2026-11-24/prd.md#6-ikke-mål) og [§7.2](_bmad-output/planning-artifacts/prds/prd-Red%20Ball%20Express-2026-11-24/prd.md#72-ute-av-v1)):
 
 - Ingen redigering av BOM-strukturen. Varer og BOM-linjer kan ikke legges til eller fjernes, men mengde per, ledetid og partiregel kan justeres.
+- Ingen alternativregler i BOM-en og ingen sikkerhetslager for importkomponenter (trinn 2).
 - Ingen meldinger om å framskynde, utsette eller kansellere åpne ordre. MRP flytter aldri en ordre selv.
 - Ingen prognoser, kapasitetsplanlegging, pegging, leverandørvalg eller innkjøpsmodul. Eksporten er en fil, ikke en ordre.
 - Ingen flere brukere eller roller.

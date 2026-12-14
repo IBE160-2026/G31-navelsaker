@@ -361,34 +361,39 @@ Story 6.2. NFR-8, FR-1, FR-2, AD-8, AD-12. Nettversjonen bygges fra `Dockerfile`
 
 ## Ren maskin (SM-3)
 
-Story 6.3. SM-3, NFR-1, NFR-2. README følges ordrett i Windows Sandbox, som starter uten noe installert og slettes når den lukkes (vedtak 1 i specen). Prøven kloner story-branchen, så den nye README prøves (vedtak 4). Hindringer rettes i README, og stegene som berøres, prøves på nytt.
+Story 6.3. SM-3, NFR-1, NFR-2. README følges ordrett i Windows Sandbox, som starter uten noe installert og slettes når den lukkes (vedtak 1 i specen). Reglene øverst i testplanen gjelder ikke her: det finnes ingen database eller innlogging før prøven, og alt gjøres inne i Sandbox. Git, uv og Node installeres før klokka starter (vedtak 2). Bruk bare kommandoene under «Oppstart» og «Tester og kvalitetssjekk» i README. Trengs et råd fra «Feilsøking», for eksempel ved «os error 5» eller kjørepolicyen i PowerShell, føres det som en hindring. Hindringer rettes i README, og stegene som berøres, prøves på nytt.
+
+**Prøvd:** dato, og commiten som ble klonet (`git log -1 --format=%h` etter steg 1), føres her.
 
 ### Forberedelse (uten klokke)
 
-| Steg | Hvor | Handling | Resultat |
-| --- | --- | --- | --- |
-| F1. Slå på Sandbox | Windows, Start → «Slå Windows-funksjoner av eller på» | Kryss av **Windows Sandbox**, trykk OK og start PC-en på nytt. Gjøres én gang. | |
-| F2. Start Sandbox | Start → **Windows Sandbox** | Et vindu med et tomt Windows åpnes. Resten av prøven gjøres i dette vinduet. | |
-| F3. Git | Edge i Sandbox, <https://git-scm.com/downloads> | Last ned Git for Windows (64-bit) og installer med standardvalgene. | |
-| F4. uv | PowerShell i Sandbox | `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 \| iex"` | |
-| F5. Node | Edge i Sandbox, <https://nodejs.org/en/download> | Last ned Windows Installer (.msi) for Node.js 26 LTS og installer med standardvalgene. | |
-| F6. Versjoner | Ny PowerShell i Sandbox (de gamle har ikke den nye PATH) | `git --version`, `uv --version`, `node --version`. Skriv versjonene i resultatet. | |
+| Steg | Forventet | Resultat |
+| --- | --- | --- |
+| F1. Windows: Start → «Slå Windows-funksjoner av eller på». Kryss av **Windows Sandbox**, trykk OK og start PC-en på nytt. Gjøres én gang. | PC-en starter på nytt. | |
+| F2. Start → **Windows Sandbox**. | Et vindu med et tomt Windows åpnes. Resten av prøven gjøres i dette vinduet. | |
+| F3. Edge i Sandbox: åpne <https://git-scm.com/downloads>, last ned Git for Windows (64-bit) og installer med standardvalgene. | Installasjonen fullføres. | |
+| F4. PowerShell i Sandbox: `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 \| iex"` | `Installing to …` og `everything's installed!` | |
+| F5. Edge i Sandbox: åpne <https://nodejs.org/en/download>, last ned Windows Installer (.msi) for Node.js 26 LTS og installer med standardvalgene. | Installasjonen fullføres. | |
+| F6. Åpne en ny PowerShell (de gamle har ikke den nye PATH) og kjør `git --version`, `uv --version`, `node --version` og `npm.cmd --version`. | Fire versjonsnumre, Node 26.x. Skriv dem i resultatet. | |
 
 ### Steg (med klokke)
 
-Start stoppeklokka rett før steg 1. Tiden i kolonnen er tiden på klokka når steget er ferdig.
+Start stoppeklokka rett før steg 1. Skriv tiden på klokka i kolonnen «Tid» når forventet resultat vises. Klonen legges i hjemmemappa i Sandbox (`C:\Users\WDAGUtilityAccount`), som har en kort sti.
 
-| Steg | README | Forventet | Tid | Resultat |
-| --- | --- | --- | --- | --- |
-| 1. Klon | Oppstart | `git clone -b story/6-3-readme-for-sensor https://github.com/IBE160-2026/G31-navelsaker.git` og `cd G31-navelsaker` i PowerShell, i hjemmemappa. Mappa finnes, uten feil. | | |
-| 2. Backend | Oppstart, terminal 1 | `Application startup complete` i terminal 1, og ingen feil utenom advarselen om tilfeldig sesjonsnøkkel. | | |
-| 3. Frontend | Oppstart, terminal 2 | `npm install` fullfører, og `npm run dev` skriver adressen `http://localhost:5173`. | | |
-| 4. Innlogging | Innlogging | Edge i Sandbox, <http://localhost:5173>: logg inn med `demo`/`demo`. Startsiden med menylinjen vises. | | |
-| 5. Backendtester | Tester og kvalitetssjekk | Ny PowerShell, i `backend/`: `uv run python -m pytest`. Siste linje sier `passed`, uten `failed`. Skriv antallet i resultatet. | | |
-| 6. Frontendtester | Tester og kvalitetssjekk | Ny PowerShell, i `frontend/`: `npm run test`. `Tests … passed`, uten `failed`. Skriv antallet i resultatet. | | |
-| 7. Total | – | Tiden etter steg 6 er under 15 minutter. | | |
+| Steg | Forventet | Tid | Resultat |
+| --- | --- | --- | --- |
+| 1. PowerShell fra F6: kjør de to kommandoene under «Oppstart» i README, men med `-b story/6-3-readme-for-sensor` etter `git clone` (vedtak 4). Etter flettingen klones `main` uten `-b`, som i README. | `cd G31-navelsaker` virker, uten feil fra git. | | |
+| 2. Samme PowerShell (terminal 1): kjør kommandoene under «Terminal 1 — backend». | `Application startup complete` i terminal 1. Ingen feil utenom advarselen om tilfeldig sesjonsnøkkel. | | |
+| 3. Åpne en ny PowerShell (terminal 2), `cd G31-navelsaker` og `cd frontend`, og kjør `npm install`. | `added … packages` og ledeteksten tilbake. | | |
+| 4. Terminal 2: `npm run dev`. | `Local: http://localhost:5173/` | | |
+| 5. Edge i Sandbox: åpne <http://localhost:5173> og logg inn med `demo`/`demo`. | Startsiden med menylinjen. | | |
+| 6. Åpne en ny PowerShell (terminal 3), `cd G31-navelsaker\backend`, og kjør `uv run python -m pytest`. | Siste linje sier `passed`, uten `failed`. Skriv antallet i resultatet. | | |
+| 7. Terminal 3: `cd ..\frontend` og `npm run test`. | `Tests … passed`, uten `failed`. Skriv antallet i resultatet. | | |
+| 8. Se på tiden etter steg 7. | Under 15 minutter. | – | |
 
 ### Hindringer
+
+Står ingenting i tabellen etter prøven, skrives «(ingen)» i første rad.
 
 | Hindring | Steg | Rettet i README | Prøvd på nytt |
 | --- | --- | --- | --- |

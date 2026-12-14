@@ -68,6 +68,37 @@ context:
 - Gitt README, når hvert punkt i AC 1 i `epics.md` sjekkes, så har det en seksjon eller en lenke.
 - Gitt testplanen etter prøven, så har seksjonen «Ren maskin (SM-3)» tid per del, total tid under 15 minutter, dato, commit og hindringer med retting.
 
+## Review Triage Log
+
+**Kodegjennomgangen (2026-12-14, fire linser i underagenter, diffen `79270e4..6968247` for `README.md`, `docs/` og `epics.md`):** 27 funn: Blind Hunter 10, Edge Case Hunter 7, Verification Gap 1 (ingen testhull, alt er dokumentasjon) og Acceptance Auditor 6 pluss en merknad om åpne oppgaver. Alle er sjekket mot repoet. Gruppert blir det 11 saker: 1 til avgjørelse og 10 som rettes. 5 er avvist.
+
+| Nr | Funn | Kilde | Vurdering | Retting |
+| --- | --- | --- | --- | --- |
+| R1 | PowerShell i en ny Windows har kjørepolicyen `Restricted`. `npm install` velger `npm.ps1` (ligger ved siden av `npm.cmd`) og stopper med «running scripts is disabled». README og testplanen sier ikke hva sensor gjør | Blind 4 | **decision_needed**, middels || Thobias valgte et punkt under Feilsøking (`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, eller `npm.cmd`) med lenke fra Oppstart. Prøven viser om rådet holder |
+| R2 | E1 og E2 er byttet om i «Hva appen gjør». PRD: E1 er for lang ledetid (FR-13), E2 er forfalt bestilling (FR-14) | Edge 2 | patch, middels || Rettet etter PRD-en |
+| R3 | Steg 3 gir én tid for `npm install` og `npm run dev`, men vedtak 2 krever tid når `npm install` er ferdig | Auditor 2 | patch, middels || Steg 3 er `npm install`, steg 4 er `npm run dev` |
+| R4 | Kolonnen «Forventet» blander handling og forventning, steg 2–3 viser bare til README, terminal 2 sies ikke å være ny, seksjonen sier ikke at reglene øverst i testplanen ikke gjelder, ingen instruks om å føre os error 5 som hindring, og hjemmemappa er ikke nevnt som kort sti | Blind 7, Auditor 6, Edge 5 | patch, lav || Kolonnene er Steg (handling) og Forventet. Hver terminal er nevnt. Innledningen sier at reglene øverst ikke gjelder, at råd fra Feilsøking føres som hindring, og at hjemmemappa er kort |
+| R5 | Ingen plass for dato og commit, og en tom tabell «Hindringer» kan ikke skilles fra en prøve som ikke er gjort | Blind 6, Auditor 3 | patch, lav || Linja «Prøvd» med dato og commit fra `git log -1`, og «(ingen)» i Hindringer |
+| R6 | Steg 1 kloner `-b story/6-3-readme-for-sensor`, som ikke kan gjentas etter flettingen | Edge 3, Blind 5 | patch, lav || Steg 1 sier at `main` klones uten `-b` etter flettingen |
+| R7 | `docs/sporbarhet.md` sier at SM-3 er prøvd før prøven er gjort | Blind 2, Auditor 4, Edge 6 | patch, lav || SM-3 sier at prøven føres i story 6.3 |
+| R8 | Git er lagt til i AC 2, men ikke i AD-11 (`epics.md:77`) eller i regelen i `ARCHITECTURE-SPINE.md:160` | Blind 3 | patch, lav || Git lagt til i AD-11 og arkitekturregelen. AC-en for 1.7 er historikk og står som den er |
+| R9 | «Prøvd med» sier ikke hvor versjonene kommer fra, og F6 fører ikke npm | Edge 4, Edge 7, Blind 9 | patch, lav || Kolonnen heter «Utviklet med», med en setning om at prøvens versjoner står i testplanen. F6 fører `npm.cmd --version` |
+| R10 | Mappestrukturen mangler `_bmad/` og `.claude/`, som CLAUDE.md og gjennomgangene viser til | Blind 10 | patch, lav || `_bmad/` og `.claude/skills/` lagt til |
+| R11 | «Avgrensning av v1» lenker bare til §6, og mangler alternativregler og sikkerhetslager fra trinn 2 i §7.2 | Auditor 5 | patch, lav || Egen lenke til §7.2, og alternativregler og sikkerhetslager lagt til |
+
+**Avvist:**
+- De seks bildene finnes ikke (alle fire linsene): planlagt. Media-oppgaven kommer etter prøven, og lenkesjekken i Verification fanger det før walkthroughen.
+- Klokka tar ikke med installasjonen av verktøyene (Blind 8): vedtak 2.
+- `NotFoundPage` er ikke nevnt under `src/pages/`, og `backend/data/` kan ha andre filer (Blind 10): lav, uten betydning for sensor.
+- Windows-versjonen i Sandbox føres ikke (Blind 6): lav. Sandbox har samme versjon som verten.
+- Åpne oppgaver (Auditor, merknad): står som åpne oppgaver i specen.
+
+### Rundt diffen
+
+1. **Testdata:** Ingen testdata er endret eller brukt.
+2. **Dokumentasjon:** README hadde E1 og E2 byttet om (R2). Git manglet i AD-11 og arkitekturregelen (R8). PRD-ens NFR-1 («forutsetninger og versjoner står i README») stemmer nå. UX-dokumentene er ikke berørt. Regelen i arkitekturen sier «ingen produksjonsbygg i sensorflyten», og det stemmer fortsatt for den lokale flyten.
+3. **Instrukser til Thobias:** Seksjonen «Ren maskin (SM-3)» var ikke til å følge ordrett (R3–R6), og kjørepolicyen i PowerShell ville trolig stoppet steg 3 (R1). Stegene gis ett om gangen i chatten.
+
 ## Verification
 
 **Commands:**
