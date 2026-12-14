@@ -99,6 +99,7 @@ Fortsette etter tiltak 23 og 24 med story 6.1, som skal ta inn rutetesten for `/
   - Thobias svarte at stegene holder for skjermbildet, at instruksene var greie, og at kriteriet for 6.1 i `epics.md:911` («sist i dette dokumentet») får stå fordi lenken i linje 1003 holder.
   - Han godkjente PR-en, og observasjonen hans står ordrett i PR #46 (kommentaren 7694723266). PR-en kan ikke godkjennes med `gh pr review`, fordi det er Thobias som har opprettet den.
 - Dokumentasjonscommiten: AI-loggen for hele storyen, denne loggen, `issues.md`, refleksjonsnotatene og sprintstatus `review` for 6.1.
+- PR #46: https://github.com/IBE160-2026/G31-navelsaker/pull/46. Thobias flettet den 2026-12-14 med merge-commit `834e5a5`.
 
 ### Åpne punkter
-- Thobias fletter PR #46 med «Create a merge commit». Flettehashen føres i denne loggen etterpå, og 6.1 settes til `done` i spec-commiten til neste story.
+- 6.1 settes til `done` i spec-commiten til neste story.
