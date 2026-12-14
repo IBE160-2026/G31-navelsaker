@@ -418,8 +418,11 @@ describe("UX-DR13: redigeringspanelet", () => {
     expect(gets(calls)).toHaveLength(2);
     expect(panel()).not.toBeNull();
     expect(field("Mengde per SKR-100").value).toBe("5");
-    expect(document.activeElement).toBe(
-      screen.getByRole("button", { name: "Lagre" }),
+    // Fokus flyttes i en effekt etter svaret, som kan kjøre etter at DOM-en er oppdatert (I-99).
+    await waitFor(() =>
+      expect(document.activeElement).toBe(
+        screen.getByRole("button", { name: "Lagre" }),
+      ),
     );
   });
 
@@ -557,7 +560,8 @@ describe("UX-DR13: redigeringspanelet", () => {
     expect(leadTime.getAttribute("aria-describedby")).toBe(leadMessage.id);
     expect(quantity.getAttribute("aria-invalid")).toBe("true");
     expect(quantity.getAttribute("aria-describedby")).toBe(quantityMessage.id);
-    expect(document.activeElement).toBe(leadTime);
+    // Fokus flyttes i en effekt etter svaret, som kan kjøre etter at DOM-en er oppdatert (I-99).
+    await waitFor(() => expect(document.activeElement).toBe(leadTime));
     expect(leadTime.value).toBe("-1");
     expect(screen.queryByText("✓ Lagret.")).toBeNull();
   });
@@ -581,7 +585,8 @@ describe("UX-DR13: redigeringspanelet", () => {
     const leadTime = field("Ledetid (uker)");
     expect(leadTime.getAttribute("aria-invalid")).toBe("true");
     expect(leadTime.getAttribute("aria-describedby")).toBe(message.id);
-    expect(document.activeElement).toBe(leadTime);
+    // Fokus flyttes i en effekt etter svaret, som kan kjøre etter at DOM-en er oppdatert (I-99).
+    await waitFor(() => expect(document.activeElement).toBe(leadTime));
     expect(leadTime.value).toBe("-1");
     expect(field("Mengde per MAS-200").hasAttribute("aria-invalid")).toBe(
       false,
@@ -598,7 +603,10 @@ describe("UX-DR13: redigeringspanelet", () => {
     const alert = await within(panel() as HTMLElement).findByRole("alert");
     expect(alert.textContent).toBe(SERVER_ERROR_TEXT);
     expect(field("Ledetid (uker)").value).toBe("9");
-    expect(document.activeElement).toBe(field("Mengde per MAS-200"));
+    // Fokus flyttes i en effekt etter svaret, som kan kjøre etter at DOM-en er oppdatert (I-99).
+    await waitFor(() =>
+      expect(document.activeElement).toBe(field("Mengde per MAS-200")),
+    );
   });
 
   it("Esc og «Avbryt» lukker uten kall, med fokus tilbake til noden", async () => {
