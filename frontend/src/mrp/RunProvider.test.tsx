@@ -85,8 +85,7 @@ function renderApp(path: string) {
       <Link to="/plan">Til plan</Link>
       <Routes>
         <Route path="/forslag" element={<ProposalsPage />} />
-        <Route path="/mrp" element={<MrpPage />} />
-        <Route path="/mrp/:vare" element={<MrpPage />} />
+        <Route path="/mrp/:vare?" element={<MrpPage />} />
         <Route path="/plan" element={<PlanPage />} />
       </Routes>
     </>,

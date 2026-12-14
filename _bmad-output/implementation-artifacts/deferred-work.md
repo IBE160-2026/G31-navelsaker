@@ -1,7 +1,7 @@
 # Utsatt arbeid
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-1-1-backend-oppsett-med-helsesjekk-og-konfigurasjon.md`
-  summary: Story 1.3 må opprette `backend/data/` før databasen åpnes, og gi en tydelig feil ved oppstart hvis `fixture_path` ikke finnes.
+  summary: Story 1.3 må opprette `backend/data/` før databasen åpnes, og gi en tydelig feil ved oppstart hvis `fixture_path` ikke finnes. *Løst i story 1.3 (`5bc79c3`, `1746ff5`), lukket i 6.1 (2026-12-14):* `make_engine` i `backend/src/rbe/db/session.py` lager mappa før databasen åpnes, og `check_fixture` i `backend/src/rbe/db/seed.py` stopper oppstarten med «Fant ikke fasitfila … Sjekk RBE_FIXTURE_PATH.»
   evidence: `database_url` peker på `backend/data/rbe.db`, men mappa er gitignorert og blir ikke opprettet, så SQLite feiler på en ren klone. `fixture_path` valideres ikke før seed leser den (gjennomgang av story 1.1, punkt 11–12).
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-1-3-database-og-seed-ved-tom-database.md`
@@ -9,16 +9,16 @@
   evidence: `create_all` legger ikke til nye kolonner i tabeller som allerede finnes. AD-5 sier at fila slettes ved skjemaendring, men ingenting forteller utvikleren det (gjennomgang av story 1.3, funn 7).
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-1-5-frontend-oppsett-designtokens-og-innloggingsside.md`
-  summary: Flyten for innlogging i frontend (adressen brukeren ba om ligger i routerens `state`, meldingen om utløpt sesjon vises bare etter bekreftet innlogging) bør prøves på nytt når story 1.6 bygger om rutene i `App.tsx`, og føres i testplanen i story 3.2. *Oppdatert i story 3.2 (2026-12-01):* testes nå automatisk: en dyp lenke med `?` og `#` huskes gjennom innloggingen (`RequireAuth.test.tsx`), og 401 på «Kjør MRP» etter bekreftet innlogging sender til `/logg-inn` med meldingen om utløpt sesjon (`ProposalsPage.test.tsx`). Prøves fortsatt bare manuelt, i [testplanen](../../docs/testplan.md) under «Innlogging»: feil passord uten å si hvilket felt, «Fikk ikke kontakt …» med feltene beholdt, uinnlogget bruker sendt til innlogging uten melding, og utløpt sesjon mot ekte backend startet på nytt uten `RBE_SESSION_SECRET`.
+  summary: Flyten for innlogging i frontend (adressen brukeren ba om ligger i routerens `state`, meldingen om utløpt sesjon vises bare etter bekreftet innlogging) bør prøves på nytt når story 1.6 bygger om rutene i `App.tsx`, og føres i testplanen i story 3.2. *Oppdatert i story 3.2 (2026-12-01):* testes nå automatisk: en dyp lenke med `?` og `#` huskes gjennom innloggingen (`RequireAuth.test.tsx`), og 401 på «Kjør MRP» etter bekreftet innlogging sender til `/logg-inn` med meldingen om utløpt sesjon (`ProposalsPage.test.tsx`). Prøves fortsatt bare manuelt, i [testplanen](../../docs/testplan.md) under «Innlogging»: feil passord uten å si hvilket felt, «Fikk ikke kontakt …» med feltene beholdt, uinnlogget bruker sendt til innlogging uten melding, og utløpt sesjon mot ekte backend startet på nytt uten `RBE_SESSION_SECRET`. *Løst i 6.1:* alle fem stegene under «Innlogging» er OK 2026-12-13 på `fecd289`.
   evidence: Flyten er bare prøvd manuelt i story 1.5. Et tapt `search`/`hash` i `RequireAuth` eller en fjernet vakt rundt `userRef.current` passerer build, Biome og backendtestene (gjennomgang av story 1.5, funn 2).
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-1-6-menylinje-og-startside.md`
-  summary: Frontend mangler et testmiljø for komponenter (jsdom og testing-library), så utloggingen i `AuthProvider` (204/401/nettverksfeil og vakten mot meldingen om utløpt sesjon), `RequireAuth` etter egen utlogging, fokus til H1 i `PageTitle` og rutene for menyen og dørene er bare prøvd manuelt. *Oppdatert i story 3.2 (2026-12-01):* testmiljøet er lagt til (`jsdom` og testing-library). Testes nå automatisk: 401 på utlogging gir ikke meldingen om utløpt sesjon, også med et annet kall som får 401 mens utloggingen pågår (`AuthProvider.test.tsx`), ingen husket adresse etter egen utlogging (`RequireAuth.test.tsx`), og fokus til H1 ved sidebytte, men ikke ved første lasting (`PageTitle.test.tsx`). Prøves fortsatt bare manuelt, i [testplanen](../../docs/testplan.md) under «Startside og meny»: utlogging med backend stoppet (nettverksfeil), rutene for menyen og dørene, og «Hopp til innhold» som første Tab-stopp.
+  summary: Frontend mangler et testmiljø for komponenter (jsdom og testing-library), så utloggingen i `AuthProvider` (204/401/nettverksfeil og vakten mot meldingen om utløpt sesjon), `RequireAuth` etter egen utlogging, fokus til H1 i `PageTitle` og rutene for menyen og dørene er bare prøvd manuelt. *Oppdatert i story 3.2 (2026-12-01):* testmiljøet er lagt til (`jsdom` og testing-library). Testes nå automatisk: 401 på utlogging gir ikke meldingen om utløpt sesjon, også med et annet kall som får 401 mens utloggingen pågår (`AuthProvider.test.tsx`), ingen husket adresse etter egen utlogging (`RequireAuth.test.tsx`), og fokus til H1 ved sidebytte, men ikke ved første lasting (`PageTitle.test.tsx`). Prøves fortsatt bare manuelt, i [testplanen](../../docs/testplan.md) under «Startside og meny»: utlogging med backend stoppet (nettverksfeil), rutene for menyen og dørene, og «Hopp til innhold» som første Tab-stopp. *Løst i 6.1:* stegene under «Startside og meny» er OK 2026-12-13 på `fecd289`, og rutene for alle sidene testes i `frontend/src/App.test.tsx`.
   evidence: Å fjerne vakten `loggingOutRef`, snu betingelsen i `PageTitle` eller endre en rutesti passerer build, Biome og Vitest (gjennomgang av story 1.6, VG-funn 1–4). Vurder testmiljøet når skjermbildene i epic 3 og 4 kommer, eller før stegene i testplanen i 3.2.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-2-1-lavnivakoder-og-resultatform.md`
   summary: Tiltak 4 fra retrospektiven av epic 1 (tester for egen RBE_DEMO_USERNAME og egen RBE_FIXTURE_PATH gjennom seed og innlogging, R2 og R3) tas inn i specen for story 3.1.
-  evidence: Retrospektiven la tiltaket til «neste backend-story». Thobias valgte 2026-11-27 å flytte det fra 2.1, som bare gjelder den rene kjernen, til 3.1, som uansett endrer deps.py og legger til API-tester.
+  evidence: Retrospektiven la tiltaket til «neste backend-story». Thobias valgte 2026-11-27 å flytte det fra 2.1, som bare gjelder den rene kjernen, til 3.1, som uansett endrer deps.py og legger til API-tester. *Løst i story 3.1 (`da1eb14`), lukket i 6.1:* `backend/tests/api/test_config_paths.py`.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-2-1-lavnivakoder-og-resultatform.md`
   summary: Story 2.2 må bestemme hvordan uke gjøres om til arrayindeks. `Horizon.first_week` brukes ikke i dag, mens `ItemResult` sier at indeks 0 er uke 1. *Løst i story 2.2 (2026-11-27):* Thobias valgte at kjernen krever første uke 1 og gir `MrpInputError` ellers. Indeks = uke − 1 (AD-2).
@@ -26,7 +26,7 @@
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-2-1-lavnivakoder-og-resultatform.md`
   summary: Verdiene i inndataene (negativ `qty_per` eller ledetid, MPS-uker utenfor horisonten, horisont ≤ 0) sjekkes ikke av kjernen. Avklar i specen for 4.1 at API-et avviser dem (AD-7, FR-8), og vurder om kjernen skal gi `MrpInputError` i tillegg. *Oppdatert i story 2.2:* kjernen avviser nå første uke ≠ 1, MPS-linjer og åpne ordre utenfor horisonten, negativ ledetid, ukjent partiregel og FOQ uten kvantum. Mengde per < 1 og negative mengder sjekkes fortsatt bare av API-et i 4.1. Horisont ≤ 0 sjekkes ikke, fordi horisonten ikke kan redigeres. *Oppdatert i story 4.1 (2026-12-04):* negative mengder er løst. API-et avviser antall < 1 og negativ lagerbeholdning (`backend/src/rbe/api/validation.py`), og CHECK-begrensningene stopper dem i databasen, også `qty_per` < 1 og `horizon_weeks` < 1. Mengde per kan først redigeres gjennom API-et i 4.5, som må validere den. *Løst i story 4.5 (2026-12-07):* `PATCH /api/bom-lines/{parent}/{child}` avviser mengde per < 1, og `PATCH /api/items/{id}` og BOM-linjeruten avviser ledetid < 0, ukjent partiregel og FOQ uten kvantum eller med kvantum < 1, alle med 422 og databasen uendret (`check_qty_per`, `check_lead_time` og `check_lot_sizing` i `validation.py`, `test_bom_edit.py`).
-  evidence: Thobias sin gjennomgang av PR #11, risikopunkt 3. `_check_input` i `backend/src/rbe/mrp/llc.py` sjekker bare duplikater og referanser. Horisont ≤ 0 ble avvist i triage nr. 7, fordi tilstanden ikke kan nås før epic 4.
+  evidence: Thobias sin gjennomgang av PR #11, risikopunkt 3. `_check_input` i `backend/src/rbe/mrp/llc.py` sjekker bare duplikater og referanser. Horisont ≤ 0 ble avvist i triage nr. 7, fordi tilstanden ikke kan nås før epic 4. *Lukket i 6.1:* horisont ≤ 0 står som kjent begrensning i [`docs/sporbarhet.md`](../../docs/sporbarhet.md).
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-2-1-lavnivakoder-og-resultatform.md`
   summary: Story 2.4 må gjøre sorteringsnøkkelen for meldinger eksplisitt per type, i stedet for `getattr(e, "receipt_week", 0)`, så en ny meldingstype ikke kan sorteres feil uten at noe sier fra. *Løst i story 2.4 (2026-11-27):* `_exception_key` i `run.py` har en gren per type med `match`, og en ukjent type gir `TypeError` (`test_ad3_unknown_exception_type_is_rejected`).
@@ -81,22 +81,22 @@
   evidence: Thobias sin observasjon i PR #28 og risikopunktet i gjennomgangen. Lista er fast, og ingen test feiler hvis en ny tabell mangler i den. `planning_settings`, der telleren skal ligge, er allerede med, så `insert_input` må sette telleren.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-4-4-bom-tre.md`
-  summary: Ingen frontendtest renderer rutetabellen i `App.tsx`, så en feil rute til `/bom` (eller en annen side) fanges bare av steg 1 i testplanen. Vurder en rutetest for alle sidene i testplanen i 6.1.
+  summary: Ingen frontendtest renderer rutetabellen i `App.tsx`, så en feil rute til `/bom` (eller en annen side) fanges bare av steg 1 i testplanen. Vurder en rutetest for alle sidene i testplanen i 6.1. *Løst i 6.1 (`4869173`):* `frontend/src/App.test.tsx` renderer rutetabellen i `App.tsx` for alle sidene og en ukjent sti.
   evidence: Kodegjennomgangen av story 4.4 (VG, nr. 17). `BomPage.test.tsx` setter opp sin egen `Route`, og ingen test importerer `App`.
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-4-4-bom-tre.md`
   summary: `GET /api/bom` gir 500 i stedet for 422 med en forklaring hvis BOM-en har en sykel eller er ugyldig på annen måte, fordi `MrpInputError` fra `low_level_codes` ikke fanges i `backend/src/rbe/api/bom.py`. Ta det opp igjen hvis en senere endring lar planleggeren lage nye BOM-linjer.
-  evidence: Thobias sin observasjon i PR #29, og nr. 1 i triageloggen for 4.4. I v1 stopper primærnøkkelen like linjer og fremmednøklene ukjente varer, og 4.5 endrer bare mengde per på linjer som finnes, så tilstanden kan ikke nås.
+  evidence: Thobias sin observasjon i PR #29, og nr. 1 i triageloggen for 4.4. I v1 stopper primærnøkkelen like linjer og fremmednøklene ukjente varer, og 4.5 endrer bare mengde per på linjer som finnes, så tilstanden kan ikke nås. *Lukket i 6.1:* kjent begrensning i [`docs/sporbarhet.md`](../../docs/sporbarhet.md).
 
 ## Deferred from: code review of spec-tiltak-epic-4-19-20-grenser-og-kontrakter.md (2026-12-08)
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-tiltak-epic-4-19-20-grenser-og-kontrakter.md`
   summary: Panelet i BOM-treet sammenligner med verdiene det åpnet med (vedtak 1 i tiltak 19). Er treet ikke hentet på nytt etter en lagring, er de gamle. Skrives ledetiden fram og tilbake til den gamle verdien, gir det «Ingen endringer å lagre.» selv om backend har en annen. Endres bare kvantumet ved FOQ, sendes også den gamle regelen, fordi backend krever regel og kvantum sammen (`check_lot_sizing`), og det kan skrive over en L4L som nettopp er lagret. Ta det opp igjen hvis panelet skal bytte startverdiene når et nytt tre kommer, eller hvis backend skal ta kvantum uten regel. *Vurdert 2026-12-09 (Thobias):* hører ikke til epic 5, fordi ingen story der endrer `/bom`. Vurderes på nytt i 6.1.
-  evidence: Kodegjennomgangen av tiltak 19 og 20, nr. 10 (blind-hunter og edge-case-hunter). Bare når samme vare står flere steder i treet, og hentingen etter lagringen ikke har kommet eller har feilet.
+  evidence: Kodegjennomgangen av tiltak 19 og 20, nr. 10 (blind-hunter og edge-case-hunter). Bare når samme vare står flere steder i treet, og hentingen etter lagringen ikke har kommet eller har feilet. *Lukket i 6.1:* kjent begrensning i [`docs/sporbarhet.md`](../../docs/sporbarhet.md).
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-tiltak-epic-4-19-20-grenser-og-kontrakter.md`
   summary: På `/plan` fjerner en vellykket `reload(table)` etter en lagring også en feil fra `loadAll`, selv om de andre tabellene ikke er hentet på nytt. Feilen kan nøkles per tabell hvis det blir et problem. *Vurdert 2026-12-09 (Thobias):* hører ikke til epic 5, fordi ingen story der endrer `/plan`. Vurderes på nytt i 6.1.
-  evidence: Kodegjennomgangen av tiltak 19 og 20, nr. 11. Fantes før tiltaket (`setLoadError(null)` i `reload` i `daa5f0f`). De gamle radene står, så ingenting vises feil, men «Prøv igjen» forsvinner.
+  evidence: Kodegjennomgangen av tiltak 19 og 20, nr. 11. Fantes før tiltaket (`setLoadError(null)` i `reload` i `daa5f0f`). De gamle radene står, så ingenting vises feil, men «Prøv igjen» forsvinner. *Lukket i 6.1:* kjent begrensning i [`docs/sporbarhet.md`](../../docs/sporbarhet.md).
 
 ## Deferred from: Thobias sin gjennomgang av story 5.1 (2026-12-09)
 
@@ -112,12 +112,12 @@
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-5-3-markering-av-endrede-celler-i-mrp-tabellen.md`
   summary: Varelista på `/mrp` viser ikke hvilke varer som har endrede celler (vedtak 4), så for å følge forplantningen må planleggeren klikke seg gjennom varene eller gå via `/forslag`. Vurder en markering i varelista i epic 6 eller senere, med en beslutning om tastatur og skjermleser i lista.
-  evidence: Thobias sin observasjon i PR #36. I B etter A har alle 11 varene endrede celler, i C etter A bare GIR-220 og i E etter A tre varer.
+  evidence: Thobias sin observasjon i PR #36. I B etter A har alle 11 varene endrede celler, i C etter A bare GIR-220 og i E etter A tre varer. *Lukket i 6.1:* ført under «Mulig videreutvikling» i [`docs/sporbarhet.md`](../../docs/sporbarhet.md).
 
 ## Deferred from: kodegjennomgangen av story 7.1 (2026-12-11)
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-7-1-eksport-av-bestillingsforslag-og-mrp-tabell-til-csv.md`
-  summary: Setningen «FR-15 og FR-16 har bare manuelle tester, fordi frontendtester er utsatt i arkitekturen» under sporbarhetstabellen i `epics.md` er utdatert, siden frontend har Vitest-tester for sidene. Rett den i story 6.1 når sporbarheten sjekkes.
+  summary: Setningen «FR-15 og FR-16 har bare manuelle tester, fordi frontendtester er utsatt i arkitekturen» under sporbarhetstabellen i `epics.md` er utdatert, siden frontend har Vitest-tester for sidene. Rett den i story 6.1 når sporbarheten sjekkes. *Løst i 6.1 (`bbe6684`):* tabellen er flyttet til [`docs/sporbarhet.md`](../../docs/sporbarhet.md), og setningen er fjernet.
   evidence: Funn 8 i kodegjennomgangen av 7.1 (Blind Hunter). Raden for FR-19 viser nå til fire frontendtestfiler rett over setningen.
 
 ## Deferred from: Thobias sin gjennomgang av story 7.1 (2026-12-11)

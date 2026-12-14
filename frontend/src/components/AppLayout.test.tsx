@@ -38,8 +38,7 @@ function renderApp(path: string) {
           <Route element={<RequireAuth />}>
             <Route element={<AppLayout />}>
               <Route path="forslag" element={<ProposalsPage />} />
-              <Route path="mrp" element={<MrpPage />} />
-              <Route path="mrp/:vare" element={<MrpPage />} />
+              <Route path="mrp/:vare?" element={<MrpPage />} />
             </Route>
           </Route>
         </Routes>
