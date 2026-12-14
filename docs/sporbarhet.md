@@ -51,7 +51,7 @@ FR-2, FR-10 og FR-11 har ingen egen seksjon i testplanen. De er beregnings- og o
 | --- | --- | --- |
 | SM-1 Riktig beregning | 2.2–2.4, 6.1 | `backend/tests/mrp/test_fixture_scenarios.py` mot `testdata/testfartoy-v1/expected.json`, og `backend/tests/test_no_skip.py`, som feiler hvis en test hoppes over. Resultatet står i testplanen under «Automatiske tester». |
 | SM-2 Synlig forplantning | 3.2 (planen), 6.1 (gjennomført) | [`docs/testplan.md`](testplan.md): scenario A, B, C og E, UJ-1 og UJ-2, med dato og commit for hvert steg. |
-| SM-3 Kjørbar for sensor | 1.7, 6.3 | README. Prøven på en ren maskin står i «Ren maskin (SM-3)» i testplanen (føres i story 6.3). |
+| SM-3 Kjørbar for sensor | 1.7, 6.3 | README. Prøven på en annen Windows-PC uten prosjektet (2026-12-14, 14:30) står i «Ren maskin (SM-3)» i testplanen. |
 | SM-4 Sporbarhet | 6.1 | Dette dokumentet. |
 | SM-C2 Tilpasning til fasiten | 2.3, 2.5, 4.5 | Scenario D i `backend/tests/mrp/test_fixture_scenarios.py`, `backend/tests/mrp/test_scale.py`, `backend/tests/mrp/test_properties.py` og «Redigeringspanel» (scenario E og SM-C2). |
 

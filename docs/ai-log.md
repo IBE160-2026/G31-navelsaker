@@ -1534,3 +1534,34 @@ Legg til én ny oppføring under **Logg** etter en KI-sesjon som endrer kode, te
   - Feil Claude gjorde: `git checkout origin/main --` løsnet HEAD i worktreen (ingenting gikk tapt). Antall funn i triageloggen ble først talt til 33, riktig er 25. Datoformatet i `last_updated` ble først skrevet som DD-MM-YYYY. Et `git commit -a` med stier feilet før rettingscommiten.
   - Claude advarte mot å installere Render-appen på den personlige kontoen, og om at support-PIN-en hos domene.no ikke må med på bilder i repoet.
 - **Commit**: `2f3d3a7` (spec), `a5c5374` og `d8200c5` (kode), `99baa88` (dokumenter), `8c60d50` (retting), `4dd0e2b` (fletting av main), `260a9f8` og `1ba18b9` (PR #45), `49fc1bc`, `5203ed3`, `78f7fa9` og `4fa98c7` (PR #48), `1bd5103` (fletting av main med 6.1), og dokumentasjonscommiten.
+
+## 2026-12-14 — Story 6.3: README for sensor, prøvd på ren maskin (SM-3, NFR-1, NFR-2)
+
+- **Hvorfor**: Sensor skal kunne kjøre appen fra README alene på under 15 minutter (SM-3). README manglet skjermbilder av appen slik den er nå, versjoner, mappestruktur, avgrensningen av v1 og veien for engelsk Excel (W2 fra 7.1, I-115, I-118), og den var aldri prøvd på en maskin uten prosjektet. Siste story i epic 6.
+- **Prompt(er)**:
+  - Bestillingen: les CLAUDE.md, minnet, story 6.3, README, sporbarhet, testplan, deferred-work og I-111–I-118. Avklar status for 6.2 først, sjekk README mot AC 1, skriv specen etter mønsteret fra 6.1 med åpne valg som spørsmål, og la Thobias gjøre prøven selv ett steg om gangen. «Spør meg før push. Jeg går gjennom PR-en med bmad-walkthrough og fletter selv.»
+  - «Jeg jobber med 6.2 i en annen sesjon», og svar på de fire spørsmålene (alle anbefalte), «Ja, commit specen og gå videre med README», «La den bli, og kjør kodegjennomgangen», «1.» (R1)
+  - Prøven: «Må dette gjøres? Jeg finner ikke windows sandbox», «Jeg har ikke tilgang til å gjøre det», «Jeg kan bruke en annen windows PC senere i kveld. Gi meg instrulsjoner», og så ett steg om gangen fra F1 til steg 7
+  - «Ja, rett README-en slik», «Ja, push den», «Bør vi ikke ta video nå med det samme?», «Nei vi tar ny. Blir ikke det best?», «Du kan kutte de siste 5 sekundene. Sjekk at det ble bra»
+  - `/bmad-walkthrough`, «neste» to ganger, «Godkjenn. Gi meg infromasjon til observasjon» og «Ja, legg den inn i PR-en»
+- **Verktøy/modell**: Claude Code (Opus 5.5) med `bmad-code-review` (fire underagenter: Blind Hunter, Edge Case Hunter, Verification Gap og Acceptance Auditor), `bmad-walkthrough` og `sesjonslogg`. Et lenkeskript i scratchpad sjekket alle relative lenker og ankre i README. Pillow beskar og komprimerte bildene, og `imageio-ffmpeg` kuttet og komprimerte videoen. `curl` mot API-et la inn scenario A og B før bildene og videoen.
+- **Endringer**:
+  - `README.md`: «Hva appen gjør» i stedet for «Status», toppbilde, «Skjermbilder» med seks bilder, ny demovideo, «Forutsetninger» med Git og versjonene fra utviklingsmaskinen, «Åpne CSV i Excel» med veien for engelsk Excel, merknad om `npm.cmd` i Oppstart og Tester, punkt i Feilsøking om kjørepolicyen, «Mappestruktur», «Avgrensning av v1» og flere dokumenter i lista.
+  - `docs/testplan.md`: ny seksjon «Ren maskin (SM-3)» med forberedelse F1–F5, steg 1–8 med klokke, resultatene og hindring 1.
+  - `docs/media/2026-12-14-{innlogging,startside,mps-og-lager,bom-tre,forslag-og-meldinger,mrp-tabell}.png` og `2026-12-14-demo-kjerneflyt.mp4`.
+  - Git lagt til i AC 2 for 6.3 og AD-11 i `epics.md` og i arkitekturregelen. SM-3 og NFR-1 i `docs/sporbarhet.md`.
+- **Verifisering**:
+  - Ingen kode er endret, så testene er ikke kjørt på nytt lokalt. Lenkesjekken: alle lenker og ankre ok.
+  - Kodegjennomgang: 27 funn i 11 saker. R1 var Thobias sitt valg, R2–R11 ble rettet i `d304ba1`, og 5 ble avvist.
+  - Prøven på ren maskin: Thobias, 2026-12-14, en annen PC med Windows 11 Home uten Git, uv og Node, klonet `a9e2a4e`. Det tok 14:30 fra `git clone` til grønne tester. 1080 backendtester og 409 frontendtester besto. Hindring 1: `npm install` stoppet på kjørepolicyen i PowerShell. Rettet i `931b9a0`, og steg 3 ble prøvd på nytt med bare README.
+  - Skjermbildene og videoen ble tatt i Edge i full skjerm på en ny database med scenario A og så B. Thobias så at de vises på GitHub.
+  - `bmad-walkthrough` på PR #47: godkjent. Thobias svarte ja, nei og nei på de tre spørsmålene i `rundt-diffen.md`.
+- **Brukerens styring**:
+  - Thobias stoppet Claude da den begynte å undersøke 6.2 («Jeg jobber med 6.2 i en annen sesjon»), og 6.2 ble ikke rørt.
+  - Windows-sandkassen kunne ikke brukes på PC-en hans (Intune og SCCM, uten administratortilgang). Claude anbefalte en ny klone med tomme cacher på samme PC. Thobias spurte om Mac-en, ba så Claude prøve å få det til på denne PC-en («Jeg har ikke tilgang til å gjøre det»), og valgte til slutt en annen Windows-PC samme kveld. Vedtak 1 er endret i specen.
+  - Prøven fant det R1-rådet ikke dekket: tipset sto etter `npm run dev`. Claude foreslo å flytte det rett over npm-kommandoene, og Thobias godkjente. Ved den nye prøven glemte han først `npm.cmd run dev`, kalte det et eget feilgrep, og README ble ikke endret mer.
+  - Claude foreslo å beholde videoen fra 2026-12-10. Thobias ville ha en ny, så videoen viser appen slik den er nå, med CSV-knappen.
+  - Feil Claude gjorde: ba Thobias kopiere en kommando fra chatten mens han satt ved en annen PC («Jeg bruker jo en annen pc din gjøk»). Stilte tre spørsmål i én melding («Du må være tydeligere nå»). Ba ham lukke alle PowerShell-vinduene før den nye prøven, så backend stoppet. Tok skjermbilder med et skript før svaret hadde nådd ham, så alle viste VS Code. Foreslo et nytt videoopptak uten å sjekke at UJ-1 allerede var tatt opp.
+  - Triageloggen ble committet med rettingene i `d304ba1`, ikke i dokumentasjonscommiten, og det er ført i specen.
+  - En loggcommit fra en annen økt (`902e7af`) havnet på branchen. Thobias: «La den bli».
+- **Commit**: `79270e4` (spec), `6968247` (README og testplan), `d304ba1` (retting), `adedd64` (vedtak 1 endret), `a9e2a4e` (fletting av main med 6.2), `931b9a0` og `69f9e26` (prøven og retting av README), `5f6f5e4` (skjermbilder), `87fa69c` (video), og dokumentasjonscommiten.

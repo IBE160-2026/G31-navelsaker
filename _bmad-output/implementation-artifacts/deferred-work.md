@@ -123,7 +123,7 @@
 ## Deferred from: Thobias sin gjennomgang av story 7.1 (2026-12-11)
 
 - source_spec: `_bmad-output/implementation-artifacts/spec-7-1-eksport-av-bestillingsforslag-og-mrp-tabell-til-csv.md`
-  summary: Med engelske innstillinger i Excel havner hele CSV-fila i kolonne A. README sier det, men ikke hvordan sensor da åpner fila. Ta med veien «Data → Fra tekst/CSV», semikolon som skilletegn og UTF-8 i README i story 6.3. En `sep=;`-linje først er ikke en løsning, fordi Excel da overser BOM-en og æøå blir feil.
+  summary: Med engelske innstillinger i Excel havner hele CSV-fila i kolonne A. README sier det, men ikke hvordan sensor da åpner fila. Ta med veien «Data → Fra tekst/CSV», semikolon som skilletegn og UTF-8 i README i story 6.3. En `sep=;`-linje først er ikke en løsning, fordi Excel da overser BOM-en og æøå blir feil. *Løst i 6.3 (`6968247`):* README har seksjonen «Åpne CSV i Excel» med veien for engelsk Excel («Data → From Text/CSV», UTF-8, semikolon), uten `sep=;`.
   evidence: Risikopunkt W2 i `bmad-walkthrough` på PR #40.
 ## Deferred from: code review of spec-6-2-appen-pa-nett (2026-12-13)
 

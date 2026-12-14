@@ -2,7 +2,7 @@
 title: 'Story 6.3: README for sensor, prøvd på ren maskin'
 type: 'chore'
 created: '2026-12-14'
-status: 'in-progress'
+status: 'review'
 baseline_commit: 'c3dcc5f'
 route: 'dispatch'
 review_loop_iteration: 0
@@ -60,9 +60,9 @@ context:
 - [x] `README.md` -- appbeskrivelse i stedet for «Status», seksjon «Skjermbilder» (seks bilder, lenke til videoene, også `2026-12-10-uj2-sensor.mp4`), testede versjoner (uv 0.12.15, Node 26.7.0, Git 2.55) og at pakkene er låst i `uv.lock` og `package-lock.json`, «Åpne CSV i Excel med engelske innstillinger» etter matrisen, «Mappestruktur», «Avgrensning av v1» med lenke til PRD §7.2 og kjente begrensninger, og refleksjonsnotatene i dokumentlista -- SM-3, NFR-1, FR-19.
 - [x] `epics.md` -- vedtak 2 i AC 2.
 - [x] `docs/testplan.md` -- «Ren maskin (SM-3)»: forberedelse (installasjon av Git, uv og Node), stegene etter delene i vedtak 2 med side og plassering, kolonne for tid, og en rad for hindringer og hva som ble rettet -- SM-3.
-- [ ] Prøven etter vedtak 1, 2 og 4. Tid, hindringer og commit føres i testplanen.
-- [ ] Media -- seks bilder `docs/media/<dato>-<side>.png` fra Thobias, beskåret, uten cursor og komprimert. Påminnelse om `docs/media/<dato>-demo-kjerneflyt.mp4` (under 2 minutter, under 10 MB, ellers lenket).
-- [ ] `docs/sporbarhet.md` -- NFR-1 og SM-3 viser til seksjonen i testplanen. `issues.md`: I-113, I-115 og I-118 lukkes. `deferred-work.md`: W2 «Løst i 6.3».
+- [x] Prøven etter vedtak 1, 2 og 4. Tid, hindringer og commit føres i testplanen. (2026-12-14, Windows 11 Home, `a9e2a4e`, 14:30. Hindring 1 rettet i `931b9a0`, steg 3 prøvd på nytt i `69f9e26`.)
+- [x] Media -- seks bilder `docs/media/<dato>-<side>.png` fra Thobias, beskåret, uten cursor og komprimert. Påminnelse om `docs/media/<dato>-demo-kjerneflyt.mp4` (under 2 minutter, under 10 MB, ellers lenket). (Bildene i `5f6f5e4`. Thobias valgte en ny video framfor den fra 2026-12-10: 44 sekunder, 1 MB, i `87fa69c`.)
+- [x] `docs/sporbarhet.md` -- NFR-1 og SM-3 viser til seksjonen i testplanen. `issues.md`: I-113, I-115 og I-118 lukkes. `deferred-work.md`: W2 «Løst i 6.3».
 
 **Acceptance Criteria:**
 - Gitt README, når hvert punkt i AC 1 i `epics.md` sjekkes, så har det en seksjon eller en lenke.
@@ -78,7 +78,7 @@ context:
 
 | Nr | Funn | Kilde | Vurdering | Retting |
 | --- | --- | --- | --- | --- |
-| R1 | PowerShell i en ny Windows har kjørepolicyen `Restricted`. `npm install` velger `npm.ps1` (ligger ved siden av `npm.cmd`) og stopper med «running scripts is disabled». README og testplanen sier ikke hva sensor gjør | Blind 4 | **decision_needed**, middels || Thobias valgte et punkt under Feilsøking (`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, eller `npm.cmd`) med lenke fra Oppstart. Prøven viser om rådet holder |
+| R1 | PowerShell i en ny Windows har kjørepolicyen `Restricted`. `npm install` velger `npm.ps1` (ligger ved siden av `npm.cmd`) og stopper med «running scripts is disabled». README og testplanen sier ikke hva sensor gjør | Blind 4 | **decision_needed**, middels || Thobias valgte et punkt under Feilsøking (`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, eller `npm.cmd`) med lenke fra Oppstart. Prøven viste at det ikke holdt: lenken sto etter `npm run dev`, og `npm install` stoppet (hindring 1). Thobias godkjente at merknaden om `npm.cmd` flyttes rett over npm-kommandoene (`931b9a0`) |
 | R2 | E1 og E2 er byttet om i «Hva appen gjør». PRD: E1 er for lang ledetid (FR-13), E2 er forfalt bestilling (FR-14) | Edge 2 | patch, middels || Rettet etter PRD-en |
 | R3 | Steg 3 gir én tid for `npm install` og `npm run dev`, men vedtak 2 krever tid når `npm install` er ferdig | Auditor 2 | patch, middels || Steg 3 er `npm install`, steg 4 er `npm run dev` |
 | R4 | Kolonnen «Forventet» blander handling og forventning, steg 2–3 viser bare til README, terminal 2 sies ikke å være ny, seksjonen sier ikke at reglene øverst i testplanen ikke gjelder, ingen instruks om å føre os error 5 som hindring, og hjemmemappa er ikke nevnt som kort sti | Blind 7, Auditor 6, Edge 5 | patch, lav || Kolonnene er Steg (handling) og Forventet. Hver terminal er nevnt. Innledningen sier at reglene øverst ikke gjelder, at råd fra Feilsøking føres som hindring, og at hjemmemappa er kort |
@@ -102,6 +102,19 @@ context:
 1. **Testdata:** Ingen testdata er endret eller brukt.
 2. **Dokumentasjon:** README hadde E1 og E2 byttet om (R2). Git manglet i AD-11 og arkitekturregelen (R8). PRD-ens NFR-1 («forutsetninger og versjoner står i README») stemmer nå. UX-dokumentene er ikke berørt. Regelen i arkitekturen sier «ingen produksjonsbygg i sensorflyten», og det stemmer fortsatt for den lokale flyten.
 3. **Instrukser til Thobias:** Seksjonen «Ren maskin (SM-3)» var ikke til å følge ordrett (R3–R6), og kjørepolicyen i PowerShell ville trolig stoppet steg 3 (R1). Stegene gis ett om gangen i chatten.
+
+Triageloggen ble committet med rettingene i `d304ba1`, ikke i dokumentasjonscommiten som CLAUDE.md sier. Denne delen og walkthroughen under er ført i dokumentasjonscommiten.
+
+### Walkthrough (Thobias, 2026-12-14)
+
+Godkjent. Observasjonen står i PR #47. Svar på de tre spørsmålene i `rundt-diffen.md`:
+1. **Testdata:** «Ja» (bildene og videoen kan tas på nytt fra scenario A, så B).
+2. **Dokumentasjon:** «Nei», ingen avvik.
+3. **Instrukser:** «Nei», utover det han sa fra om underveis: kopiering fra chatten mens han satt ved en annen PC, tegnet «|», tasten PrtSc og tre spørsmål i én melding («Du må være tydeligere nå»).
+
+Fra detaljgjennomgangen: SM-3-raden i sporbarheten sa «føres i story 6.3» og er rettet. `npm.cmd` står bare som merknad over kodeblokken. Thobias glemte `npm.cmd run dev` ved den nye prøven, kalte det et eget feilgrep, og README ble ikke endret mer. De prøvde versjonene står i testplanen, ikke i README.
+
+**Nettlesertest og fletting:** `main` (story 6.2) ble flettet inn i `a9e2a4e` før prøven, skjermbildene og videoen. Flettingen endret ingenting i `frontend/`, så ingen steg måtte tas på nytt.
 
 ## Verification
 
