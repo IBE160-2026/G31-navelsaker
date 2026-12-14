@@ -1000,29 +1000,7 @@ slik at jeg kan sende dem videre til innkjøp eller regne videre på dem.
 
 ## Sporbarhet fra FR til story og test
 
-| FR | Story | Automatisk test | Manuell test (`docs/testplan.md`) |
-| --- | --- | --- | --- |
-| FR-1 | 1.3, 1.4, 1.5 | `tests/api/test_auth.py`, `tests/api/test_routes_require_login.py`, `tests/api/test_seed.py` (hash) | UJ-2 innlogging |
-| FR-2 | 1.2, 1.3 | `tests/test_fixture.py`, `tests/api/test_seed.py` | – |
-| FR-3 | 4.3 | `tests/api/test_reset.py` | UJ-2 tilbakestilling |
-| FR-4 | 4.4 | `tests/api/test_bom.py` | UJ-2 BOM-tre |
-| FR-5 | 4.1, 4.2 | `tests/api/test_mps.py` | Scenario B, UJ-1 |
-| FR-6 | 4.1, 4.2 | `tests/api/test_on_hand.py` | Scenario C, UJ-2 |
-| FR-7 | 4.1, 4.2 | `tests/api/test_scheduled_receipts.py` | MPS og lager |
-| FR-8 | 4.1, 4.2, 4.5 | `tests/api/test_validation.py` (også unikt byggenummer), `tests/api/test_bom_edit.py` | UJ-1 feil uke, UJ-2 negativt lager |
-| FR-9 | 2.2, 3.1, 3.2 | `tests/api/test_mrp_run.py`, `tests/mrp/test_properties.py` | Scenario A |
-| FR-10 | 2.1, 2.2 | `tests/mrp/test_fixture_scenarios.py` (A, B, C, E) | – |
-| FR-11 | 2.2 | `tests/mrp/test_fixture_scenarios.py` (A, B, C, E), `tests/mrp/test_properties.py` | – |
-| FR-12 | 2.3 | `tests/mrp/test_fixture_scenarios.py` (D), `tests/mrp/test_properties.py` | UJ-2 byggenr. 1 i uke 4 |
-| FR-13 | 2.4, 3.3 | `tests/mrp/test_fixture_scenarios.py` (A–E) | Scenario A |
-| FR-14 | 2.4, 3.3 | `tests/mrp/test_fixture_scenarios.py` (A–E) | Scenario A, C |
-| FR-15 | 3.4, 5.3 | – | Scenario A, B, C, E |
-| FR-16 | 3.2, 3.3, 5.2 | – | Scenario A, B |
-| FR-17 | 5.1, 5.2, 5.3 | `tests/mrp/test_compare.py` (A→B, A→C, A→E), `tests/api/test_mrp_run.py` | Scenario B, C, E |
-| FR-18 | 4.5 | `tests/api/test_bom_edit.py` (scenario E) | Scenario E |
-| FR-19 | 7.1 | `frontend/src/mrp/csv.test.ts` (A, B etter A), `download.test.ts`, `ProposalsPage.test.tsx`, `MrpPage.test.tsx` | Eksport til CSV |
-
-Alle FR har minst én story og minst én test. FR-15 og FR-16 har bare manuelle tester, fordi frontendtester er utsatt i arkitekturen. SM-4 godtar det.
+Tabellen fra krav til story, automatisk test og seksjon i testplanen er flyttet til [docs/sporbarhet.md](../../docs/sporbarhet.md) i story 6.1 (vedtak 5), sammen med dekningen av NFR og SM og de kjente begrensningene. Der er den sjekket mot repoet.
 
 **Plassering av de enkelte testene og dokumentene:** skalatesten (NFR-3) ligger i story 2.5, importtesten (AD-1) i 1.2 og rutetesten (AD-8) i 1.4. Sammenligningen av kjøringer (FR-17, AD-6) ligger i 5.1. Den manuelle testplanen (SM-2) opprettes i 3.2 og gjennomføres i 6.1. README (SM-3) skrives i 1.7 og ferdigstilles i 6.3.
 

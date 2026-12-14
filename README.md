@@ -128,6 +128,7 @@ Stegene som prøves for hånd i nettleseren, står i [den manuelle testplanen](d
 - [Epics og stories](_bmad-output/planning-artifacts/epics.md) og [sprintstatus](_bmad-output/implementation-artifacts/sprint-status.yaml)
 - [Testfartøy med håndregnet MRP-fasit](testdata/testfartoy-v1/README.md)
 - [Manuell testplan](docs/testplan.md)
+- [Sporbarhet](docs/sporbarhet.md) fra krav til story og test, med kjente begrensninger
 - [AI-logg](docs/ai-log.md) over KI-prompter og endringer
 
 ## Medlemmer
