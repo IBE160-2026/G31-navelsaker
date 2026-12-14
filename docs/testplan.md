@@ -358,3 +358,37 @@ Story 6.2. NFR-8, FR-1, FR-2, AD-8, AD-12. Nettversjonen bygges fra `Dockerfile`
 | 10. Åpne `https://redballexpress.onrender.com` (adressen fra C). | NFR-8 | Samme app. | |
 | 11. Velg **MPS og lager** i menyen. Trykk «Endre» på GIR-220 i tabellen «Lagerbeholdning», skriv 0 og trykk Enter. Lukk fanen, og ikke åpne appen på 20 minutter. | NFR-8 | GIR-220 viser 0 før fanen lukkes. | |
 | 12. Etter 20 minutter: åpne `https://redballexpress.no/plan` og ta tiden til siden vises. Logg inn hvis du blir bedt om det. | NFR-8 | Første lasting tar under ett minutt. GIR-220 har 1 i «Lagerbeholdning» igjen, fordi tjenesten sov og dataene ble nullstilt til scenario A. Skriv tiden i resultatet. | |
+
+## Ren maskin (SM-3)
+
+Story 6.3. SM-3, NFR-1, NFR-2. README følges ordrett i Windows Sandbox, som starter uten noe installert og slettes når den lukkes (vedtak 1 i specen). Prøven kloner story-branchen, så den nye README prøves (vedtak 4). Hindringer rettes i README, og stegene som berøres, prøves på nytt.
+
+### Forberedelse (uten klokke)
+
+| Steg | Hvor | Handling | Resultat |
+| --- | --- | --- | --- |
+| F1. Slå på Sandbox | Windows, Start → «Slå Windows-funksjoner av eller på» | Kryss av **Windows Sandbox**, trykk OK og start PC-en på nytt. Gjøres én gang. | |
+| F2. Start Sandbox | Start → **Windows Sandbox** | Et vindu med et tomt Windows åpnes. Resten av prøven gjøres i dette vinduet. | |
+| F3. Git | Edge i Sandbox, <https://git-scm.com/downloads> | Last ned Git for Windows (64-bit) og installer med standardvalgene. | |
+| F4. uv | PowerShell i Sandbox | `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 \| iex"` | |
+| F5. Node | Edge i Sandbox, <https://nodejs.org/en/download> | Last ned Windows Installer (.msi) for Node.js 26 LTS og installer med standardvalgene. | |
+| F6. Versjoner | Ny PowerShell i Sandbox (de gamle har ikke den nye PATH) | `git --version`, `uv --version`, `node --version`. Skriv versjonene i resultatet. | |
+
+### Steg (med klokke)
+
+Start stoppeklokka rett før steg 1. Tiden i kolonnen er tiden på klokka når steget er ferdig.
+
+| Steg | README | Forventet | Tid | Resultat |
+| --- | --- | --- | --- | --- |
+| 1. Klon | Oppstart | `git clone -b story/6-3-readme-for-sensor https://github.com/IBE160-2026/G31-navelsaker.git` og `cd G31-navelsaker` i PowerShell, i hjemmemappa. Mappa finnes, uten feil. | | |
+| 2. Backend | Oppstart, terminal 1 | `Application startup complete` i terminal 1, og ingen feil utenom advarselen om tilfeldig sesjonsnøkkel. | | |
+| 3. Frontend | Oppstart, terminal 2 | `npm install` fullfører, og `npm run dev` skriver adressen `http://localhost:5173`. | | |
+| 4. Innlogging | Innlogging | Edge i Sandbox, <http://localhost:5173>: logg inn med `demo`/`demo`. Startsiden med menylinjen vises. | | |
+| 5. Backendtester | Tester og kvalitetssjekk | Ny PowerShell, i `backend/`: `uv run python -m pytest`. Siste linje sier `passed`, uten `failed`. Skriv antallet i resultatet. | | |
+| 6. Frontendtester | Tester og kvalitetssjekk | Ny PowerShell, i `frontend/`: `npm run test`. `Tests … passed`, uten `failed`. Skriv antallet i resultatet. | | |
+| 7. Total | – | Tiden etter steg 6 er under 15 minutter. | | |
+
+### Hindringer
+
+| Hindring | Steg | Rettet i README | Prøvd på nytt |
+| --- | --- | --- | --- |

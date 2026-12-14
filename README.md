@@ -1,16 +1,38 @@
 # G31 — Red Ball Express
 
-Red Ball Express er en MRP-app (materialbehovsplanlegging) for skipsbygging. Målet er at den skal bryte ned stykklista (BOM) for et testfartøy på flere nivåer, regne ut nettobehov uke for uke ut fra hovedplanen (MPS), lager og åpne ordre, og foreslå bestillinger med riktig ledetid. Beregningen skal testes mot en håndregnet fasit.
+Red Ball Express er en MRP-app (materialbehovsplanlegging) for skipsbygging. Den bryter ned stykklista (BOM) for et testfartøy på fire nivåer, regner ut nettobehov uke for uke ut fra hovedplanen (MPS), lager og åpne ordre, og foreslår bestillinger med riktig ledetid. Beregningen er testet mot en håndregnet fasit.
 
 Gruppeprosjekt i **IBE160 Programmering med KI** ved Høgskolen i Molde, høsten 2026 (15 studiepoeng). Repoet inneholder appen og dokumentasjon av utvikling, testing og kvalitetssikring med KI.
 
-![Startsiden etter innlogging](docs/media/2026-11-26-startside.png)
+![Bestillingsforslag og meldinger etter en ny kjøring, med endringene markert](docs/media/2026-12-14-forslag-og-meldinger.png)
 
-Video: [innlogging, startside og meny](docs/media/2026-11-26-innlogging-og-meny.mp4) og [UJ-1: framskynd byggenr. 2 og se hva som endret seg](docs/media/2026-12-10-uj1-framskynd-byggenr2.mp4).
+## Hva appen gjør
 
-## Status
+Planleggeren logger inn og ser på startsiden når MRP sist ble kjørt, og om inndata er endret siden.
 
-Dette virker nå, etter epic 1–5 og story 7.1: innlogging og utlogging, menylinjen og startsiden med tidspunktet for siste MRP-kjøring. Startsiden har også en linje når inndata er endret etter kjøringen. Under **MPS og lager** kan MPS-linjer, åpne ordre og lagerbeholdning endres, og alt kan tilbakestilles til testdataene. **BOM-tre** viser testfartøyets fire nivåer, og der kan mengde per, ledetid og partiregel justeres. «Kjør MRP» regner ut planen og lagrer kjøringen. **Bestillingsforslag og meldinger** viser forslagene og meldingene om forfalte bestillinger og for lang ledetid. Siden markerer også hva som er nytt, borte, forverret, forbedret eller løst siden forrige kjøring. **MRP-tabell** viser tabellen uke for uke for hver vare, med cellene som er endret siden forrige kjøring uthevet. Bestillingsforslagene og MRP-tabellen for en vare kan lastes ned som CSV og åpnes i Excel med norske innstillinger (semikolon som skilletegn; med engelske innstillinger havner alt i kolonne A). Appen kan også prøves på nett, se under. Det som gjenstår, står i [sprintstatus](_bmad-output/implementation-artifacts/sprint-status.yaml).
+- **MPS og lager:** hovedplanen (byggenumre og leveringsuker), åpne ordre og lagerbeholdning kan endres. Alt kan tilbakestilles til testdataene.
+- **BOM-tre:** testfartøyets fire nivåer. Mengde per, ledetid og partiregel kan justeres for hver vare.
+- **Kjør MRP:** regner ut planen og lagrer kjøringen.
+- **Bestillingsforslag og meldinger:** forslagene, og meldinger om forfalte bestillinger (E1) og for lang ledetid (E2). Siden markerer hva som er nytt, borte, forverret, forbedret eller løst siden forrige kjøring.
+- **MRP-tabell:** tabellen uke for uke for hver vare. Celler som er endret siden forrige kjøring, er uthevet.
+- **Eksport:** bestillingsforslagene og MRP-tabellen for en vare kan lastes ned som CSV for Excel (se [Åpne CSV i Excel](#åpne-csv-i-excel)).
+
+Appen kan prøves på nett uten installasjon, eller kjøres lokalt med testene.
+
+## Skjermbilder
+
+| | |
+| --- | --- |
+| ![Innloggingssiden](docs/media/2026-12-14-innlogging.png) Innlogging | ![Startsiden med menylinjen](docs/media/2026-12-14-startside.png) Startside |
+| ![MPS og lager](docs/media/2026-12-14-mps-og-lager.png) MPS og lager | ![BOM-treet for testfartøyet](docs/media/2026-12-14-bom-tre.png) BOM-tre |
+| ![Bestillingsforslag og meldinger](docs/media/2026-12-14-forslag-og-meldinger.png) Bestillingsforslag og meldinger | ![MRP-tabellen for PLT-900 med endrede celler](docs/media/2026-12-14-mrp-tabell.png) MRP-tabell (PLT-900) |
+
+Bestillingsforslag og MRP-tabell viser scenario B kjørt etter scenario A, så endringene er markert.
+
+Video:
+- [Innlogging, startside og meny](docs/media/2026-11-26-innlogging-og-meny.mp4)
+- [UJ-1: framskynd byggenr. 2 og se hva som endret seg](docs/media/2026-12-10-uj1-framskynd-byggenr2.mp4)
+- [UJ-2: sensor prøver appen](docs/media/2026-12-10-uj2-sensor.mp4)
 
 ## Prøv på nett
 
@@ -23,9 +45,13 @@ Appen ligger på **<https://redballexpress.no>**, uten installasjon. Logg inn me
 
 ## Forutsetninger
 
-- [Git](https://git-scm.com/downloads)
-- [uv](https://docs.astral.sh/uv/getting-started/installation/) (henter selv Python 3.14 første gang)
-- [Node.js 26 LTS](https://nodejs.org/en/download) (med npm)
+| Verktøy | Prøvd med | Merknad |
+| --- | --- | --- |
+| [Git](https://git-scm.com/downloads) | 2.55 | For å klone repoet |
+| [uv](https://docs.astral.sh/uv/getting-started/installation/) | 0.12.15 | Henter selv Python 3.14 første gang |
+| [Node.js 26 LTS](https://nodejs.org/en/download) | 26.7.0 (npm 11.19) | npm følger med |
+
+Pakkene er låst i `backend/uv.lock` og `frontend/package-lock.json`, blant annet FastAPI 0.165, SQLAlchemy 2.1, React 19.3, Vite 8.3 og TypeScript 7.0. uv og npm henter de samme versjonene på alle maskiner.
 
 Det trengs ingen kontoer, nøkler, Docker eller eksterne tjenester. Stien til repoet kan godt ha mellomrom.
 
@@ -79,6 +105,18 @@ Slik prøver du brukerreisen UJ-2 fra [PRD-en](_bmad-output/planning-artifacts/p
 
 Alle stegene som prøves for hånd, står i [den manuelle testplanen](docs/testplan.md).
 
+## Åpne CSV i Excel
+
+«Last ned som CSV» på **Bestillingsforslag og meldinger** og **MRP-tabell** gir en fil med semikolon som skilletegn og UTF-8 med BOM, slik Excel med norske innstillinger venter.
+
+- **Norske innstillinger:** dobbeltklikk på fila. Hver verdi står i sin egen kolonne.
+- **Engelske innstillinger:** et dobbeltklikk legger hele raden i kolonne A, fordi Excel da venter komma. Åpne fila slik i stedet:
+  1. Åpne en tom arbeidsbok i Excel.
+  2. Velg **Data → From Text/CSV** (norsk: **Data → Fra tekst/CSV**) og velg fila.
+  3. Sett **File Origin** (Filopprinnelse) til **65001: Unicode (UTF-8)**, så æ, ø og å blir riktige.
+  4. Sett **Delimiter** (Skilletegn) til **Semicolon** (Semikolon).
+  5. Trykk **Load** (Last inn).
+
 ## Tester og kvalitetssjekk
 
 Backend, i `backend/`:
@@ -103,7 +141,7 @@ npm run build
 
 Beregningstestene og testene for fasitparseren og seed leser den håndregnede fasiten i [testdata/testfartoy-v1/](testdata/testfartoy-v1/README.md) direkte.
 
-Stegene som prøves for hånd i nettleseren, står i [den manuelle testplanen](docs/testplan.md).
+Stegene som prøves for hånd i nettleseren, står i [den manuelle testplanen](docs/testplan.md). [Sporbarheten](docs/sporbarhet.md) viser hvilke tester og testplansteg som dekker hvert krav (FR-1–FR-19).
 
 ## Feilsøking
 
@@ -129,6 +167,38 @@ Stegene som prøves for hånd i nettleseren, står i [den manuelle testplanen](d
 
   Kjør deretter kommandoene over som vanlig.
 
+## Mappestruktur
+
+```text
+backend/              FastAPI-backend (Python 3.14, uv)
+  src/rbe/mrp/        MRP-kjernen, uten database og web (AD-1)
+  src/rbe/api/        API-rutene under /api
+  src/rbe/db/         SQLite-tabeller og seed fra testdataene
+  tests/              pytest, også fasittestene og skalatesten
+  data/               rbe.db, lages ved første start (ikke i git)
+frontend/             React og TypeScript med Vite
+  src/pages/          de fire skjermbildene, innlogging og startside
+testdata/
+  testfartoy-v1/      testfartøyet og den håndregnede fasiten (scenario A–E)
+  *.json              kontrakter mellom backend og frontend
+docs/                 testplan, sporbarhet, AI-logg, refleksjonsnotater og media
+_bmad-output/         planleggingen: brief, PRD, arkitektur, UX, epics og specer
+.logs/                sesjonslogger fra arbeidet med KI
+Dockerfile, render.yaml   nettversjonen på Render
+```
+
+## Avgrensning av v1
+
+v1 dekker ett testfartøy med én demobruker. Dette er bevisst utenfor (PRD [§6 og §7.2](_bmad-output/planning-artifacts/prds/prd-Red%20Ball%20Express-2026-11-24/prd.md#6-ikke-mål)):
+
+- Ingen redigering av BOM-strukturen. Varer og BOM-linjer kan ikke legges til eller fjernes, men mengde per, ledetid og partiregel kan justeres.
+- Ingen meldinger om å framskynde, utsette eller kansellere åpne ordre. MRP flytter aldri en ordre selv.
+- Ingen prognoser, kapasitetsplanlegging, pegging, leverandørvalg eller innkjøpsmodul. Eksporten er en fil, ikke en ordre.
+- Ingen flere brukere eller roller.
+- Ingen KI i appen. KI er brukt i utviklingen, dokumentert i AI-loggen.
+
+Kjente begrensninger som er vurdert og godtatt, og mulig videreutvikling, står i [sporbarheten](docs/sporbarhet.md#kjente-begrensninger-og-mulig-videreutvikling).
+
 ## Dokumentasjon
 
 - [Product brief](_bmad-output/planning-artifacts/briefs/brief-Red%20Ball%20Express-2026-09-16/brief.md)
@@ -140,6 +210,8 @@ Stegene som prøves for hånd i nettleseren, står i [den manuelle testplanen](d
 - [Manuell testplan](docs/testplan.md)
 - [Sporbarhet](docs/sporbarhet.md) fra krav til story og test, med kjente begrensninger
 - [AI-logg](docs/ai-log.md) over KI-prompter og endringer
+- [Refleksjonsnotater](docs/refleksjonsnotater.md) om erfaringene med KI, skrevet av Thobias
+- [Sesjonslogger](.logs/thobias-navelsaker/) fra hver arbeidsøkt
 
 ## Medlemmer
 

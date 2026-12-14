@@ -57,9 +57,9 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `README.md` -- appbeskrivelse i stedet for «Status», seksjon «Skjermbilder» (seks bilder, lenke til videoene, også `2026-12-10-uj2-sensor.mp4`), testede versjoner (uv 0.12.15, Node 26.7.0, Git 2.55) og at pakkene er låst i `uv.lock` og `package-lock.json`, «Åpne CSV i Excel med engelske innstillinger» etter matrisen, «Mappestruktur», «Avgrensning av v1» med lenke til PRD §7.2 og kjente begrensninger, og refleksjonsnotatene i dokumentlista -- SM-3, NFR-1, FR-19.
-- [ ] `epics.md` -- vedtak 2 i AC 2.
-- [ ] `docs/testplan.md` -- «Ren maskin (SM-3)»: forberedelse (Sandbox, installasjon av Git, uv og Node), stegene etter delene i vedtak 2 med side og plassering, kolonne for tid, og en rad for hindringer og hva som ble rettet -- SM-3.
+- [x] `README.md` -- appbeskrivelse i stedet for «Status», seksjon «Skjermbilder» (seks bilder, lenke til videoene, også `2026-12-10-uj2-sensor.mp4`), testede versjoner (uv 0.12.15, Node 26.7.0, Git 2.55) og at pakkene er låst i `uv.lock` og `package-lock.json`, «Åpne CSV i Excel med engelske innstillinger» etter matrisen, «Mappestruktur», «Avgrensning av v1» med lenke til PRD §7.2 og kjente begrensninger, og refleksjonsnotatene i dokumentlista -- SM-3, NFR-1, FR-19.
+- [x] `epics.md` -- vedtak 2 i AC 2.
+- [x] `docs/testplan.md` -- «Ren maskin (SM-3)»: forberedelse (Sandbox, installasjon av Git, uv og Node), stegene etter delene i vedtak 2 med side og plassering, kolonne for tid, og en rad for hindringer og hva som ble rettet -- SM-3.
 - [ ] Prøven etter vedtak 1, 2 og 4. Ett steg per melding. Tid, hindringer og commit føres i testplanen.
 - [ ] Media -- seks bilder `docs/media/<dato>-<side>.png` fra Thobias, beskåret, uten cursor og komprimert. Påminnelse om `docs/media/<dato>-demo-kjerneflyt.mp4` (under 2 minutter, under 10 MB, ellers lenket).
 - [ ] `docs/sporbarhet.md` -- NFR-1 og SM-3 viser til seksjonen i testplanen. `issues.md`: I-113, I-115 og I-118 lukkes. `deferred-work.md`: W2 «Løst i 6.3».

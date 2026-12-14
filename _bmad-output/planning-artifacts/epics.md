@@ -956,7 +956,7 @@ slik at jeg kan vurdere appen selv om jeg ikke kjenner prosjektet.
 **Når** sensor leser den
 **Så** beskriver den appen med skjermbilder, forutsetninger og versjoner, oppstart, demobrukeren, nettversjonen (6.2), tester, testplanen, sporbarheten, AI-loggen, mappestrukturen, avgrensningen av v1 og bildekrediteringen
 
-**Gitt** en maskin eller Windows-bruker uten prosjektet installert, med bare uv og Node 26 LTS
+**Gitt** en maskin eller Windows-bruker uten prosjektet installert, med bare Git, uv og Node 26 LTS (Git lagt til 2026-12-14, vedtak 2 i specen for 6.3: uten Git kan repoet ikke klones)
 **Når** en person følger README fra kloning til innlogging og grønne tester
 **Så** tar det under 15 minutter, og tid og eventuelle hindringer er ført i testplanen (SM-3)
 **Og** hindringer er rettet i README
