@@ -47,6 +47,7 @@ Innført som tiltak 17 etter retrospektiven av epic 3, og gjort til fast regel e
 - **Åpne valg legges fram som spørsmål med anbefaling.** Et vedtak skrives først når Thobias har svart. En årsak skrives bare når kilden viser den.
 - **Et funn som endrer et vedtak, gir et nytt spørsmål.** Claude løser det ikke selv «etter vedtaket» og sier fra etterpå.
 - **Avviker det som er levert fra planen, rettes det som er levert, eller Thobias spørres.** Spec, testplan eller annen dokumentasjon skrives ikke om etter resultatet i stillhet. Eksempelet som ga regelen: skjermbildet i 5.3 viste noe annet enn testplanen sa, og testplanen ble rettet etter bildet.
+- **Sjekk før vedtak og forslag** (tiltak 30, etter retrospektiven av epic 6). Bygger et vedtak på et verktøy, en Windows-funksjon, en tilgang eller en godkjenning fra andre, sjekkes det med en kommando eller et spørsmål før specen godkjennes, og svaret står i specen. Før Claude foreslår å lage noe (video, bilde, dokument, tiltak), sjekkes repoet for om det finnes. Eksemplene som ga regelen: i 6.3 bygget vedtak 1 på Windows-sandkassen, som PC-en ikke hadde og ikke kunne få uten administratortilgang. Claude foreslo også en ny video uten å se at `docs/media/` hadde videoer fra før.
 
 ## Testing i nettleseren
 
