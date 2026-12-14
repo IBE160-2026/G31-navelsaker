@@ -1498,3 +1498,39 @@ Legg til én ny oppføring under **Logg** etter en KI-sesjon som endrer kode, te
   - Bestillingen sa «ikke flett main», men vedtak 10 sier at `main` flettes inn når 6.2 er flettet først, og det var det. Claude flettet ikke, men viste konfliktene fra `git merge-tree` og spurte. Thobias valgte å flette.
   - Walkthroughen: Claude pekte på at akseptansekriteriet for 6.1 i `epics.md` fortsatt sier at tabellen står «sist i dette dokumentet». Thobias valgte å la kriteriet stå, fordi lenken holder.
 - **Commit**: `3798931`, `4869173`, `1dc34d7`, `10ba59c`, `fecd289`, `57dbd15`, `07ec12a`, `ed11941`, `694e4f6`, `bbe6684`, `8d5d9d3`, `f174497`, `249dc78`, `447531b`, `ef44281`, `68c9812`, `02e10f6`, `f28741d`, pluss dokumentasjonscommiten som inneholder denne oppføringen. PR #46.
+
+## 2026-12-14 — Story 6.2: appen på nett (NFR-8, AD-12)
+
+- **Hvorfor**: Sensor kunne bare prøve appen ved å installere uv og Node og starte to prosesser. NFR-8 og AD-12 ble lagt til 2026-12-11, og 6.2 skulle gi én tjeneste på Render med HTTPS. Funn 1 og 5 fra gjennomgangen av PR #39 skulle tas med.
+- **Prompt(er)**:
+  - Bestillingen: les sesjonsloggen 956, `issues.md`, story 6.2 og AD-12. Svar først på trinnvise instrukser for Render, med side og plassering, og legg fram tjenestenavn og eget domene som spørsmål med anbefaling, med priser sjekket på nett. Skriv så specen med funn 1 og 5 fra PR #39.
+  - «Kan jeg fortsette med C og D, før jeg har fått godkjenning fra faglærer? Hvorfor ikke bare kjøpe et domene når det er så billig?», «må det være bindestrek? og hvorfor frankfurt?», «Hva anbefaler du?» to ganger og «Ja, skriv specen med de fire vedtakene»
+  - «Gpdkjent», «Ja, start gjennomgangen» og «1, og rett alle ni i én commit»
+  - domenet: «Skal jeg ta web 5?», «Er domene.no riktig nettsted å kjøpe fra?» og «Domenet er kjøpt hos domene.no»
+  - GitHub: «Hvordan sjekker jeg om faglærer har godkjent?», «ok. PR 44 er flettet», «Ja til 2 og 3, det var meningen», «Er det et dårlig alternativ? Jeg har fortsatt ikke fått godkjenning» og «Vi går for offentlig URL»
+  - oppsett C–E og steg 1–12 med skjermbilder, ett steg om gangen, og «Vi går for omstart i stedet for dvale»
+  - «Start walkthrough av PR #48», «neste» to ganger, «Rett steg 3 til Application, ellers godkjent», «Gi meg informasjon til å skrive observasjon» og «Ja, post den ordrett»
+  - «Ta stegene lokalt, flett main inn» etter at Claude viste at 6.1 var flettet og ga konflikter
+- **Verktøy/modell**: Claude Code (Opus 5.5) i worktreen `Red Ball Express-eksport`, med `bmad-code-review`, `bmad-walkthrough` og `sesjonslogg`. Kodegjennomgangen hadde fire underagenter (Blind Hunter, Edge Case Hunter, Verification Gap og Acceptance Auditor). Websøk for priser og Render-dokumentasjonen. `imageio-ffmpeg` og Pillow hentet ut og komprimerte skjermbildet.
+- **Endringer**:
+  - Backend: `rbe/api/frontend.py` (ny) med stikonverteringen `frontend` som aldri passer med `api/`, 404 under `/assets/` og `no-cache` på `index.html`. `create_app(frontend_dist)`, `FRONTEND_DIST` og `https_only` i `config.py`, `RBE_HTTPS_ONLY` i `.env.example`.
+  - Tester: `test_frontend_static.py` og `test_render_yaml.py` (nye), utvidet `test_routes_require_login.py`, `test_auth.py`, `conftest.py` og `support.py`. `pyyaml` som utviklingsavhengighet.
+  - `Dockerfile`, `.dockerignore` og `render.yaml` i repoets rot.
+  - `docs/testplan.md`: «Nettversjon på Render (6.2)» med oppsett A–E og steg 1–12, resultater og funnet om dvale. README: «Prøv på nett» med skjermbilde, og feilsøking. AD-12 og story 6.2 i `epics.md`.
+  - `docs/media/2026-12-14-innlogging-pa-nett.png`.
+- **Verifisering**:
+  - Backend: 1080 tester består (1037 før), ruff uten funn. Vaktprøver: uten unntaket for `api` feiler 7 tester, uten `is_relative_to` 4, og med `value: true` uten anførselstegn feiler testen for funn 5.
+  - Ekte `npm run build` prøvd gjennom `TestClient`. Docker finnes ikke lokalt, så imaget ble bygd første gang på Render, og det gikk på første forsøk (`f8fce3e`).
+  - Kodegjennomgang: 25 funn i 11 grupper. R1–R10 rettet i `8c60d50`, R11 utsatt (Docker-bygget prøves bare på Render), 10 avvist.
+  - Claude sjekket tjenesten fra terminalen (helse, 404 som JSON, `Secure` på cookien, `no-cache`, DNS og videresending fra http og www). Thobias gikk gjennom oppsett C–E og steg 1–12 i Edge 2026-12-14, og alt var OK etter at steg 11–12 ble lagt om.
+  - `bmad-walkthrough` på PR #48 fant fire risikopunkter. Ett ble rettet (`4fa98c7`).
+  - Etter flettingen av `main` med 6.1 (`1bd5103`) tok Thobias steg 2, 4 og 5 på nytt lokalt med bygd frontend servert av backend (tiltak 27), og alle var OK. 1080 backendtester og 409 frontendtester består.
+- **Brukerens styring**:
+  - Thobias valgte navnet `redballexpress` uten bindestrek, og eget domene med en gang («Nå»). Han kjøpte det hos domene.no, ikke hos Domeneshop som Claude hadde sjekket prisene hos.
+  - Thobias flettet PR #44 og PR #45 før dokumentasjonen var ferdig, med vilje. Tjenesten ble derfor opprettet fra `main`, og arbeidet fortsatte på samme branch med nye PR-er.
+  - Godkjenningen av Render-appen i organisasjonen kom ikke. Claude la fram offentlig URL, kopi av repoet og venting. Thobias valgte offentlig URL og manuell utrulling, og avviket er ført i AD-12.
+  - Dvaletesten feilet: tjenesten sov ikke, fordi roboter sendte `GET /` flere ganger i minuttet. Claude stoppet og spurte i stedet for å rette testplanen etter resultatet. Thobias valgte omstart, og README lover ikke lenger dvale.
+  - I gjennomgangen ba Thobias om at steg 3 skulle si **Application**. Observasjonen skrev han selv, og Claude postet den ordrett i PR #48 etter at han ba om det.
+  - Feil Claude gjorde: `git checkout origin/main --` løsnet HEAD i worktreen (ingenting gikk tapt). Antall funn i triageloggen ble først talt til 33, riktig er 25. Datoformatet i `last_updated` ble først skrevet som DD-MM-YYYY. Et `git commit -a` med stier feilet før rettingscommiten.
+  - Claude advarte mot å installere Render-appen på den personlige kontoen, og om at support-PIN-en hos domene.no ikke må med på bilder i repoet.
+- **Commit**: `2f3d3a7` (spec), `a5c5374` og `d8200c5` (kode), `99baa88` (dokumenter), `8c60d50` (retting), `4dd0e2b` (fletting av main), `260a9f8` og `1ba18b9` (PR #45), `49fc1bc`, `5203ed3`, `78f7fa9` og `4fa98c7` (PR #48), `1bd5103` (fletting av main med 6.1), og dokumentasjonscommiten.

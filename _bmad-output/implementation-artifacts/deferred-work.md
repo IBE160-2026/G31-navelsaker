@@ -125,3 +125,6 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-7-1-eksport-av-bestillingsforslag-og-mrp-tabell-til-csv.md`
   summary: Med engelske innstillinger i Excel havner hele CSV-fila i kolonne A. README sier det, men ikke hvordan sensor da åpner fila. Ta med veien «Data → Fra tekst/CSV», semikolon som skilletegn og UTF-8 i README i story 6.3. En `sep=;`-linje først er ikke en løsning, fordi Excel da overser BOM-en og æøå blir feil.
   evidence: Risikopunkt W2 i `bmad-walkthrough` på PR #40.
+## Deferred from: code review of spec-6-2-appen-pa-nett (2026-12-13)
+
+- Docker-bygget og `CMD` i `Dockerfile` prøves bare som tekst i `tests/test_render_yaml.py` og manuelt på Render. AD-11 sier at testene ikke skal trenge Docker, så et bygg i testene er ikke tatt med. Første bygg på Render og nettstegene i testplanen viser at imaget virker. Ta det opp igjen hvis prosjektet får CI.
