@@ -1565,3 +1565,46 @@ Legg til én ny oppføring under **Logg** etter en KI-sesjon som endrer kode, te
   - Triageloggen ble committet med rettingene i `d304ba1`, ikke i dokumentasjonscommiten, og det er ført i specen.
   - En loggcommit fra en annen økt (`902e7af`) havnet på branchen. Thobias: «La den bli».
 - **Commit**: `79270e4` (spec), `6968247` (README og testplan), `d304ba1` (retting), `adedd64` (vedtak 1 endret), `a9e2a4e` (fletting av main med 6.2), `931b9a0` og `69f9e26` (prøven og retting av README), `5f6f5e4` (skjermbilder), `87fa69c` (video), og dokumentasjonscommiten.
+
+## 2026-12-14 — Retrospektiv av epic 6
+
+- **Hvorfor**: Epic 6 var ferdig da PR #47 ble flettet (`0cbdff2`). CLAUDE.md sier at `bmad-retrospective` kjøres når siste story i en epic er flettet, og sesjonslogg 950 hadde det som åpent punkt.
+- **Prompt(er)**: «Kjør bmad-retrospective for epic 6 (stories 6.1, 6.2 og 6.3).» Bestillingen ba om å se særlig på to ting:
+  - 6.3: sandkassen som ikke var sjekket, `npm.cmd`-tipset på feil sted selv om R1 hadde funnet problemet, instrukser som ikke sto på egne ben, videoen som ble foreslått uten å sjekke, og triageloggen i rettingscommiten
+  - 6.2: det vi lærte om Render, dvaletesten og offentlig URL
+
+  Bestillingen sa også at tiltakene skulle føres med skriptet, og at 6.3, epic 6 og retrospektiven skulle settes til `done` i retro-commiten.
+
+  Deretter svarte Thobias:
+  - anbefalingen på tre spørsmål (triageloggen, instruksene og sjekk før vedtak)
+  - «Hva mener du med dette spørsmålet?» om `npm` i testplanen, og så «Ja, rett de tre stegene» etter forklaringen
+  - anbefalingen på tiltaket før innleveringen, på vurderingen og på å sette tiltak 28–31 til `done`
+- **Verktøy/modell**: Claude Code (Opus 5.5) med `bmad-retrospective`, `sprint_status.py` og `git_evidence.py` fra skillen, `gh` for antall commits per PR, og `sesjonslogg`. Ingen underagenter.
+- **Endringer**:
+  - `_bmad-output/implementation-artifacts/epic-6-retro-2026-12-14.md` (ny):
+    - sammendrag og 4 samlede visninger
+    - prøve av testene og nettversjonen
+    - 8 funn om prosessen i 6.3 (P1–P8) og 5 om Render i 6.2 (L1–L5)
+    - oppfølging av tiltak 25–27, tiltak 28–32, vurderingen og vedtakene
+  - `sprint-status.yaml`:
+    - retrospektiven `done` og tiltak 28–32 med skriptet
+    - 6.3 og epic 6 `done` for hånd, fordi skriptet bare setter retrospektiven
+    - tiltak 28–31 `done` med skriptet etter at Thobias bekreftet det
+  - `CLAUDE.md`:
+    - triageloggen og «Rundt diffen» i rettingscommiten (tiltak 28)
+    - regel om instrukser som står på egne ben (tiltak 29)
+    - regel om sjekk før vedtak og forslag (tiltak 30)
+  - `docs/testplan.md`: `npm.cmd` i steg 3, 4 og 7 av «Ren maskin (SM-3)» (tiltak 31).
+- **Verifisering**:
+  - Backend: 1080 tester består, og ruff er ren. Frontend: `npm run test` gir 409 tester i 31 filer.
+  - Nettversjonen fra terminalen: helsesjekken gir 200, `/` og `/mrp/MOT-210` gir `index.html` med `no-cache`, og `/api/finnes-ikke` gir 404.
+  - `git diff --stat 3798931^ 0cbdff2 -- backend/src/rbe/mrp testdata` er tom, så kjernen og fasiten er urørt.
+  - Skriptet ga `ok: true` for alle tre kallene. Port 8000 og 5173 har ingen lytter.
+- **Brukerens styring**:
+  - Thobias valgte anbefalingen på alle seks spørsmålene.
+  - Spørsmålet om `npm` i testplanen var for kort. Thobias spurte hva det betydde, og Claude forklarte det og stilte det på nytt.
+  - P3 (`npm` i steg 3, 4 og 7) var ikke med i bestillingen. Claude fant det ved å lese testplanen og la det fram som spørsmål i stedet for å rette det selv.
+  - Valg Claude tok uten å spørre:
+    - Kodediffen ble ikke gjennomgått på nytt med underagenter, fordi hver story hadde sin egen gjennomgang med tre eller fire linser. Det står i retrospektiven at gjennomgangen ble smalere.
+    - Ordlyden i de tre reglene i CLAUDE.md er Claudes og ble ikke lagt fram før commit.
+- **Commit**: `2f0b20a` (retrospektiven og sprintstatus), `98ad134` (tiltak 28), `74de234` (tiltak 29), `7cf3842` (tiltak 30), `ccbd024` (tiltak 31), og dokumentasjonscommiten.

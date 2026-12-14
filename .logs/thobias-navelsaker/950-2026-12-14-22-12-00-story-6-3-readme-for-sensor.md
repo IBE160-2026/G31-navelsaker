@@ -31,7 +31,7 @@ Fullføre README for sensor (SM-3, NFR-1, NFR-2) og prøve den på en maskin ute
   - Seks bilder i `docs/media/2026-12-14-*.png`, beskåret og komprimert (10–139 KB). Scenario B etter A, lagt inn gjennom API-et på ny database.
   - Demovideo `docs/media/2026-12-14-demo-kjerneflyt.mp4`: 44 sekunder, 1 MB, uten lyd. Thobias ville ha en ny framfor videoen fra 2026-12-10.
   - Lenkesjekken: alle lenker ok.
-- PR #47, https://github.com/IBE160-2026/G31-navelsaker/pull/47:
+- PR #47, https://github.com/IBE160-2026/G31-navelsaker/pull/47, flettet av Thobias 2026-12-14 i `0cbdff2` (merge commit):
   - Walkthrough godkjent. Observasjonen er postet ordrett (issuecomment-7714032753).
   - Rundt diffen: ja, nei, nei.
 - Lukket:

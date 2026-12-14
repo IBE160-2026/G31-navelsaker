@@ -27,8 +27,8 @@ Etter hver økt som endrer kode, tester eller planleggingsdokumenter, legg til e
 - **Fast mønster per story-PR, 4–5 commits** (innført etter retrospektiven av epic 1, der PR-ene hadde 8–14 commits, mest av like loggcommits):
   1. **Spec:** specen, sprintstatus `in-progress` for storyen og `done` for forrige story, hvis den ikke er satt ennå. For eksempel «Legg til spec for story 2.1».
   2. **Kode med tester,** 1–2 commits som viser til FR-nummeret, for eksempel «FR-5: beregn lavnivåkoder».
-  3. **Retting etter gjennomgangen:** alle funn som rettes, i én commit, for eksempel «Rett funn fra gjennomgangen av story 2.1».
-  4. **Dokumentasjon samlet:** AI-logg, sesjonslogg, triageloggen i specen, sprintstatus `review` og eventuelt refleksjonsnotat i én commit, for eksempel «Dokumenter story 2.1 i AI-logg og sesjonslogg».
+  3. **Retting etter gjennomgangen:** alle funn som rettes, i én commit, sammen med triageloggen og «Rundt diffen» i specen, som forklarer rettingene. For eksempel «Rett funn fra gjennomgangen av story 2.1». (Endret som tiltak 28 etter retrospektiven av epic 6, der triageloggen havnet i rettingscommiten både i 6.1 og 6.3, fordi kodegjennomgangen skriver den inn i specen før rettingene.)
+  4. **Dokumentasjon samlet:** AI-logg, sesjonslogg, walkthroughen i specen, sprintstatus `review` og eventuelt refleksjonsnotat i én commit, for eksempel «Dokumenter story 2.1 i AI-logg og sesjonslogg».
 - **All gjennomgang er ferdig før dokumentasjonscommiten,** også Thobias sin egen (innført etter Thobias sin observasjon i PR #13, der gjennomgangen etter dokumentasjonscommiten ga to commits til). Rekkefølgen: kode, kodegjennomgang og retting, så pusher Claude branchen og oppretter PR-en, så går Thobias gjennom den (`bmad-walkthrough`) og skriver observasjonen i PR-en. Rettinger fra Thobias sin gjennomgang kommer i en ny commit etter rettingscommiten, fordi branchen da er pushet (ingen force-push). Dokumentasjonscommiten kommer til slutt, med AI-logg og sesjonslogg for hele storyen, også gjennomgangen.
 - Status `done` etter flettingen blir ikke en egen commit på `main`. Den tas med i spec-commiten til neste story.
 - Ikke slå sammen PR-er med «squash merge». Merge-commit beholder sporet fra spec via kode til retting.
@@ -47,14 +47,21 @@ Innført som tiltak 17 etter retrospektiven av epic 3, og gjort til fast regel e
 - **Åpne valg legges fram som spørsmål med anbefaling.** Et vedtak skrives først når Thobias har svart. En årsak skrives bare når kilden viser den.
 - **Et funn som endrer et vedtak, gir et nytt spørsmål.** Claude løser det ikke selv «etter vedtaket» og sier fra etterpå.
 - **Avviker det som er levert fra planen, rettes det som er levert, eller Thobias spørres.** Spec, testplan eller annen dokumentasjon skrives ikke om etter resultatet i stillhet. Eksempelet som ga regelen: skjermbildet i 5.3 viste noe annet enn testplanen sa, og testplanen ble rettet etter bildet.
+- **Sjekk før vedtak og forslag** (tiltak 30, etter retrospektiven av epic 6). Bygger et vedtak på et verktøy, en Windows-funksjon, en tilgang eller en godkjenning fra andre, sjekkes det med en kommando eller et spørsmål før specen godkjennes, og svaret står i specen. Før Claude foreslår å lage noe (video, bilde, dokument, tiltak), sjekkes repoet for om det finnes. Eksemplene som ga regelen: i 6.3 bygget vedtak 1 på Windows-sandkassen, som PC-en ikke hadde og ikke kunne få uten administratortilgang. Claude foreslo også en ny video uten å se at `docs/media/` hadde videoer fra før.
 
 ## Testing i nettleseren
 
-Innført som tiltak 18 (epic 3) og 22 (epic 4), og gjort til fast regel etter retrospektiven av epic 5. Regelen om fletting er tiltak 27 (epic 7).
+Innført som tiltak 18 (epic 3) og 22 (epic 4), og gjort til fast regel etter retrospektiven av epic 5. Regelen om fletting er tiltak 27 (epic 7), og regelen om instrukser er tiltak 29 (epic 6).
 
 - **Før Thobias skal gjøre stegene i nettleseren,** starter Claude backend og frontend selv, med ny databasefil når testplanen sier det. Stegene står i chatten, med side og plassering på siden for hvert steg.
 - **Etterpå stoppes hele prosesstreet:** stopp oppgavene og se etter lyttere på port 8000 og 5173. Står en prosess igjen, som Vite ofte gjør etter `npm run dev`, stoppes den. Sesjonsloggen sier at portene er ledige.
 - **Nettlesertesten gjelder koden etter siste fletting.** Flettes `main` inn i story-branchen etter testen, og flettingen endrer filer i `frontend/`, tas de berørte stegene på nytt før Thobias godkjenner. Specen sier hvilke steg som ble tatt på nytt, eller hvorfor ingen var berørt.
+- **Instruksene til Thobias står på egne ben,** i nettleseren og ellers (tiltak 29, etter prøven på ren maskin i 6.3):
+  - Ett steg og ett spørsmål per melding, med én handling per linje.
+  - Sitter Thobias ved en annen maskin, står kommandoene i repoet (for eksempel testplanen), så han kan åpne dem der. Han skal ikke måtte kopiere fra chatten.
+  - Taster og spesialtegn forklares, for eksempel hvor «|» står på et norsk tastatur, og hvordan et skjermbilde tas.
+  - Ingen handling som rammer mer enn steget. Si hvilket vindu som lukkes, ikke «lukk alle vinduene».
+  - Claude gjør ingenting som bygger på steget (skjermbilde, sjekk, neste steg) før Thobias har sagt at det er gjort.
 
 ## Gjennomgang rundt diffen
 
