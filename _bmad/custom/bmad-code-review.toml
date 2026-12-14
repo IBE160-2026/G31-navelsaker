@@ -1,6 +1,8 @@
 # Prosjektets overstyring av bmad-code-review (tiltak 24 fra retrospektiven av epic 5, P1).
 # Faktaene legges til standardverdiene i skillen. Endre dem her, ikke i .claude/skills/.
 # Spørsmålene står i rundt-diffen.md, som deles med bmad-walkthrough.
+# Faktaene under viser til filnavnet på stegene i skillen (step-03-triage.md i .claude/skills/bmad-code-review/steps/).
+# Sjekk at filene fortsatt heter det etter en oppdatering av BMAD (I-110, sjekket i story 6.1).
 
 [workflow]
 
