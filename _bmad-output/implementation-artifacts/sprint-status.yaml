@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-24-2026 15:36
-last_updated: 12-14-2026 22:12
+last_updated: 12-14-2026 22:24
 project: Red Ball Express
 project_key: NOKEY
 tracking_system: file-system
@@ -75,11 +75,11 @@ development_status:
   5-3-markering-av-endrede-celler-i-mrp-tabellen: done
   epic-5-retrospective: done
 
-  epic-6: in-progress
+  epic-6: done
   6-1-gjennomføre-testplanen-og-sjekke-sporbarheten: done
   6-2-appen-på-nett: done
-  6-3-readme-for-sensor-prøvd-på-ren-maskin: review
-  epic-6-retrospective: optional
+  6-3-readme-for-sensor-prøvd-på-ren-maskin: done
+  epic-6-retrospective: done
 
   epic-7: done
   7-1-eksport-av-bestillingsforslag-og-mrp-tabell-til-csv: done
@@ -284,3 +284,44 @@ action_items:
     owner: "Claude"
     status: done
     ref: "_bmad-output/implementation-artifacts/epic-7-retro-2026-12-11.md"
+  - id: "epic-6-retro-item-28-triagelogg-med-rettingene"
+    epic: 6
+    action: "Triageloggen og «Rundt diffen» committes med rettingene etter kodegjennomgangen,
+      og walkthroughen og resten av dokumentasjonen i dokumentasjonscommiten. Endres
+      i CLAUDE.md under «Commits» (P6)"
+    owner: "Claude"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-6-retro-2026-12-14.md"
+  - id: "epic-6-retro-item-29-instrukser-pa-egne-ben"
+    epic: 6
+    action: "Instrukser til Thobias står på egne ben: ett spørsmål per melding, kommandoene
+      i repoet ved en annen maskin, taster og spesialtegn forklart, ingen handling
+      som rammer mer enn steget, og ingenting før Thobias har sagt at steget er gjort.
+      Føres i CLAUDE.md under «Testing i nettleseren» (P4)"
+    owner: "Claude"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-6-retro-2026-12-14.md"
+  - id: "epic-6-retro-item-30-sjekk-for-vedtak-og-forslag"
+    epic: 6
+    action: "Et vedtak som bygger på et verktøy, en Windows-funksjon, en tilgang eller
+      en godkjenning fra andre, sjekkes først, og svaret står i specen. Før Claude
+      foreslår å lage noe, sjekkes repoet for om det finnes. Føres i CLAUDE.md under
+      «Vedtak og avvik» (P1, P5, L1)"
+    owner: "Claude"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-6-retro-2026-12-14.md"
+  - id: "epic-6-retro-item-31-npm-cmd-i-testplanen"
+    epic: 6
+    action: "Steg 3, 4 og 7 i «Ren maskin (SM-3)» i testplanen sier npm.cmd, som README,
+      med tid, resultat og hindring uendret (P3)"
+    owner: "Claude"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-6-retro-2026-12-14.md"
+  - id: "epic-6-retro-item-32-utrulling-og-omstart-for-innlevering"
+    epic: 6
+    action: "Før innleveringen: Manual Deploy av siste main og omstart av tjenesten
+      på Render (Thobias), og sjekk av helse, innlogging og at frontend på nett er
+      samme bygg som main (Claude) (L1, L3)"
+    owner: "Thobias og Claude"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-6-retro-2026-12-14.md"
