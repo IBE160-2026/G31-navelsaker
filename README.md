@@ -30,6 +30,7 @@ Appen kan prøves på nett uten installasjon, eller kjøres lokalt med testene.
 Bestillingsforslag og MRP-tabell viser scenario B kjørt etter scenario A, så endringene er markert.
 
 Video:
+- [Demo av kjerneflyten (UJ-1): logg inn, flytt byggenr. 2 til uke 14, kjør MRP og se hva som endret seg](docs/media/2026-12-14-demo-kjerneflyt.mp4) (44 sekunder)
 - [Innlogging, startside og meny](docs/media/2026-11-26-innlogging-og-meny.mp4)
 - [UJ-1: framskynd byggenr. 2 og se hva som endret seg](docs/media/2026-12-10-uj1-framskynd-byggenr2.mp4)
 - [UJ-2: sensor prøver appen](docs/media/2026-12-10-uj2-sensor.mp4)
