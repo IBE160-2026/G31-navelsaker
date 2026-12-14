@@ -16,18 +16,18 @@ context:
 
 **Problem:** README mangler skjermbilder av appen slik den er nå, testede versjoner, mappestruktur, avgrensningen av v1 og veien for engelsk Excel, og den er aldri prøvd på en maskin uten prosjektet (SM-3, NFR-1, NFR-2).
 
-**Approach:** Fyll hullene i README, prøv den i Windows Sandbox fra kloning til innlogging og grønne tester med tid per del, rett README der Thobias står fast, og legg inn seks nye skjermbilder.
+**Approach:** Fyll hullene i README, prøv den på en annen Windows-PC fra kloning til innlogging og grønne tester med tid per del, rett README der Thobias står fast, og legg inn seks nye skjermbilder.
 
 ## Boundaries & Constraints
 
 **Always:**
 - **Krav:** SM-3, NFR-1, NFR-2, FR-19 (Excel).
 - **Vedtak 1–4 (Thobias, 2026-12-14):**
-  1. Ren maskin er **Windows Sandbox** på Thobias sin PC. Kan den ikke slås på, blir det et nytt spørsmål.
+  1. Ren maskin er **en annen Windows-PC** uten prosjektet, der Thobias installerer Git, uv og Node selv (endret 2026-12-14, se Spec Change Log).
   2. Git, uv og Node 26 LTS installeres før klokka starter. Klokka går fra `git clone` til `npm run test` er grønn, med tid per del: klonet, backend oppe, `npm install` ferdig, innlogget, pytest grønn, `npm run test` grønn. Ruff, biome og bygget er ikke med i de 15 minuttene. Thobias tar tiden og sier fra ved hver del. AC 2 i `epics.md` får Git i forutsetningene.
   3. Seks skjermbilder fra `localhost` i Edge i full skjerm: innlogging, startside, MPS og lager, BOM-tre, Bestillingsforslag og meldinger, MRP-tabell (PLT-900). Forslag og MRP-tabell viser scenario B kjørt etter A. De gamle bildene i `docs/media/` beholdes.
   4. Prøven kloner story-branchen (`git clone -b story/6-3-readme-for-sensor …`) etter push, så den nye README prøves. Claude spør før push.
-- **Rekkefølge:** README → kodegjennomgang og retting → push (spør) og PR → prøven i Sandbox, ett steg om gangen, med rettinger i README og ny prøve av berørte steg → skjermbilder → walkthrough → dokumentasjonscommit → Thobias fletter → forslag om retrospektiven for epic 6.
+- **Rekkefølge:** README → kodegjennomgang og retting → push (spør) og PR → prøven på den andre PC-en etter testplanen, med rettinger i README og ny prøve av berørte steg → skjermbilder → walkthrough → dokumentasjonscommit → Thobias fletter → forslag om retrospektiven for epic 6.
 - Hindringer rettes i README. Testplanen skrives ikke om etter resultatet.
 
 **Never:**
@@ -39,8 +39,8 @@ context:
 
 | Scenario | Input / State | Expected Output / Behavior | Error Handling |
 |----------|--------------|---------------------------|----------------|
-| Ren maskin | Sandbox med bare Git, uv og Node 26 LTS, README fulgt ordrett | Innlogget som demo/demo og grønn pytest og `npm run test` på under 15 minutter | Hindring: rettes i README, berørte steg prøves på nytt, og både første og ny prøve føres |
-| Os error 5 | Sandbox uten sperren på Thobias sin PC | Kommandoene i README virker uten tiltakene under «Feilsøking» | Gir de feil, føres det som hindring |
+| Ren maskin | Annen Windows-PC med bare Git, uv og Node 26 LTS, README fulgt ordrett | Innlogget som demo/demo og grønn pytest og `npm run test` på under 15 minutter | Hindring: rettes i README, berørte steg prøves på nytt, og både første og ny prøve føres |
+| Os error 5 | Annen PC, uten sperren på Thobias sin PC | Kommandoene i README virker uten tiltakene under «Feilsøking» | Gir de feil, føres det som hindring |
 | Engelsk Excel | CSV fra «Last ned som CSV», Excel med engelske innstillinger | README gir menynavnene på engelsk, med de norske i parentes: «Data → From Text/CSV» («Fra tekst/CSV»), File Origin «65001: Unicode (UTF-8)», Delimiter «Semicolon», «Load». Resultat: én verdi per kolonne og riktig æøå | – |
 
 </frozen-after-approval>
@@ -59,14 +59,18 @@ context:
 **Execution:**
 - [x] `README.md` -- appbeskrivelse i stedet for «Status», seksjon «Skjermbilder» (seks bilder, lenke til videoene, også `2026-12-10-uj2-sensor.mp4`), testede versjoner (uv 0.12.15, Node 26.7.0, Git 2.55) og at pakkene er låst i `uv.lock` og `package-lock.json`, «Åpne CSV i Excel med engelske innstillinger» etter matrisen, «Mappestruktur», «Avgrensning av v1» med lenke til PRD §7.2 og kjente begrensninger, og refleksjonsnotatene i dokumentlista -- SM-3, NFR-1, FR-19.
 - [x] `epics.md` -- vedtak 2 i AC 2.
-- [x] `docs/testplan.md` -- «Ren maskin (SM-3)»: forberedelse (Sandbox, installasjon av Git, uv og Node), stegene etter delene i vedtak 2 med side og plassering, kolonne for tid, og en rad for hindringer og hva som ble rettet -- SM-3.
-- [ ] Prøven etter vedtak 1, 2 og 4. Ett steg per melding. Tid, hindringer og commit føres i testplanen.
+- [x] `docs/testplan.md` -- «Ren maskin (SM-3)»: forberedelse (installasjon av Git, uv og Node), stegene etter delene i vedtak 2 med side og plassering, kolonne for tid, og en rad for hindringer og hva som ble rettet -- SM-3.
+- [ ] Prøven etter vedtak 1, 2 og 4. Tid, hindringer og commit føres i testplanen.
 - [ ] Media -- seks bilder `docs/media/<dato>-<side>.png` fra Thobias, beskåret, uten cursor og komprimert. Påminnelse om `docs/media/<dato>-demo-kjerneflyt.mp4` (under 2 minutter, under 10 MB, ellers lenket).
 - [ ] `docs/sporbarhet.md` -- NFR-1 og SM-3 viser til seksjonen i testplanen. `issues.md`: I-113, I-115 og I-118 lukkes. `deferred-work.md`: W2 «Løst i 6.3».
 
 **Acceptance Criteria:**
 - Gitt README, når hvert punkt i AC 1 i `epics.md` sjekkes, så har det en seksjon eller en lenke.
 - Gitt testplanen etter prøven, så har seksjonen «Ren maskin (SM-3)» tid per del, total tid under 15 minutter, dato, commit og hindringer med retting.
+
+## Spec Change Log
+
+- **2026-12-14, vedtak 1 endret (Thobias):** Windows-sandkasse er ikke installert på Thobias sin PC (Windows 11 Business, styrt med Intune og SCCM), og den kan ikke slås på uten administratortilgang. En ny Windows-bruker krever også administratortilgang. Valgene var en ny klone med tomme cacher på samme PC (Claudes anbefaling), Mac-en hans eller å be IT om Sandbox. Thobias valgte en annen Windows-PC samme kveld. Forberedelsen i testplanen er skrevet om (F1–F5), og stegene er skrevet så de kan følges uten chatten.
 
 ## Review Triage Log
 
@@ -106,5 +110,5 @@ context:
 - `uv run python -m pytest` og `npm run test` -- uendret, siden koden ikke endres
 
 **Manual checks:**
-- Prøven i Windows Sandbox (Thobias).
+- Prøven på den andre Windows-PC-en (Thobias).
 - README på GitHub etter push: bildene vises, og ankerlenkene virker.
