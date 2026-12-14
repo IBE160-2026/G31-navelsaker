@@ -398,4 +398,4 @@ Står ingenting i tabellen etter prøven, skrives «(ingen)» i første rad.
 
 | Hindring | Steg | Rettet i README | Prøvd på nytt |
 | --- | --- | --- | --- |
-| 1. `npm install` i PowerShell stoppet med «running scripts is disabled on this system». Windows 11 Home har kjørepolicyen `Restricted` som standard. README hadde tipset først etter `npm run dev`, mens feilen kom ved `npm install`. | 3, også 4 og 7 | Ja: linje rett over npm-kommandoene i «Oppstart» om å skrive `npm.cmd` i PowerShell på Windows, og samme merknad i «Tester og kvalitetssjekk». | |
+| 1. `npm install` i PowerShell stoppet med «running scripts is disabled on this system». Windows 11 Home har kjørepolicyen `Restricted` som standard. README hadde tipset først etter `npm run dev`, mens feilen kom ved `npm install`. | 3, også 4 og 7 | Ja: linje rett over npm-kommandoene i «Oppstart» om å skrive `npm.cmd` i PowerShell på Windows, og samme merknad i «Tester og kvalitetssjekk». | Ja, 2026-12-14 etter `git pull` (`931b9a0`), med bare README: `npm.cmd install` virket. `npm.cmd run dev` ble først glemt (Thobias: «Jeg gjorde nok bare feil»), deretter `Local: http://localhost:5173/` og innlogging OK. |
