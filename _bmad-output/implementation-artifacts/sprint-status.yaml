@@ -76,7 +76,7 @@ development_status:
   epic-5-retrospective: done
 
   epic-6: in-progress
-  6-1-gjennomføre-testplanen-og-sjekke-sporbarheten: in-progress
+  6-1-gjennomføre-testplanen-og-sjekke-sporbarheten: review
   6-2-appen-på-nett: in-progress
   6-3-readme-for-sensor-prøvd-på-ren-maskin: backlog
   epic-6-retrospective: optional

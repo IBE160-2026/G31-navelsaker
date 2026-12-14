@@ -230,4 +230,26 @@ KI-en fungerer best når den sjekker hvordan ting faktisk står før den handler
 
 Når flere ting skjer parallelt, endrer virkeligheten seg fort, så jeg må sjekke hvordan ting faktisk står før jeg ber om arbeid. Jeg ser at det lønner seg å stoppe og spørre når noe ikke stemmer, i stedet for å gjøre det samme arbeidet en gang til. Regler og godkjenninger virker bare hvis jeg sjekker at de gjelder det som faktisk blir levert.
 
+## 2026-12-11 — Story 6.1: gjennomføring av testplanen, økt (a) ([sesjonslogg](../.logs/thobias-navelsaker/953-2026-12-11-16-17-00-story-6-1-testplan-og-sporbarhet.md))
+
+Lange instruksjoner med mange steg var vanskelige å følge, og det ble mye lettere da jeg ba KI-en om ett steg om gangen, så korte instruksjoner må jeg be om tidlig. Det var også nyttig at KI-en sjekket loggen før den førte et steg som OK, fordi «ok» fra meg noen ganger betydde at jeg skulle gjøre det, ikke at jeg hadde gjort det. I stedet for å teste alt på nytt lønte det seg å se på hva som faktisk var endret siden sist, men selv når KI-en satte opp testdataene, gjorde den feil, og det var fasiten som avslørte det.
+
+*(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*
+
+## 2026-12-13 — Story 6.1: gjennomføring av testplanen, økt (b) ([sesjonslogg](../.logs/thobias-navelsaker/953-2026-12-11-16-17-00-story-6-1-testplan-og-sporbarhet.md))
+
+Jeg merket at det var verdt tiden å ta ett steg om gangen, fordi det gjorde at jeg ikke falt av og at feil ble fanget opp underveis. Jeg lærte at korte svar som «ok» kan skjule ting, og at det er nyttig at noen sjekker det faktiske resultatet i stedet for bare å stole på det jeg sier. Samtidig så jeg at den som kontrollerer meg også kan ta feil, så jeg må stille spørsmål når en instruks ikke gir mening, i stedet for å bare følge den.
+
+*(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*
+
+## 2026-12-13 — Story 6.1: gjennomføring av testplanen, økt (c) ([sesjonslogg](../.logs/thobias-navelsaker/953-2026-12-11-16-17-00-story-6-1-testplan-og-sporbarhet.md))
+
+Jeg lærte at det jeg tror jeg har gjort, ikke alltid stemmer med det som faktisk skjedde, og at et ekstra trykk eller en ny innlasting kan ødelegge et steg uten at jeg merker det. Jeg så også at en gammel godkjenning ikke beviser at forventningen var riktig, og at instrukser kan være feil, så det lønner seg å stille spørsmål ved både planen og instruksene. Samtidig merket jeg at grundig kontroll har en pris, og at jeg må finne en balanse mellom hvor sikkert og hvor tungvint arbeidet skal være.
+
+*(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*
+
+## 2026-12-14 — Story 6.1: tiltak 25, sporbarhet, opprydding og fletting av main ([sesjonslogg](../.logs/thobias-navelsaker/953-2026-12-11-16-17-00-story-6-1-testplan-og-sporbarhet.md))
+
+Jeg lærte at en feil som bare dukker opp av og til, ikke er tilfeldig støy, og at den kan finnes hvis jeg tar meg tid til å gjenta og lagre resultatene. Jeg så også at planer og bestillinger kan bli utdatert når forutsetningene endrer seg, så det er bedre å stoppe og avklare enn å følge dem blindt. Til slutt merket jeg at det ikke er nok å anta at en instruks er fulgt, og at det lønner seg å sjekke selve resultatet, også det som ligger utenfor det jeg egentlig skulle se på.
+
 *(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*

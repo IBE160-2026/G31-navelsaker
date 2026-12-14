@@ -1453,3 +1453,48 @@ Legg til én ny oppføring under **Logg** etter en KI-sesjon som endrer kode, te
     - Tiltak 27 ble satt til `done` med en gang, fordi regelen kom inn i CLAUDE.md i samme branch.
     - Ordlyden i regelen er Claudes og ble ikke lagt fram før commit.
 - **Commit**: `c9af7c5` (T1), `e1adade` (tillegget og tiltak 27), `81cd093` (regelen i CLAUDE.md), og dokumentasjonscommiten.
+
+## 2026-12-11 — Story 6.1: gjennomføre testplanen og sjekke sporbarheten (SM-1, SM-2, SM-4, NFR-6, NFR-7)
+
+- **Hvorfor**: Sensor skal kunne etterprøve testene og spore hvert krav til kode og test. Testplanen var ført bit for bit, sporbarhetstabellen i `epics.md` var utdatert, og R5 og R8 (epic 5) og tiltak 25 og 26 (epic 7) sto åpne.
+- **Prompt(er)**: Lag spec for 6.1 med vedtak 1–10 → kode (R5, R8, tiltak 26) → kodegjennomgang og retting → gjennomfør testplanen i tre økter med stegene i chatten → tiltak 25, sporbarhet og opprydding → «Automatiske tester» på siste commit → push og PR → walkthrough → dokumentasjon.
+- **Verktøy/modell**: Claude Code (Opus 5.5), `bmad-spec`, `bmad-code-review` med tre linser i underagenter, `bmad-walkthrough`, `sprint_status.py` fra `bmad-retrospective`, Pillow for skjermbildet, `sesjonslogg`. Claude startet og stoppet backend og frontend og endret databasen med SQL for scenario C og D.
+- **Endringer**:
+  - `4869173` (FR-15): én rute `mrp/:vare?` og ny `App.test.tsx`.
+  - `1dc34d7` (FR-17, FR-19): `"test": "tsc -b && vitest run"`, typevakten `assertRunChanges`, TZ låst i `vite.config.ts`, CSV-testhullene R1–R6.
+  - `10ba59c` (SM-2, NFR-6): testplanen med «Automatiske tester», steg 11 i «Endrede celler» og «Tastatur og farger».
+  - `fecd289`: retting av 12 funn fra kodegjennomgangen. Triageloggen i specen kom med i denne commiten, ikke i dokumentasjonscommiten som mønsteret sier.
+  - `57dbd15`: resultatene fra økt (a) og endringen av vedtak 2.
+  - `07ec12a`: resultatene fra økt (b).
+  - `ed11941`: resultatene fra økt (c), og «Forventet» i steg 8 under Tiltak 19 rettet fra «Siste kjøring: nå» til «i dag kl. HH:MM».
+  - `694e4f6` (tiltak 25): `docs/media/2026-12-14-endrede-celler.png` med boksen på, teksten tilbake til steg 4 i «Endrede celler», og det gamle bildet slettet.
+  - `bbe6684` (SM-4, NFR-7): `docs/sporbarhet.md`, lenke fra `epics.md` (tabellen erstattet) og README.
+  - `8d5d9d3`, `f174497`, `249dc78`: kommentar om I-110 i begge `.toml`-filene, `deferred-work.md` ryddet, og tiltak 25 og 26 satt til `done` med skriptet.
+  - `447531b` (FR-18): fire fokussjekker i `BomPage.test.tsx` venter på effekten i `EditPanel.tsx` (I-99). Bare testene er endret.
+  - `ef44281`: «Automatiske tester» på `447531b`.
+  - `68c9812`: `main` med 6.2 flettet inn (vedtak 10). Konfliktene i `docs/testplan.md` og `sprint-status.yaml` er løst ved å beholde begge sidene.
+  - `02e10f6`, `f28741d`: 6.2 i sporbarheten (NFR-8, FR-1, FR-2, NFR-2), og «Automatiske tester» på nytt etter flettingen.
+- **Verifisering**:
+  - Etter rettingen av kodegjennomgangen: frontend 409 tester i 31 filer, også med `TZ=UTC`. Biome og bygget er uten feil. Backend 1037 passed, ruff uten feil.
+  - Etter flettingen av `main` (`02e10f6`): backend 1080 passed, 0 skipped, og ruff uten feil. Frontend 409 tester, også med `TZ=UTC`, og Biome og bygget uten feil.
+  - Ustabile tester: på `249dc78` feilet én av 14 frontendkjøringer. 30 kjøringer med lagrede utdata viste 4 feil i to tester i `BomPage.test.tsx`. Etter `447531b` besto 30 av 30.
+  - Sporbarheten: et skript sjekket at alle 55 stiene finnes, at hver seksjon finnes i testplanen, og at FR-1–FR-19 har en rad.
+  - Økt (a) i nettleseren på `fecd289`: Bestillingsforslag 1–11, Meldinger 1–7, MRP-tabell 1–12 og Endrede celler 9–12 er OK. Før et steg ble ført, sjekket Claude backend-loggen for kallene og databasen for tilstanden.
+  - Økt (b) på `fecd289`: UJ-1, MPS og lager, Tilbakestill til testdata, BOM-tre og Redigeringspanel, alle 45 stegene OK.
+  - Økt (c) på `fecd289`: Ikke-kjørte endringer 1–9, Tiltak 19, Innlogging, Startside og meny og Tastatur og farger, alle 41 stegene OK. Claude startet backend uten `backend/.env` for Innlogging steg 5, og målte at en kjøring tar om lag 0,25 s for å forklare to kjøringer etter flere trykk i Tiltak 19 steg 8.
+- **Brukerens styring**:
+  - R5 var ikke en feil, fordi testene består også med to ruter. Thobias valgte likevel å beholde én rute og testene.
+  - Thobias spurte om alle stegene var nødvendige, fordi mye testes flere ganger. Claude målte endringene i appkoden siden hver testdato og la fram tre valg med anbefaling. Thobias valgte «etter alder», og vedtak 2 ble endret i Spec Change Log.
+  - Thobias sa at instruksene var dårlige da han falt av i en blokk med tette steg. Claude gikk over til ett steg per melding, med én handling per linje.
+  - Claude førte ikke «ok» og «det funker» som OK når backend-loggen viste at stegene ikke var gjort (backend aldri stoppet, GIR-220 aldri endret, ingen kall etter omstart). Spurte i stedet.
+  - Feil fra Claude: da tilstanden for scenario E ble laget på nytt via API-et, satte Claude mengden for SEK-110 til 6 i stedet for 4. Det ga feil antall uthevede celler. Claude fant det ved å sammenligne med `mrp-run-changes-examples.json`, rettet det og sa fra før steget ble prøvd på nytt.
+  - Økt (b): Claude hoppet over skjermleseren i MPS og lager steg 6 med feil begrunnelse og rettet seg selv. I Redigeringspanel steg 9 ba instruksen om å lagre en verdi som allerede var lagret, som ikke gir noe kall (tiltak 19b). Backend-loggen avslørte det.
+  - Økt (c): «Siste kjøring: nå» i Tiltak 19 steg 8 var feil i testplanen fra `d51ca8f`, fordi `formatRunTime` aldri har gitt «nå». Claude rettet ikke planen selv, men la fram valget, og Thobias valgte å rette «Forventet» og føre steget som OK.
+  - Økt (c): Thobias ville ikke skrive ned det skjermleseren leste i Tastatur og farger steg 12. Claude foreslo å kopiere med Caps Lock+Ctrl+X, men ba om pil ned, mens merkelappene står foran lenken i kortet. Etter to forsøk satte Thobias steget som godkjent. Resultatet sier hva som ble kopiert, og at linja med «Forverret» ikke ble det.
+  - Økt (c): Thobias godtok at Tastatur og farger steg 9 føres som OK med merknad, selv om to kjøringer ble slått sammen.
+  - 2026-12-14: skjermleseren hadde lest «Visual Studio Code vindu». Claude spurte før noe annet om øktene var kjørt i nettleseren i VS Code. Thobias svarte Edge, så resultatene gjelder.
+  - Tiltak 25: det første skjermbildet var et utsnitt uten menyen. Claude brukte det ikke, men viste avviket fra «hele siden» i testplanen og spurte. Thobias tok et nytt bilde (P3 fra retroen av epic 5 var nettopp at bildet ikke stemte med planen).
+  - Én av 14 frontendkjøringer feilet, og testen var ukjent. Claude la fram to valg med anbefaling: 30 nye kjøringer for å finne testen, eller føre avviket. Thobias valgte 30 kjøringer, som fant årsaken.
+  - Bestillingen sa «ikke flett main», men vedtak 10 sier at `main` flettes inn når 6.2 er flettet først, og det var det. Claude flettet ikke, men viste konfliktene fra `git merge-tree` og spurte. Thobias valgte å flette.
+  - Walkthroughen: Claude pekte på at akseptansekriteriet for 6.1 i `epics.md` fortsatt sier at tabellen står «sist i dette dokumentet». Thobias valgte å la kriteriet stå, fordi lenken holder.
+- **Commit**: `3798931`, `4869173`, `1dc34d7`, `10ba59c`, `fecd289`, `57dbd15`, `07ec12a`, `ed11941`, `694e4f6`, `bbe6684`, `8d5d9d3`, `f174497`, `249dc78`, `447531b`, `ef44281`, `68c9812`, `02e10f6`, `f28741d`, pluss dokumentasjonscommiten som inneholder denne oppføringen. PR #46.
