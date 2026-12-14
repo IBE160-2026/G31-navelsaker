@@ -74,7 +74,7 @@ Dette dokumentet bryter kravene i PRD-en, arkitekturen og UX-spinene ned i epics
 - **AD-8** Signert sesjonscookie (`SessionMiddleware`, httpOnly, SameSite=Lax), `pwdlib` argon2, `require_user` på alle `/api`-ruter unntatt `POST /api/auth/login` og `GET /api/health`. En test går gjennom `app.routes`.
 - **AD-9** Konfigurasjon med `pydantic-settings` og prefikset `RBE_`. `backend/.env.example` lister variablene. Mangler sesjonsnøkkel, lages en tilfeldig med advarsel. Ingen annen kode leser `os.environ`.
 - **AD-10** `uv run python -m pytest` i `backend/` kjører alle backendtester. Fasittestene er parametrisert over scenario × vare × felt, og test-id-en oppgir scenario og FR. Integrasjonstester bruker `TestClient` og en midlertidig SQLite-fil.
-- **AD-11** Forutsetninger: uv og Node 26 LTS. Backend med `uv run python -m fastapi dev src/rbe/main.py`, frontend med `npm run dev`, og Vite-proxy for `/api`. Ingen Docker. Kommandoene bruker `python -m`-formen fordi den virker også der Windows sperrer konsollskriptene uv lager (os error 5), presisert i story 1.7 og i retrospektiven av epic 1.
+- **AD-11** Forutsetninger: Git, uv og Node 26 LTS (Git lagt til i story 6.3). Backend med `uv run python -m fastapi dev src/rbe/main.py`, frontend med `npm run dev`, og Vite-proxy for `/api`. Ingen Docker. Kommandoene bruker `python -m`-formen fordi den virker også der Windows sperrer konsollskriptene uv lager (os error 5), presisert i story 1.7 og i retrospektiven av epic 1.
 - **AD-12** Én webtjeneste på Render (gratisplan) fra `Dockerfile` og `render.yaml`, utrullet fra `main`. FastAPI serverer `frontend/dist` utenfor `/api/` med `index.html` som reserve. SQLite tømmes ved omstart. `RBE_HTTPS_ONLY=true` på nett. Demo/demo også på nett.
 - **Konvensjoner:** engelske navn i kode etter fasitens feltnavn, norsk UI-tekst. Meldingsteksten lages i frontend. REST under `/api` med ressurser i flertall og bindestrek. `created_at` i UTC, vist i lokal tid. `logging`, ikke `print`. Ruff og Biome.
 - **Stack:** versjonene i arkitekturens Stack-tabell (Python 3.14, FastAPI 0.165.0, SQLAlchemy 2.1.9, React 19.3.1, Vite 8.3.8, React Router 8.5.2, Biome 2.6.8, @fontsource/manrope 5.3.0 osv.).
@@ -956,7 +956,7 @@ slik at jeg kan vurdere appen selv om jeg ikke kjenner prosjektet.
 **Når** sensor leser den
 **Så** beskriver den appen med skjermbilder, forutsetninger og versjoner, oppstart, demobrukeren, nettversjonen (6.2), tester, testplanen, sporbarheten, AI-loggen, mappestrukturen, avgrensningen av v1 og bildekrediteringen
 
-**Gitt** en maskin eller Windows-bruker uten prosjektet installert, med bare uv og Node 26 LTS
+**Gitt** en maskin eller Windows-bruker uten prosjektet installert, med bare Git, uv og Node 26 LTS (Git lagt til 2026-12-14, vedtak 2 i specen for 6.3: uten Git kan repoet ikke klones)
 **Når** en person følger README fra kloning til innlogging og grønne tester
 **Så** tar det under 15 minutter, og tid og eventuelle hindringer er ført i testplanen (SM-3)
 **Og** hindringer er rettet i README

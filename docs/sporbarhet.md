@@ -36,7 +36,7 @@ FR-2, FR-10 og FR-11 har ingen egen seksjon i testplanen. De er beregnings- og o
 
 | NFR | Story | Automatiske tester | Testplan og annet |
 | --- | --- | --- | --- |
-| NFR-1 Kjørbar lokalt | 1.1, 1.7, 6.3 | `backend/tests/test_config.py`, `backend/tests/api/test_health.py` | Oppstart i [README](../README.md). Prøven på en ren maskin hører til story 6.3. |
+| NFR-1 Kjørbar lokalt | 1.1, 1.7, 6.3 | `backend/tests/test_config.py`, `backend/tests/api/test_health.py` | Oppstart i [README](../README.md). Ren maskin (SM-3) i testplanen. |
 | NFR-2 Ingen hemmeligheter i repoet | 1.1, 1.7, 6.2 | `backend/tests/test_config.py`, `backend/tests/test_render_yaml.py` (ingen `.env` eller database i imaget) | [`backend/.env.example`](../backend/.env.example) uten ekte verdier. Demopassordet står i README. |
 | NFR-3 Testbar beregningskjerne | 1.2, 2.5 | `backend/tests/mrp/test_core_is_pure.py`, `backend/tests/mrp/test_fixture_scenarios.py`, `backend/tests/mrp/test_scale.py` | Automatiske tester |
 | NFR-4 Respons | 3.1 | Ingen test med tidskrav. | Kjøringen tar om lag 0,25 s lokalt (målt i økt (c) av testplanen i 6.1). |
@@ -51,7 +51,7 @@ FR-2, FR-10 og FR-11 har ingen egen seksjon i testplanen. De er beregnings- og o
 | --- | --- | --- |
 | SM-1 Riktig beregning | 2.2–2.4, 6.1 | `backend/tests/mrp/test_fixture_scenarios.py` mot `testdata/testfartoy-v1/expected.json`, og `backend/tests/test_no_skip.py`, som feiler hvis en test hoppes over. Resultatet står i testplanen under «Automatiske tester». |
 | SM-2 Synlig forplantning | 3.2 (planen), 6.1 (gjennomført) | [`docs/testplan.md`](testplan.md): scenario A, B, C og E, UJ-1 og UJ-2, med dato og commit for hvert steg. |
-| SM-3 Kjørbar for sensor | 1.7, 6.3 | README. Prøven på en ren maskin hører til story 6.3. |
+| SM-3 Kjørbar for sensor | 1.7, 6.3 | README. Prøven på en annen Windows-PC uten prosjektet (2026-12-14, 14:30) står i «Ren maskin (SM-3)» i testplanen. |
 | SM-4 Sporbarhet | 6.1 | Dette dokumentet. |
 | SM-C2 Tilpasning til fasiten | 2.3, 2.5, 4.5 | Scenario D i `backend/tests/mrp/test_fixture_scenarios.py`, `backend/tests/mrp/test_scale.py`, `backend/tests/mrp/test_properties.py` og «Redigeringspanel» (scenario E og SM-C2). |
 

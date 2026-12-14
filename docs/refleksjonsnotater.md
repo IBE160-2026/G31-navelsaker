@@ -259,3 +259,9 @@ Jeg lærte at en feil som bare dukker opp av og til, ikke er tilfeldig støy, og
 Jeg lærte at det som virker lokalt og i testene, ikke alltid virker på samme måte på nett, og at noen feil bare oppdages når jeg prøver ting i den virkelige tjenesten. Jeg så også at planer kan avhenge like mye av andre folk som av koden, så jeg må være klar til å legge om når en forutsetning ikke holder. Til slutt merket jeg at det er viktig at jeg selv tar de store valgene og stopper når noe føles feil, selv når jeg får god hjelp underveis.
 
 *(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*
+
+## 2026-12-14 — Story 6.3: README for sensor, prøvd på ren maskin ([sesjonslogg](../.logs/thobias-navelsaker/950-2026-12-14-22-12-00-story-6-3-readme-for-sensor.md))
+
+Jeg lærte at en prøve på en helt tom maskin finner ting som ingen gjennomgang av tekst eller kode finner, og at planer må sjekkes mot de faktiske forholdene før de settes i gang. Jeg så også at instrukser må være enkle og tydelige og må kunne følges uten mer forklaring, særlig når jeg sitter et annet sted enn vanlig. Til slutt merket jeg at det lønner seg å si fra og stille spørsmål, både når noe er uklart og når jeg mistenker at arbeid allerede er gjort.
+
+*(Skrevet etter en oversikt fra Claude over hva som skjedde i økten.)*
