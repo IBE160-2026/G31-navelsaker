@@ -19,12 +19,13 @@ function findItem(run: MrpRun | null | undefined, id: string | undefined) {
 }
 
 /**
- * MRP-tabell, `/mrp` og `/mrp/:vare` (FR-15, UX-DR9, UX-DR10): varelista til venstre og
- * tabellen for valgt vare til høyre, fra siste kjøring. `/mrp` sender videre til første vare.
+ * MRP-tabell, ruten `/mrp/:vare?` (FR-15, UX-DR9, UX-DR10): varelista til venstre og tabellen
+ * for valgt vare til høyre, fra siste kjøring. `/mrp` sender videre til første vare.
  * Varenummeret leses med `useParams`, som allerede har dekodet det. Avkrysningsboksen «Vis
  * verdier fra forrige kjøring» eies her, over `RunContent` og utenfor `key={vare}`, så den
  * står ved varebytte og gjennom en ny kjøring, og nullstilles når siden forlates (vedtak 2 i
- * story 5.3).
+ * story 5.3). Et klikk på «MRP-tabell» i menyen fra en vare er ikke å forlate siden: boksen
+ * står, og ingenting hentes på nytt (vedtak 6 i story 6.1, testet i `App.test.tsx`).
  */
 export function MrpPage() {
   const { vare } = useParams();

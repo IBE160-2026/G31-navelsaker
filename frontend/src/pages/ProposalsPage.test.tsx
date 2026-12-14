@@ -1146,4 +1146,30 @@ describe("FR-19: «Last ned som CSV» på /forslag", () => {
     await screen.findByText(/Ingen MRP-kjøring ennå\./);
     expect(downloadButton()).toBeNull();
   });
+
+  it("tiltak 26: ny kjøring på samme side gir fil med navn og innhold fra den nye kjøringen", async () => {
+    const nextCreated = new Date(2026, 11, 11, 11, 5).toISOString();
+    const next = withChanges(scenarioBRun(2, nextCreated), "A-B");
+    stubApi({
+      [LATEST]: () => json(200, scenarioARun(1, CREATED)),
+      [RUNS]: () => json(201, next),
+    });
+    renderPage();
+    await screen.findByRole("heading", { name: "Bestillingsforslag (19)" });
+    fireEvent.click(runButton());
+    await screen.findByText(/^MRP er kjørt kl\./);
+
+    fireEvent.click(downloadButton() as HTMLButtonElement);
+    const current = proposalRows(next.result, next.changes).filter(
+      (row) => row.status !== "removed",
+    );
+    expect(downloadCsv).toHaveBeenCalledTimes(1);
+    expect(downloadCsv).toHaveBeenCalledWith(
+      "bestillingsforslag-2026-12-11-1105.csv",
+      proposalsCsv(current),
+    );
+    expect(proposalsCsv(current)).not.toBe(
+      proposalsCsv(proposalRows(scenarioARun().result)),
+    );
+  });
 });

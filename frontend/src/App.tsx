@@ -20,8 +20,8 @@ export function App() {
         <Route element={<AppLayout />}>
           <Route index element={<HomePage />} />
           <Route path="forslag" element={<ProposalsPage />} />
-          <Route path="mrp" element={<MrpPage />} />
-          <Route path="mrp/:vare" element={<MrpPage />} />
+          {/* Én rute for /mrp og /mrp/:vare (vedtak 6 i story 6.1). */}
+          <Route path="mrp/:vare?" element={<MrpPage />} />
           <Route path="bom" element={<BomPage />} />
           <Route path="plan" element={<PlanPage />} />
           <Route path="*" element={<NotFoundPage />} />
