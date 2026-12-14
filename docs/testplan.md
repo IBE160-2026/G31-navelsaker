@@ -16,10 +16,10 @@ SM-1. Kjøres før de manuelle stegene, på samme commit. Kommandoene står i [R
 
 | Kommando | Forventet | Resultat |
 | --- | --- | --- |
-| `uv run python -m pytest` i `backend/` | Alle testene består, også fasittestene for scenario A–E (`tests/mrp/test_fixture_scenarios.py`, kjernen mot `testdata/testfartoy-v1/expected.json`) og skalatesten (`tests/mrp/test_scale.py`, NFR-3). Ingen hoppet over (`tests/test_no_skip.py`). | 1037 passed, 0 skipped, av dem 458 i `test_fixture_scenarios.py` og 6 i `test_scale.py`. 2026-12-14 `447531b` |
-| `uv run python -m ruff check` og `uv run python -m ruff format --check` i `backend/` | Ingen feil. | OK 2026-12-14 `447531b` |
-| `npm run test` i `frontend/` | Typesjekk med `tsc -b`, så Vitest. Alle testene består. Tidssonen er låst til `Europe/Oslo` i `vite.config.ts`, så `TZ=UTC npm run test` (Git Bash) gir det samme. | 31 testfiler, 409 tester. Også med `TZ=UTC`. 2026-12-14 `447531b`. På `249dc78` feilet to tester i `BomPage.test.tsx` i 4 av 30 kjøringer, fordi de sjekket fokus før effekten som flytter det, hadde kjørt (I-99). Rettet i testene i `447531b`, og 30 av 30 kjøringer består. |
-| `npx biome check` og `npm run build` i `frontend/` | Bygget og Biome uten feil. | OK 2026-12-14 `447531b` |
+| `uv run python -m pytest` i `backend/` | Alle testene består, også fasittestene for scenario A–E (`tests/mrp/test_fixture_scenarios.py`, kjernen mot `testdata/testfartoy-v1/expected.json`) og skalatesten (`tests/mrp/test_scale.py`, NFR-3). Ingen hoppet over (`tests/test_no_skip.py`). | 1080 passed, 0 skipped, av dem 458 i `test_fixture_scenarios.py` og 6 i `test_scale.py`. 2026-12-14 `02e10f6`, etter flettingen av `main` med 6.2 |
+| `uv run python -m ruff check` og `uv run python -m ruff format --check` i `backend/` | Ingen feil. | OK 2026-12-14 `02e10f6` |
+| `npm run test` i `frontend/` | Typesjekk med `tsc -b`, så Vitest. Alle testene består. Tidssonen er låst til `Europe/Oslo` i `vite.config.ts`, så `TZ=UTC npm run test` (Git Bash) gir det samme. | 31 testfiler, 409 tester. Også med `TZ=UTC`. 2026-12-14 `02e10f6`. På `249dc78` feilet to tester i `BomPage.test.tsx` i 4 av 30 kjøringer, fordi de sjekket fokus før effekten som flytter det, hadde kjørt (I-99). Rettet i testene i `447531b`, og 30 av 30 kjøringer består. |
+| `npx biome check` og `npm run build` i `frontend/` | Bygget og Biome uten feil. | OK 2026-12-14 `02e10f6` |
 
 ## Bestillingsforslag og meldinger (`/forslag`), scenario A
 
