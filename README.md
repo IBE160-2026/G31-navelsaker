@@ -16,6 +16,8 @@ Dette virker nå, etter epic 1–5 og story 7.1: innlogging og utlogging, menyli
 
 Appen ligger på **<https://redballexpress.no>**, uten installasjon. Logg inn med brukernavn `demo` og passord `demo`.
 
+![Innloggingssiden på https://redballexpress.no](docs/media/2026-12-14-innlogging-pa-nett.png)
+
 - **Første besøk kan ta opptil et minutt.** Tjenesten kan sovne når ingen bruker den, og startes når noen åpner siden.
 - **Dataene nullstilles** til testdataene (scenario A) hver gang tjenesten starter på nytt, for eksempel ved en ny versjon. Kjøringer og endringer blir ikke tatt vare på.
 - **Alle som har adressen, kan logge inn og endre dataene**, også mens du prøver appen. Ser noe rart ut, trykker du «Tilbakestill til testdata …» nederst på **MPS og lager**.
