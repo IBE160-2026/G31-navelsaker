@@ -16,6 +16,8 @@ logger = logging.getLogger(__name__)
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 REPO_DIR = Path(__file__).resolve().parents[3]
+FRONTEND_DIST = REPO_DIR / "frontend" / "dist"
+"""Den bygde frontend, som serveres utenfor ``/api/`` når den finnes (AD-12)."""
 
 
 class Settings(BaseSettings):
@@ -31,6 +33,8 @@ class Settings(BaseSettings):
     session_secret: str | None = None
     demo_username: str = "demo"
     demo_password: str = "demo"
+    # True gir sesjonscookien flagget Secure. Settes på nett, der trafikken går over HTTPS (AD-12).
+    https_only: bool = False
 
     @model_validator(mode="after")
     def _ensure_session_secret(self) -> Settings:

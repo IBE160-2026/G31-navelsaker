@@ -1429,3 +1429,27 @@ Legg til én ny oppføring under **Logg** etter en KI-sesjon som endrer kode, te
     - Specen for 7.1 står fortsatt på `in-review`, som 5.3.
   - Thobias skrev observasjonen selv etter fakta fra Claude, og den står ordrett i PR #41.
 - **Commit**: `c6951b1` (flettehashen for PR #38), `93fb099` (retrospektiven og sprintstatus), `17f2c66` (rettingen av R2), pluss dokumentasjonscommiten som inneholder denne oppføringen.
+
+## 2026-12-13 — Tillegg til retrospektiven av epic 7
+
+- **Hvorfor**: Thobias ba om retrospektiven av epic 7 med fem punkter han ville ha sett på. Den var allerede gjort og flettet (PR #41), men punkt 2, 3 og 5 var ikke avgjort i den.
+- **Prompt(er)**: «Kjør bmad-retrospective for epic 7» med fem punkter: sidesporet i egen worktree, unntaket fra SM-C1, nettlesertest etter siste fletting, tiltakene fra epic 5 og utsatt arbeid til 6.1 og 6.3. Bestillingen sa at worktreen «Red Ball Express-eksport» sto på `retro/epic-7` med `bb42e71` upushet. Etter at Claude viste tilstanden: «ja, lag tillegget på ny branch fra main».
+- **Verktøy/modell**: Claude Code (Opus 5.5) med `sprint_status.py` fra `bmad-retrospective` og `sesjonslogg`. Ingen underagenter.
+- **Endringer**:
+  - `prd.md` (§7.1 og §8) og `epics.md` (epic 7): én setning om at 7.1 ble flettet før 6.1 (T1).
+  - `epic-7-retro-2026-12-11.md`: tiltak 27 og avsnittet «Tillegg 2026-12-13» med T1–T3.
+  - `sprint-status.yaml`: tiltak 27 lagt inn og satt til `done` med skriptet.
+  - `CLAUDE.md`: regel under «Testing i nettleseren» om at nettlesertesten gjelder koden etter siste fletting (tiltak 27).
+- **Verifisering**:
+  - T1: `git log` viser flettingen av PR #40 kl. 12.43 og specen for 6.1 kl. 15.56 samme dag.
+  - T2: `git diff --stat 9e3db5c^1 9e3db5c -- frontend` viser sju endrede kildefiler i frontend, blant dem `ProposalsPage.tsx`. W4 i triageloggen for 7.1 viser at Thobias godkjente uten ny test.
+  - T3: lest `deferred-work.md` og specen for 6.1 på `story/6-1-testplan-og-sporbarhet`. Setningen om FR-15/16 rettes i oppgave 7, og engelsk Excel står åpen for 6.3.
+  - Skriptet returnerte `ok: true` for begge kallene. Ingen kode er endret, så ingen tester er kjørt.
+- **Brukerens styring**:
+  - Claude viste at bestillingen var utdatert før noe ble endret: retrospektiven var flettet, worktreen var på `story/6-2-appen-pa-nett`, og hovedmappen var ikke på `main`. Claude kjørte ikke retrospektiven på nytt.
+  - Claude anbefalte et tillegg i stedet for en ny retrospektiv, og Thobias svarte «ja».
+  - Valg Claude tok uten å spørre:
+    - Ny worktree `Red Ball Express-retro7` på `retro/epic-7-tillegg` fra `origin/main`, så verken hovedmappen eller 6.2-worktreen ble rørt.
+    - Tiltak 27 ble satt til `done` med en gang, fordi regelen kom inn i CLAUDE.md i samme branch.
+    - Ordlyden i regelen er Claudes og ble ikke lagt fram før commit.
+- **Commit**: `c9af7c5` (T1), `e1adade` (tillegget og tiltak 27), `81cd093` (regelen i CLAUDE.md), og dokumentasjonscommiten.

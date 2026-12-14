@@ -2,7 +2,7 @@
 title: Red Ball Express v1 — PRD
 status: final
 created: 2026-11-24
-updated: 2026-12-11
+updated: 2026-12-13
 ---
 
 # PRD: Red Ball Express v1
@@ -249,7 +249,7 @@ Planleggeren kan laste ned bestillingsforslagene fra siste kjøring og MRP-tabel
 - MRP-kjøring med BOM-eksplosjon, netting, partiregler, ledetidsoffset og forfalte produksjonsordrer (FR-9 til FR-12).
 - Exception-meldingene E1 og E2 (FR-13, FR-14).
 - MRP-tabell, liste over forslag og meldinger, og markering av endringer (FR-15 til FR-17).
-- Eksport av bestillingsforslag og MRP-tabell til CSV (FR-19). Lagt til 2026-12-11 og kuttes hvis story 7.1 ikke er flettet før story 6.1 starter.
+- Eksport av bestillingsforslag og MRP-tabell til CSV (FR-19). Lagt til 2026-12-11 og kuttes hvis story 7.1 ikke er flettet før story 6.1 starter. Betingelsen ble oppfylt: 7.1 ble flettet 2026-12-11 (PR #40) før story 6.1 startet.
 
 ### 7.2 Ute av v1
 
@@ -267,7 +267,7 @@ Planleggeren kan laste ned bestillingsforslagene fra siste kjøring og MRP-tabel
 - **SM-4 Sporbarhet:** hver FR er dekket av minst én story og minst én test (automatisk eller manuell). Validerer NFR-7.
 
 **Mot-mål (skal ikke optimeres)**
-- **SM-C1 Antall funksjoner og skjermbilder** — mer funksjonalitet er ikke et mål før SM-1 til SM-3 er nådd. Motvekt til fristelsen å begynne på trinn 2. Unntak vedtatt av Thobias 2026-12-11: FR-19 bygges parallelt med epic 6 og kuttes hvis story 7.1 ikke er flettet før story 6.1 starter.
+- **SM-C1 Antall funksjoner og skjermbilder** — mer funksjonalitet er ikke et mål før SM-1 til SM-3 er nådd. Motvekt til fristelsen å begynne på trinn 2. Unntak vedtatt av Thobias 2026-12-11: FR-19 bygges parallelt med epic 6 og kuttes hvis story 7.1 ikke er flettet før story 6.1 starter. Betingelsen ble oppfylt: 7.1 ble flettet 2026-12-11 (PR #40, `07290e9`) før specen for 6.1 ble laget, så FR-19 er med i v1.
 - **SM-C2 Tilpasning til fasiten** — testene skal ikke kunne bestås av kode som er skreddersydd for testfartøyet (hardkodede varer eller uker). Motvekt til SM-1. Scenario D, skalatesten i NFR-3 og egenskapssjekker (som massebalanse) brukes for å avsløre dette.
 
 ## 9. Åpne spørsmål

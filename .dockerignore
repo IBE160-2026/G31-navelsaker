@@ -1,0 +1,16 @@
+# Holder hemmeligheter, lokale data og bygg ute av imaget for Render (AD-12, story 6.2).
+**/.env
+**/.env.*
+**/node_modules
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+backend/data
+frontend/dist
+.git
+.claude
+.logs
+_bmad
+_bmad-output
+docs

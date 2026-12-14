@@ -77,7 +77,7 @@ development_status:
 
   epic-6: in-progress
   6-1-gjennomføre-testplanen-og-sjekke-sporbarheten: in-progress
-  6-2-appen-på-nett: backlog
+  6-2-appen-på-nett: in-progress
   6-3-readme-for-sensor-prøvd-på-ren-maskin: backlog
   epic-6-retrospective: optional
 
@@ -273,6 +273,14 @@ action_items:
       kjøring på samme side, tidssone låst til Europe/Oslo i npm test, kolonnen for
       VIN-920, \\r i csvField, vi.spyOn for URL-funksjonene og knappen på /mrp/PLT-900
       uten kjøring (R1–R6)"
+    owner: "Claude"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-7-retro-2026-12-11.md"
+  - id: "epic-7-retro-item-27-nettlesertest-etter-siste-fletting"
+    epic: 7
+    action: "Ta nettlesertesten etter siste fletting av main inn i story-branchen
+      når flettingen endrer frontend, eller prøv de berørte stegene på nytt. Regelen
+      føres i CLAUDE.md under «Testing i nettleseren»"
     owner: "Claude"
     status: done
     ref: "_bmad-output/implementation-artifacts/epic-7-retro-2026-12-11.md"

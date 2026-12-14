@@ -1,9 +1,11 @@
-"""Felles hjelpere for API-testene: avvik fra fasiten og øyeblikksbilde av inndataene.
+"""Felles hjelpere for API-testene: avvik fra fasiten, øyeblikksbilde av inndataene og en bygd
+frontend.
 
 Importeres som ``tests.api.support``. Scenarioene B og C legges med vilje ikke inn her, men går
 gjennom API-et i testene (V3 fra epic 2).
 """
 
+from pathlib import Path
 from typing import Any
 
 from fastapi.testclient import TestClient
@@ -33,3 +35,20 @@ def input_snapshot(client: TestClient) -> dict[str, list[tuple[Any, ...]]]:
             )
             for table in INPUT_TABLES
         }
+
+
+INDEX_HTML = "<!doctype html><title>Red Ball Express</title>"
+"""Innholdet i ``index.html`` i den midlertidige ``dist`` fra ``make_dist``."""
+
+APP_JS = "console.log('rbe');"
+"""Innholdet i ``assets/app.js`` i den midlertidige ``dist``."""
+
+
+def make_dist(root: Path) -> Path:
+    """En liten bygd frontend under ``root/dist`` (AD-12, story 6.2)."""
+    dist = root / "dist"
+    (dist / "assets").mkdir(parents=True)
+    (dist / "index.html").write_text(INDEX_HTML, encoding="utf-8")
+    (dist / "assets" / "app.js").write_text(APP_JS, encoding="utf-8")
+    (dist / "favicon.svg").write_text("<svg/>", encoding="utf-8")
+    return dist

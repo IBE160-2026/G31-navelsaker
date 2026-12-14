@@ -49,6 +49,26 @@ def test_fr1_login_sets_session_cookie(client: TestClient) -> None:
     assert me.json() == {"username": "demo"}
 
 
+@pytest.mark.parametrize(("value", "secure"), [("true", True), ("false", False)])
+def test_ad12_https_only_gives_secure_cookie(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, value: str, secure: bool
+) -> None:
+    """``RBE_HTTPS_ONLY=true`` gir ``rbe_session`` flagget ``Secure`` (AD-9, AD-12).
+
+    Uten variabelen har cookien det ikke (``test_fr1_login_sets_session_cookie``).
+    """
+    monkeypatch.setitem(Settings.model_config, "env_file", None)
+    monkeypatch.setenv("RBE_DATABASE_URL", f"sqlite:///{(tmp_path / 'rbe.db').as_posix()}")
+    monkeypatch.setenv("RBE_HTTPS_ONLY", value)
+    get_settings.cache_clear()
+    with TestClient(create_app()) as client:
+        response = _login(client, "demo", "demo")
+    assert response.status_code == 200
+    cookie = response.headers["set-cookie"].lower()
+    assert cookie.startswith(f"{SESSION_COOKIE}=")
+    assert ("; secure" in cookie) is secure
+
+
 def test_fr1_wrong_password_gives_401_and_no_session(client: TestClient) -> None:
     response = _login(client, "demo", "feil")
     assert response.status_code == 401

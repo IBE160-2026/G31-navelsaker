@@ -1,0 +1,26 @@
+# Nettversjonen på Render (AD-12, story 6.2). Opprettes i Render under New → Blueprint, og
+# oppsettet står i docs/testplan.md under «Nettversjon på Render (6.2)».
+# Uten branch: tjenesten følger branchen Blueprinten er koblet til (vedtak 3).
+services:
+  - type: web
+    name: redballexpress
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    domains:
+      - redballexpress.no
+    envVars:
+      # Lages av Render og står bare der (AD-9).
+      - key: RBE_SESSION_SECRET
+        generateValue: true
+      # Cookien får Secure, fordi trafikken går over HTTPS (funn 5 fra PR #39).
+      - key: RBE_HTTPS_ONLY
+        value: "true"
+      - key: RBE_FIXTURE_PATH
+        value: /app/testdata/testfartoy-v1/input.json
+      - key: RBE_DATABASE_URL
+        value: sqlite:////app/backend/data/rbe.db
